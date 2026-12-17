@@ -3,19 +3,26 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   ArrowRight,
-  CircleAlert,
   Database,
   LocateFixed,
   MapPin,
   Radio,
   Search,
-  ShieldCheck,
-  TriangleAlert,
   X,
 } from 'lucide-react';
 import { BackendRegionPrediction } from '../types';
 import { DataState, LoadingState, EmptyState, ErrorState, BackendUnavailable } from './data-state';
-import { DEFAULT_MOCK_MAP_PREDICTIONS, getMapRiskPresentation, normalizeBackendPrediction } from '../lib/mapRegionAdapter';
+import {
+  DEFAULT_MOCK_MAP_PREDICTIONS,
+  getMapRiskPresentation,
+  normalizeBackendPrediction,
+} from '../lib/mapRegionAdapter';
+import {
+  CANONICAL_RISK_TIERS,
+  CanonicalRiskTier,
+  MARKER_Z_PRIORITY,
+  getRiskLevelConfig,
+} from '../lib/riskLevelConfig';
 import { useTheme } from '../context/ThemeContext';
 
 const ASSAM_CENTER: L.LatLngExpression = [26.2, 92.94];
@@ -31,39 +38,76 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function formatPredictionTime(timestamp?: string): string {
-  if (!timestamp) return 'Time not specified';
+function formatPredictionTime(timestamp?: string | null): string {
+  if (!timestamp) return 'Unavailable';
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
   return `${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })} IST`;
 }
 
+function hasValidPrediction(pred: BackendRegionPrediction): boolean {
+  return pred.has_prediction !== false && pred.risk_level !== 'NO_DATA';
+}
+
+function tooltipContent(pred: BackendRegionPrediction, isDark: boolean): string {
+  const valid = hasValidPrediction(pred);
+  const presentation = getMapRiskPresentation(pred.risk_level, valid, isDark);
+  const probLabel =
+    valid && pred.flood_probability !== null && pred.flood_probability !== undefined
+      ? `${Number(pred.flood_probability).toFixed(1)}%`
+      : 'No data';
+
+  return `<div style="display:flex;align-items:center;gap:8px;">
+    <span style="width:8px;height:8px;border-radius:50%;background:${presentation.color};border:1.5px solid ${presentation.strokeColor};flex-shrink:0;"></span>
+    <div>
+      <div style="font-weight:700;line-height:1.2;">${escapeHtml(pred.region_name)}</div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:${presentation.badgeText};font-weight:600;">
+        ${escapeHtml(presentation.label)} · ${escapeHtml(probLabel)}
+      </div>
+    </div>
+  </div>`;
+}
+
 function popupContent(pred: BackendRegionPrediction, isDark: boolean): string {
-  const presentation = getMapRiskPresentation(pred.risk_level);
-  const probLabel = `${Number(pred.flood_probability).toFixed(1)}%`;
+  const valid = hasValidPrediction(pred);
+  const presentation = getMapRiskPresentation(pred.risk_level, valid, isDark);
   const district = pred.district ? String(pred.district) : '';
   const subLabel = [district, pred.region_id].filter(Boolean).join(' · ');
-  const badgeTextColor = isDark ? presentation.dotColor : presentation.badgeText;
+
+  const probLabel =
+    valid && pred.flood_probability !== null && pred.flood_probability !== undefined
+      ? `${Number(pred.flood_probability).toFixed(1)}%`
+      : 'Unavailable';
+
   const rainfall =
-    pred.rainfall_24h !== undefined
+    valid && pred.rainfall_24h !== undefined
       ? `<div class="fg-leaflet-row"><span>24h Rainfall</span><strong>${escapeHtml(String(pred.rainfall_24h))} mm</strong></div>`
       : '';
-  const timestamp = pred.timestamp
-    ? `<div class="fg-leaflet-time"><span>${pred.is_mock ? 'Mock time' : 'Generated'}</span><span>${escapeHtml(formatPredictionTime(pred.timestamp))}</span></div>`
+
+  const statusRow = !valid
+    ? `<div class="fg-leaflet-time"><span>Status</span><span>${escapeHtml(
+        pred.unavailable_reason || 'Awaiting usable observations',
+      )}</span></div>`
+    : pred.timestamp
+    ? `<div class="fg-leaflet-time"><span>${pred.is_mock ? 'Mock time' : 'Generated'}</span><span>${escapeHtml(
+        formatPredictionTime(pred.timestamp),
+      )}</span></div>`
     : '';
 
   return `<div class="fg-leaflet-popup">
-    <div class="fg-leaflet-risk" style="color:${badgeTextColor};background:${presentation.badgeBg};border-color:${presentation.badgeBorder}">
-      <span style="background:${presentation.dotColor}"></span>${escapeHtml(String(pred.risk_level))} RISK
+    <div class="fg-leaflet-risk" style="color:${presentation.badgeText};background:${presentation.badgeBg};border-color:${presentation.badgeBorder}">
+      <span style="background:${presentation.dotColor}"></span>${escapeHtml(
+        valid ? `${presentation.label} RISK` : presentation.label,
+      )}
     </div>
     <strong class="fg-leaflet-name">${escapeHtml(pred.region_name)}</strong>
     ${subLabel ? `<span class="fg-leaflet-sub">${escapeHtml(subLabel)}</span>` : ''}
     <div class="fg-leaflet-metric">
       <span>Flood probability</span>
-      <strong style="color:${badgeTextColor}">${probLabel}</strong>
+      <strong style="color:${presentation.badgeText}">${escapeHtml(probLabel)}</strong>
     </div>
     ${rainfall}
-    ${timestamp}
+    ${statusRow}
   </div>`;
 }
 
@@ -120,8 +164,9 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
-  const canvasRendererRef = useRef<L.Canvas | null>(null);
+  const svgRendererRef = useRef<L.SVG | null>(null);
   const markersRef = useRef<Map<string, L.CircleMarker>>(new Map());
+  const selectionRingRef = useRef<L.CircleMarker | null>(null);
   const onSelectRegionRef = useRef(onSelectRegion);
   const onSelectHotspotRef = useRef(onSelectHotspot);
   onSelectRegionRef.current = onSelectRegion;
@@ -131,7 +176,7 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
     selectedRegionId || selectedHotspotId || null,
   );
   const [mapQuery, setMapQuery] = useState('');
-  const [riskFilter, setRiskFilter] = useState<'ALL' | 'CRITICAL' | 'HIGH' | 'MODERATE' | 'LOW'>('ALL');
+  const [riskFilter, setRiskFilter] = useState<'ALL' | CanonicalRiskTier>('ALL');
   const [tileError, setTileError] = useState(false);
 
   useEffect(() => {
@@ -150,13 +195,24 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
   const isMockData =
     isDevelopmentMock === true || normalizedPredictions.some((prediction) => prediction.is_mock);
 
-  const highRiskCount = useMemo(
-    () =>
-      normalizedPredictions.filter((prediction) =>
-        ['HIGH', 'CRITICAL'].includes(String(prediction.risk_level).toUpperCase()),
-      ).length,
-    [normalizedPredictions],
-  );
+  // Centralized tier counts derived exclusively from normalized backend risk_level
+  const tierCounts = useMemo(() => {
+    const counts: Record<CanonicalRiskTier, number> = {
+      CRITICAL: 0,
+      HIGH: 0,
+      MODERATE: 0,
+      LOW: 0,
+      NO_DATA: 0,
+    };
+    for (const item of normalizedPredictions) {
+      const pres = getMapRiskPresentation(item.risk_level, hasValidPrediction(item), isDark);
+      counts[pres.tier] += 1;
+    }
+    return counts;
+  }, [normalizedPredictions, isDark]);
+
+  const elevatedCount = tierCounts.CRITICAL + tierCounts.HIGH;
+  const predictedCount = normalizedPredictions.length - tierCounts.NO_DATA;
 
   const visiblePredictions = useMemo(() => {
     const query = mapQuery.trim().toLowerCase();
@@ -165,36 +221,42 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
       const matchesQuery =
         !query ||
         `${prediction.region_name} ${district} ${prediction.region_id}`.toLowerCase().includes(query);
-      const matchesRisk =
-        riskFilter === 'ALL' || String(prediction.risk_level).toUpperCase() === riskFilter;
+      const tier = getMapRiskPresentation(
+        prediction.risk_level,
+        hasValidPrediction(prediction),
+        isDark,
+      ).tier;
+      const matchesRisk = riskFilter === 'ALL' || tier === riskFilter;
       return matchesQuery && matchesRisk;
     });
-  }, [mapQuery, normalizedPredictions, riskFilter]);
+  }, [mapQuery, normalizedPredictions, riskFilter, isDark]);
 
   const selectedPrediction =
     normalizedPredictions.find((prediction) => prediction.region_id === internalSelectedId) || null;
+  const selectedValid = selectedPrediction ? hasValidPrediction(selectedPrediction) : false;
   const selectedPresentation = selectedPrediction
-    ? getMapRiskPresentation(selectedPrediction.risk_level)
+    ? getMapRiskPresentation(selectedPrediction.risk_level, selectedValid, isDark)
     : null;
 
   const basemap = getBasemapConfig(isDark);
 
-  // Initialize Leaflet Map once with Canvas renderer + ResizeObserver
+  // Initialize Leaflet Map once with SVG renderer so per-tier fill, border, dash, and CSS glow render cleanly
   useEffect(() => {
     const container = mapContainerRef.current;
     if (dataState !== 'SUCCESS' || normalizedPredictions.length === 0 || !container || mapRef.current) {
       return;
     }
 
-    const renderer = L.canvas({ padding: 0.5 });
-    canvasRendererRef.current = renderer;
+    const renderer = L.svg({ padding: 0.5 });
+    svgRendererRef.current = renderer;
 
     const map = L.map(container, {
       zoomControl: showControls,
       maxBounds: ASSAM_BOUNDS,
       minZoom: 6,
       maxZoom: 12,
-      preferCanvas: true,
+      preferCanvas: false,
+      renderer,
     }).setView(ASSAM_CENTER, 7);
 
     const layer = L.tileLayer(basemap.url, {
@@ -219,10 +281,12 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
 
     return () => {
       resizeObs?.disconnect();
+      selectionRingRef.current?.remove();
+      selectionRingRef.current = null;
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current.clear();
       tileLayerRef.current = null;
-      canvasRendererRef.current = null;
+      svgRendererRef.current = null;
       map.remove();
       mapRef.current = null;
     };
@@ -246,32 +310,68 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
     tileLayerRef.current = nextLayer;
   }, [basemap.url, basemap.attribution]);
 
-  // Render Canvas circle markers for all visible regions
+  // Render SVG circle markers ordered by severity priority so elevated/selected markers always sit on top
   useEffect(() => {
     const map = mapRef.current;
-    const renderer = canvasRendererRef.current;
+    const renderer = svgRendererRef.current;
     if (!map || !renderer || dataState !== 'SUCCESS') return;
 
+    selectionRingRef.current?.remove();
+    selectionRingRef.current = null;
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current.clear();
 
-    visiblePredictions.forEach((prediction) => {
+    const ordered = [...visiblePredictions].sort((a, b) => {
+      const idA = a.region_id || a.region_name.toLowerCase();
+      const idB = b.region_id || b.region_name.toLowerCase();
+      if (idA === internalSelectedId) return 1;
+      if (idB === internalSelectedId) return -1;
+      const tierA = getMapRiskPresentation(a.risk_level, hasValidPrediction(a), isDark).tier;
+      const tierB = getMapRiskPresentation(b.risk_level, hasValidPrediction(b), isDark).tier;
+      return MARKER_Z_PRIORITY[tierA] - MARKER_Z_PRIORITY[tierB];
+    });
+
+    ordered.forEach((prediction) => {
       if (!prediction.coordinates) return;
       const [longitude, latitude] = prediction.coordinates;
       const id = prediction.region_id || prediction.region_name.toLowerCase();
-      const presentation = getMapRiskPresentation(prediction.risk_level);
+      const valid = hasValidPrediction(prediction);
+      const presentation = getMapRiskPresentation(prediction.risk_level, valid, isDark);
       const isSelected = id === internalSelectedId;
-      const isElevated = ['HIGH', 'CRITICAL'].includes(String(prediction.risk_level).toUpperCase());
+
+      if (isSelected) {
+        selectionRingRef.current = L.circleMarker([latitude, longitude], {
+          renderer,
+          radius: presentation.radius + 6,
+          color: isDark ? '#38bdf8' : '#0369a1',
+          weight: 2.25,
+          opacity: 0.9,
+          fillColor: presentation.color,
+          fillOpacity: 0.16,
+          interactive: false,
+          className: 'fg-marker-selected',
+        }).addTo(map);
+      }
 
       const marker = L.circleMarker([latitude, longitude], {
         renderer,
-        radius: isSelected ? 10.5 : isElevated ? 8 : 6,
-        color: isSelected ? '#38bdf8' : isDark ? '#070b12' : '#ffffff',
-        weight: isSelected ? 3 : 1.75,
+        radius: isSelected ? presentation.radius + 2.5 : presentation.radius,
+        color: isSelected ? (isDark ? '#f8fafc' : '#0b1727') : presentation.strokeColor,
+        weight: isSelected ? 2.75 : presentation.strokeWidth,
+        dashArray: isSelected ? undefined : presentation.dashArray,
         fillColor: presentation.color,
-        fillOpacity: isSelected ? 1 : 0.9,
+        fillOpacity: isSelected ? 1 : presentation.fillOpacity,
+        className: isSelected
+          ? `${presentation.markerClassName} fg-marker-selected`
+          : presentation.markerClassName,
       }).addTo(map);
 
+      marker.bindTooltip(tooltipContent(prediction, isDark), {
+        direction: 'top',
+        offset: [0, -8],
+        opacity: 0.98,
+        className: 'fg-leaflet-tooltip',
+      });
       marker.bindPopup(popupContent(prediction, isDark), { closeButton: true, maxWidth: 280 });
       marker.on('click', () => {
         setInternalSelectedId(id);
@@ -297,7 +397,7 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
     if (!map || !selectedPrediction?.coordinates) return;
     const [longitude, latitude] = selectedPrediction.coordinates;
     map.setView([latitude, longitude], Math.max(map.getZoom(), 8), { animate: true });
-    markersRef.current.get(selectedPrediction.region_id)?.openPopup();
+    markersRef.current.get(selectedPrediction.region_id || '')?.openPopup();
   }, [selectedPrediction]);
 
   if (dataState === 'ERROR') {
@@ -330,7 +430,7 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
     return (
       <EmptyState
         title="No prediction data available."
-        description="No regional flood risk predictions have been persisted for monitored Assam circles yet."
+        description="No monitored Assam regions or predictions were returned by the backend."
         actionLabel={onRetry ? 'Refresh Feed' : undefined}
         onAction={onRetry}
       />
@@ -364,7 +464,7 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
           <div className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] px-3 py-1.5 shadow-sm">
             <MapPin className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
             <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--text-secondary)]">
-              {highRiskCount} Elevated · {visiblePredictions.length}/{normalizedPredictions.length}
+              {elevatedCount} Elevated · {predictedCount} Predicted · {tierCounts.NO_DATA} No Data
             </span>
           </div>
 
@@ -403,11 +503,15 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
             className="min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-3 font-mono text-xs font-semibold text-[var(--text-primary)] shadow-sm outline-none cursor-pointer"
             aria-label="Filter markers by risk tier"
           >
-            <option value="ALL">All tiers</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="HIGH">High</option>
-            <option value="MODERATE">Moderate</option>
-            <option value="LOW">Low</option>
+            <option value="ALL">All ({normalizedPredictions.length})</option>
+            {CANONICAL_RISK_TIERS.map((tier) => {
+              const cfg = getRiskLevelConfig(tier, tier !== 'NO_DATA');
+              return (
+                <option key={tier} value={tier}>
+                  {cfg.shortLabel} ({tierCounts[tier]})
+                </option>
+              );
+            })}
           </select>
         </div>
       </div>
@@ -420,12 +524,16 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
               <span
                 className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase"
                 style={{
-                  color: isDark ? selectedPresentation.dotColor : selectedPresentation.badgeText,
+                  color: selectedPresentation.badgeText,
                   backgroundColor: selectedPresentation.badgeBg,
                   border: `1px solid ${selectedPresentation.badgeBorder}`,
                 }}
               >
-                {selectedPrediction.risk_level} RISK
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ backgroundColor: selectedPresentation.dotColor }}
+                />
+                {selectedValid ? `${selectedPresentation.label} RISK` : selectedPresentation.label}
               </span>
               <h4 className="font-heading font-bold text-base text-[var(--text-primary)] mt-1.5 truncate">
                 {selectedPrediction.region_name}
@@ -450,20 +558,30 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
               <span className="text-[var(--text-muted)]">Flood Probability</span>
               <strong
                 className="font-mono text-sm tabular-nums"
-                style={{ color: isDark ? selectedPresentation.dotColor : selectedPresentation.badgeText }}
+                style={{ color: selectedPresentation.badgeText }}
               >
-                {Number(selectedPrediction.flood_probability).toFixed(1)}%
+                {selectedValid &&
+                selectedPrediction.flood_probability !== null &&
+                selectedPrediction.flood_probability !== undefined
+                  ? `${Number(selectedPrediction.flood_probability).toFixed(1)}%`
+                  : 'Unavailable'}
               </strong>
             </div>
-            {selectedPrediction.timestamp && (
-              <div className="flex justify-between text-[10px] font-mono text-[var(--text-muted)]">
-                <span>Generated</span>
-                <span>{formatPredictionTime(selectedPrediction.timestamp)}</span>
+            {!selectedValid ? (
+              <div className="text-[10px] font-mono text-[var(--text-muted)] pt-1 border-t border-[var(--border)]">
+                {selectedPrediction.unavailable_reason || 'Prediction unavailable — awaiting usable observations'}
               </div>
+            ) : (
+              selectedPrediction.timestamp && (
+                <div className="flex justify-between text-[10px] font-mono text-[var(--text-muted)]">
+                  <span>Generated</span>
+                  <span>{formatPredictionTime(selectedPrediction.timestamp)}</span>
+                </div>
+              )
             )}
           </div>
 
-          {onOpenPredictionRecord && selectedPrediction.region_id && (
+          {onOpenPredictionRecord && selectedPrediction.region_id && selectedValid && (
             <button
               type="button"
               onClick={() => onOpenPredictionRecord(selectedPrediction.region_id!)}
@@ -476,28 +594,41 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
         </div>
       )}
 
-      {/* Accessible Legend (Icon + Color + Text Label) */}
-      <div className="absolute bottom-3 left-3 z-[500] rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] px-3 py-2 shadow-md">
+      {/* Centralized Semantic Legend (Marker Swatch + Icon + Label + Count) */}
+      <div className="absolute bottom-3 left-3 z-[500] rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] px-3 py-2 shadow-md max-w-[calc(100%-124px)]">
         <div className="font-mono text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">
-          Risk Severity
+          Risk Severity ({visiblePredictions.length} shown)
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-mono font-semibold text-[var(--text-secondary)]">
-          <div className="flex items-center gap-1">
-            <CircleAlert className="w-3 h-3 text-red-600 dark:text-red-400" aria-hidden="true" />
-            <span>CRIT</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <TriangleAlert className="w-3 h-3 text-orange-600 dark:text-orange-400" aria-hidden="true" />
-            <span>HIGH</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <TriangleAlert className="w-3 h-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            <span>MOD</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-            <span>LOW</span>
-          </div>
+          {CANONICAL_RISK_TIERS.map((tier) => {
+            const cfg = getRiskLevelConfig(tier, tier !== 'NO_DATA');
+            const pres = getMapRiskPresentation(tier, tier !== 'NO_DATA', isDark);
+            const Icon = cfg.icon;
+            return (
+              <button
+                key={tier}
+                type="button"
+                onClick={() => setRiskFilter((prev) => (prev === tier ? 'ALL' : tier))}
+                aria-pressed={riskFilter === tier}
+                className={`inline-flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors cursor-pointer ${
+                  riskFilter === tier ? 'bg-[var(--accent-muted)] text-[var(--text-primary)]' : 'hover:text-[var(--text-primary)]'
+                }`}
+                title={`Filter ${cfg.shortLabel} (${tierCounts[tier]})`}
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                  style={{
+                    backgroundColor: pres.color,
+                    border: `1.5px ${pres.dashArray ? 'dashed' : 'solid'} ${pres.strokeColor}`,
+                    opacity: pres.fillOpacity,
+                  }}
+                />
+                <Icon className="w-3 h-3 flex-shrink-0" style={{ color: pres.badgeText }} aria-hidden="true" />
+                <span>{cfg.legendLabel}</span>
+                <span className="text-[var(--text-muted)] tabular-nums">({tierCounts[tier]})</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

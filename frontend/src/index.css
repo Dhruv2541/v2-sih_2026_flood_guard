@@ -55,6 +55,10 @@
   --risk-critical-bg: rgba(220, 38, 38, 0.11);
   --risk-critical-border: rgba(220, 38, 38, 0.4);
 
+  --risk-nodata: #64748b;
+  --risk-nodata-bg: rgba(100, 116, 139, 0.11);
+  --risk-nodata-border: rgba(100, 116, 139, 0.36);
+
   /* Elevation Shadows */
   --shadow-sm: 0 1px 2px rgba(11, 23, 39, 0.05);
   --shadow-md: 0 10px 28px -16px rgba(11, 23, 39, 0.16), 0 1px 3px rgba(11, 23, 39, 0.05);
@@ -124,6 +128,10 @@
   --risk-critical: #f87171;
   --risk-critical-bg: rgba(248, 113, 113, 0.16);
   --risk-critical-border: rgba(248, 113, 113, 0.45);
+
+  --risk-nodata: #94a3b8;
+  --risk-nodata-bg: rgba(148, 163, 184, 0.14);
+  --risk-nodata-border: rgba(148, 163, 184, 0.34);
 
   /* Elevation Shadows */
   --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.4);
@@ -462,6 +470,51 @@ select {
 .fg-leaflet-time {
   color: var(--text-muted);
   font-size: 10px;
+}
+
+/* Centralized Semantic SVG Marker Classes (Leaflet SVG Renderer) */
+.fg-map-marker {
+  transition: fill-opacity 150ms ease, stroke-width 150ms ease;
+  cursor: pointer;
+}
+
+.fg-marker-critical {
+  filter: drop-shadow(0 0 6px rgba(220, 38, 38, 0.65));
+}
+
+.fg-marker-high {
+  filter: drop-shadow(0 0 4px rgba(234, 88, 12, 0.5));
+}
+
+.fg-marker-moderate {
+  filter: drop-shadow(0 0 2px rgba(217, 119, 6, 0.3));
+}
+
+.fg-marker-low {
+  filter: none;
+}
+
+.fg-marker-nodata {
+  filter: none;
+}
+
+.fg-marker-selected {
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.78));
+}
+
+.fg-leaflet-tooltip {
+  background: var(--fg-popover) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-md) !important;
+  padding: 6px 10px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+}
+
+.fg-leaflet-tooltip::before {
+  border-top-color: var(--border-strong) !important;
 }
 
 /* ============================================================================

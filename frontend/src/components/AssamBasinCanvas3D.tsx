@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import type { CanonicalMapPrediction } from '../api/canonical';
+import { getMapRiskPresentation } from '../lib/mapRegionAdapter';
+import { MARKER_Z_PRIORITY } from '../lib/riskLevelConfig';
 
 interface AssamBasinCanvas3DProps {
   predictions: CanonicalMapPrediction[];
@@ -42,17 +44,8 @@ function basinElevation(nx: number, nz: number): number {
   return Math.max(0.02, valleyRise + northFoothills + barakTrough + ridgeHarmonic);
 }
 
-function riskColor(level: CanonicalMapPrediction['risk_level'], isDark: boolean): string {
-  switch (level) {
-    case 'CRITICAL':
-      return isDark ? '#f87171' : '#dc2626';
-    case 'HIGH':
-      return isDark ? '#fb923c' : '#ea580c';
-    case 'MODERATE':
-      return isDark ? '#fbbf24' : '#d97706';
-    default:
-      return isDark ? '#2dd4bf' : '#0d9488';
-  }
+function riskPresentation(pred: CanonicalMapPrediction, isDark: boolean) {
+  return getMapRiskPresentation(pred.risk_level, pred.has_prediction, isDark);
 }
 
 /**
@@ -258,7 +251,10 @@ export const AssamBasinCanvas3D: React.FC<AssamBasinCanvas3DProps> = ({
       const sorted = [...predictions].sort((a, b) => {
         if (a.region_id === selectedRegionId) return 1;
         if (b.region_id === selectedRegionId) return -1;
-        return a.flood_probability - b.flood_probability;
+        const pA = MARKER_Z_PRIORITY[a.risk_level] ?? 0;
+        const pB = MARKER_Z_PRIORITY[b.risk_level] ?? 0;
+        if (pA !== pB) return pA - pB;
+        return (a.flood_probability ?? -1) - (b.flood_probability ?? -1);
       });
 
       sorted.forEach((pred) => {
@@ -266,23 +262,24 @@ export const AssamBasinCanvas3D: React.FC<AssamBasinCanvas3DProps> = ({
         const { nx, nz } = normalizeCoord(lon, lat);
         const nyBase = basinElevation(nx, nz) - 0.17;
         const isSelected = pred.region_id === selectedRegionId;
-        const isElevated = pred.risk_level === 'HIGH' || pred.risk_level === 'CRITICAL';
-        const stemHeight = isSelected ? 0.18 : isElevated ? 0.1 : 0.04;
+        const isElevated =
+          pred.has_prediction && (pred.risk_level === 'HIGH' || pred.risk_level === 'CRITICAL');
+        const stemHeight = isSelected ? 0.18 : isElevated ? 0.1 : pred.has_prediction ? 0.04 : 0.015;
 
         const baseProj = project(nx, nyBase, nz, w, h, yaw, pitch);
         const topProj = project(nx, nyBase + stemHeight, nz, w, h, yaw, pitch);
-        const color = riskColor(pred.risk_level, isDark);
+        const pres = riskPresentation(pred, isDark);
 
         if (isSelected || isElevated) {
           ctx.beginPath();
           ctx.moveTo(baseProj.sx, baseProj.sy);
           ctx.lineTo(topProj.sx, topProj.sy);
-          ctx.strokeStyle = color;
+          ctx.strokeStyle = pres.color;
           ctx.lineWidth = isSelected ? 2 : 1.25;
           ctx.stroke();
         }
 
-        const radius = isSelected ? 5.5 : isElevated ? 3.8 : 2.5;
+        const radius = isSelected ? 5.5 : isElevated ? 3.8 : pred.has_prediction ? 2.5 : 2.0;
         if (isSelected) {
           ctx.beginPath();
           ctx.arc(topProj.sx, topProj.sy, 10.5, 0, Math.PI * 2);
@@ -291,13 +288,16 @@ export const AssamBasinCanvas3D: React.FC<AssamBasinCanvas3DProps> = ({
           ctx.stroke();
         }
 
+        ctx.save();
+        ctx.globalAlpha = isSelected ? 1 : pres.fillOpacity;
         ctx.beginPath();
         ctx.arc(topProj.sx, topProj.sy, radius, 0, Math.PI * 2);
-        ctx.fillStyle = color;
+        ctx.fillStyle = pres.color;
         ctx.fill();
         ctx.lineWidth = 1.2;
-        ctx.strokeStyle = isDark ? '#070b12' : '#ffffff';
+        ctx.strokeStyle = pres.strokeColor;
         ctx.stroke();
+        ctx.restore();
 
         nodes.push({ id: pred.region_id, sx: topProj.sx, sy: topProj.sy, r: radius + 7 });
       });

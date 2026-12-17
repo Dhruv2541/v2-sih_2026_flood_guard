@@ -28,6 +28,10 @@ interface RiskStatusAnimationProps {
  * frame instead of looping.
  */
 export const RiskStatusAnimation: React.FC<RiskStatusAnimationProps> = ({ variant }) => {
+  if (variant === 'none') {
+    return null;
+  }
+
   const isAlert = variant === 'critical' || variant === 'high';
 
   return (

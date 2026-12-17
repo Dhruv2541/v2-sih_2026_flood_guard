@@ -17,13 +17,16 @@ export const AlertDirectiveBanner: React.FC<AlertDirectiveBannerProps> = ({
   onCallSeoc,
   onOpenGuide,
 }) => {
-  if (prediction.risk_level !== 'HIGH' && prediction.risk_level !== 'CRITICAL') {
+  if (!prediction.has_prediction || (prediction.risk_level !== 'HIGH' && prediction.risk_level !== 'CRITICAL')) {
     return null;
   }
 
   const isCritical = prediction.risk_level === 'CRITICAL';
   const Icon = isCritical ? AlertOctagon : TriangleAlert;
-  const probPct = `${(prediction.flood_probability * 100).toFixed(1)}%`;
+  const probPct =
+    prediction.flood_probability !== null
+      ? `${(prediction.flood_probability * 100).toFixed(1)}%`
+      : '—';
 
   return (
     <section

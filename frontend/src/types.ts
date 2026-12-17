@@ -20,10 +20,12 @@ export interface RegionRisk {
  */
 export interface BackendRegionPrediction {
   region_name: string;
-  risk_level: string; // Authoritative backend risk level (e.g. "CRITICAL", "HIGH", "MODERATE", "LOW")
-  flood_probability: number;
+  risk_level: string; // Authoritative backend risk level (e.g. "CRITICAL", "HIGH", "MODERATE", "LOW") or "NO_DATA"
+  flood_probability: number | null;
+  has_prediction?: boolean;
+  unavailable_reason?: string | null;
   rainfall_24h?: number;
-  timestamp?: string;
+  timestamp?: string | null;
   region_id?: string;
   coordinates?: [number, number]; // [longitude, latitude]
   is_mock?: boolean;

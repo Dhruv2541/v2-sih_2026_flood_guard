@@ -2,6 +2,8 @@ import React, { Suspense, lazy } from 'react';
 import type { CanonicalMapPrediction } from '../api/canonical';
 import { useDeviceCapability } from '../hooks/useDeviceCapability';
 import { useTheme } from '../context/ThemeContext';
+import { getMapRiskPresentation } from '../lib/mapRegionAdapter';
+import { MARKER_Z_PRIORITY } from '../lib/riskLevelConfig';
 
 const AssamBasinCanvas3D = lazy(() =>
   import('./AssamBasinCanvas3D').then((m) => ({ default: m.AssamBasinCanvas3D })),
@@ -25,19 +27,6 @@ function toSvgPoint(lon: number, lat: number): { x: number; y: number } {
     x: Math.max(20, Math.min(380, x)),
     y: Math.max(16, Math.min(204, y)),
   };
-}
-
-function tierFill(level: CanonicalMapPrediction['risk_level'], isDark: boolean): string {
-  switch (level) {
-    case 'CRITICAL':
-      return isDark ? '#f87171' : '#dc2626';
-    case 'HIGH':
-      return isDark ? '#fb923c' : '#ea580c';
-    case 'MODERATE':
-      return isDark ? '#fbbf24' : '#d97706';
-    default:
-      return isDark ? '#2dd4bf' : '#0d9488';
-  }
 }
 
 /**
@@ -99,39 +88,48 @@ export const AssamBasinTerrain: React.FC<AssamBasinTerrainProps> = ({
         />
 
         {/* Real backend circle pins */}
-        {predictions.map((pred) => {
-          const { x, y } = toSvgPoint(pred.coordinates[0], pred.coordinates[1]);
-          const isSelected = pred.region_id === selectedRegionId;
-          const isElevated = pred.risk_level === 'HIGH' || pred.risk_level === 'CRITICAL';
-          const fill = tierFill(pred.risk_level, isDark);
+        {[...predictions]
+          .sort((a, b) => {
+            if (a.region_id === selectedRegionId) return 1;
+            if (b.region_id === selectedRegionId) return -1;
+            return (MARKER_Z_PRIORITY[a.risk_level] ?? 0) - (MARKER_Z_PRIORITY[b.risk_level] ?? 0);
+          })
+          .map((pred) => {
+            const { x, y } = toSvgPoint(pred.coordinates[0], pred.coordinates[1]);
+            const isSelected = pred.region_id === selectedRegionId;
+            const isElevated =
+              pred.has_prediction && (pred.risk_level === 'HIGH' || pred.risk_level === 'CRITICAL');
+            const pres = getMapRiskPresentation(pred.risk_level, pred.has_prediction, isDark);
 
-          return (
-            <g
-              key={pred.region_id}
-              onClick={() => onSelectRegion(pred.region_id)}
-              className="cursor-pointer"
-            >
-              {isSelected && (
+            return (
+              <g
+                key={pred.region_id}
+                onClick={() => onSelectRegion(pred.region_id)}
+                className="cursor-pointer"
+              >
+                {isSelected && (
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="9"
+                    fill="none"
+                    stroke={isDark ? '#38bdf8' : '#0369a1'}
+                    strokeWidth="1.5"
+                  />
+                )}
                 <circle
                   cx={x}
                   cy={y}
-                  r="9"
-                  fill="none"
-                  stroke={isDark ? '#38bdf8' : '#0369a1'}
-                  strokeWidth="1.5"
+                  r={isSelected ? 4.8 : isElevated ? 3.5 : pred.has_prediction ? 2.4 : 2.0}
+                  fill={pres.color}
+                  fillOpacity={isSelected ? 1 : pres.fillOpacity}
+                  stroke={pres.strokeColor}
+                  strokeDasharray={pres.dashArray}
+                  strokeWidth="1"
                 />
-              )}
-              <circle
-                cx={x}
-                cy={y}
-                r={isSelected ? 4.8 : isElevated ? 3.5 : 2.3}
-                fill={fill}
-                stroke={isDark ? '#070b12' : '#ffffff'}
-                strokeWidth="1"
-              />
-            </g>
-          );
-        })}
+              </g>
+            );
+          })}
       </svg>
     </div>
   );
@@ -162,7 +160,11 @@ export const AssamBasinTerrain: React.FC<AssamBasinTerrainProps> = ({
 
       <div className="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
         <span>24.1°–28.0°N · 89.7°–96.0°E</span>
-        <span>{predictions.length > 0 ? `${predictions.length} plotted nodes` : 'Awaiting feed'}</span>
+        <span>
+          {predictions.length > 0
+            ? `${predictions.filter((p) => p.has_prediction).length} predicted · ${predictions.filter((p) => !p.has_prediction).length} no data`
+            : 'Awaiting feed'}
+        </span>
       </div>
     </div>
   );

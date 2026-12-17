@@ -21,7 +21,8 @@ interface CanonicalPredictionViewProps {
   onGoToMap: () => void;
 }
 
-const formatDate = (value: string) => {
+const formatDate = (value?: string | null) => {
+  if (!value) return 'Unavailable';
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? 'Unknown'
@@ -34,13 +35,16 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
   onSelectLocation,
   onGoToMap,
 }) => {
-  const risk = getRiskLevelConfig(prediction.risk_level);
+  const hasPrediction = prediction.has_prediction && prediction.flood_probability !== null;
+  const risk = getRiskLevelConfig(prediction.risk_level, hasPrediction);
   const RiskIcon = risk.icon;
-  const probability = `${(prediction.flood_probability * 100).toFixed(1)}%`;
+  const probability = hasPrediction
+    ? `${((prediction.flood_probability ?? 0) * 100).toFixed(1)}%`
+    : 'Unavailable';
 
   const districtPeers = locations
     .filter((item) => item.district === prediction.district)
-    .sort((a, b) => b.flood_probability - a.flood_probability);
+    .sort((a, b) => (b.flood_probability ?? -1) - (a.flood_probability ?? -1));
 
   return (
     <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-7 sm:py-9 fg-page-enter">
@@ -94,10 +98,12 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider ${risk.badgeBg}`}
               >
                 <RiskIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{prediction.risk_level} RISK</span>
+                <span>{hasPrediction ? `${prediction.risk_level} RISK` : 'NO DATA'}</span>
               </span>
               <span className="text-xs sm:text-sm text-[var(--text-muted)]">
-                {risk.statusLine}
+                {hasPrediction
+                  ? risk.statusLine
+                  : prediction.unavailable_reason || risk.statusLine}
               </span>
             </div>
           </div>
@@ -106,34 +112,38 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
             <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Backend Flood Probability
             </div>
-            <div className={`mt-1 font-heading text-5xl sm:text-6xl font-bold tracking-tight tabular-nums ${risk.accentText}`}>
+            <div className={`mt-1 font-heading text-4xl sm:text-5xl font-bold tracking-tight tabular-nums ${risk.accentText}`}>
               {probability}
             </div>
           </div>
         </div>
 
-        <div className="mt-7 pt-5 border-t border-[var(--border)]">
-          <RiskThresholdMeter
-            probability={prediction.flood_probability}
-            riskLevel={prediction.risk_level}
-          />
-        </div>
+        {hasPrediction && prediction.flood_probability !== null && (
+          <div className="mt-7 pt-5 border-t border-[var(--border)]">
+            <RiskThresholdMeter
+              probability={prediction.flood_probability}
+              riskLevel={prediction.risk_level === 'NO_DATA' ? 'LOW' : prediction.risk_level}
+            />
+          </div>
+        )}
 
         <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-recessed)] p-3.5">
             <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Generated At
+              {hasPrediction ? 'Generated At' : 'Prediction Status'}
             </dt>
             <dd className="mt-1 font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
-              {formatDate(prediction.timestamp)}
+              {hasPrediction ? formatDate(prediction.timestamp) : 'Unavailable'}
             </dd>
           </div>
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-recessed)] p-3.5">
             <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Valid Until
+              {hasPrediction ? 'Valid Until' : 'Reason'}
             </dt>
             <dd className="mt-1 font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
-              {formatDate(prediction.forecast_valid_until)}
+              {hasPrediction
+                ? formatDate(prediction.forecast_valid_until)
+                : prediction.unavailable_reason || 'Awaiting observations'}
             </dd>
           </div>
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-recessed)] p-3.5">
@@ -154,7 +164,7 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
               {prediction.elevation_m !== null && prediction.elevation_m !== undefined
                 ? `${Number(prediction.elevation_m).toFixed(1)} m`
                 : 'N/A'}{' '}
-              · {prediction.model_version}
+              · {prediction.model_version ?? 'No model run'}
             </dd>
           </div>
         </dl>
@@ -182,10 +192,11 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
 
           <div className="mt-3 space-y-2 max-h-80 overflow-y-auto pr-1">
             {districtPeers.map((peer) => {
-              const peerRisk = getRiskLevelConfig(peer.risk_level);
+              const peerValid = peer.has_prediction && peer.flood_probability !== null;
+              const peerRisk = getRiskLevelConfig(peer.risk_level, peerValid);
               const PeerIcon = peerRisk.icon;
               const isCurrent = peer.region_id === prediction.region_id;
-              const pct = Math.max(2, Math.min(100, peer.flood_probability * 100));
+              const pct = peerValid ? Math.max(2, Math.min(100, (peer.flood_probability ?? 0) * 100)) : 0;
               return (
                 <button
                   key={peer.region_id}
@@ -208,11 +219,11 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
                     </div>
                     <div className="flex items-center gap-2.5 flex-shrink-0">
                       <span className="font-mono text-xs font-bold tabular-nums text-[var(--text-primary)]">
-                        {(peer.flood_probability * 100).toFixed(1)}%
+                        {peerValid ? `${((peer.flood_probability ?? 0) * 100).toFixed(1)}%` : 'No data'}
                       </span>
                       <span className={`inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded-md ${peerRisk.badgeBg}`}>
                         <PeerIcon className="w-3 h-3" aria-hidden="true" />
-                        {peer.risk_level}
+                        {peerValid ? peer.risk_level : 'NO DATA'}
                       </span>
                     </div>
                   </div>

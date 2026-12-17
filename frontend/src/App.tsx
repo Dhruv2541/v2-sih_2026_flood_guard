@@ -87,7 +87,9 @@ export default function App() {
   const elevatedCount = useMemo(
     () =>
       mapPredictions.filter(
-        (item) => item.risk_level === 'HIGH' || item.risk_level === 'CRITICAL',
+        (item) =>
+          item.has_prediction &&
+          (item.risk_level === 'HIGH' || item.risk_level === 'CRITICAL'),
       ).length,
     [mapPredictions],
   );
@@ -215,7 +217,7 @@ export default function App() {
             {/* How Prediction Works & Monitoring Coverage */}
             <BasinOverviewSections
               onOpenMethodology={() => setActiveTab('methodology')}
-              activeCircleCount={mapPredictions.length}
+              activeCircleCount={mapPredictions.filter((item) => item.has_prediction).length}
             />
 
             {/* Preparedness Protocols & SEOC Emergency Action */}

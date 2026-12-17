@@ -36,8 +36,12 @@ export const CanonicalAlertsView: React.FC<CanonicalAlertsViewProps> = ({
   onGoToPredictions,
 }) => {
   const elevatedCircles = predictions
-    .filter((item) => item.risk_level === 'CRITICAL' || item.risk_level === 'HIGH')
-    .sort((a, b) => b.flood_probability - a.flood_probability);
+    .filter(
+      (item) =>
+        item.has_prediction &&
+        (item.risk_level === 'CRITICAL' || item.risk_level === 'HIGH'),
+    )
+    .sort((a, b) => (b.flood_probability ?? 0) - (a.flood_probability ?? 0));
 
   return (
     <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-6 fg-page-enter">
@@ -164,7 +168,9 @@ export const CanonicalAlertsView: React.FC<CanonicalAlertsViewProps> = ({
 
                   <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] text-xs">
                     <span className={`font-mono font-bold tabular-nums ${risk.accentText}`}>
-                      {(item.flood_probability * 100).toFixed(1)}% probability
+                      {item.flood_probability !== null
+                        ? `${(item.flood_probability * 100).toFixed(1)}% probability`
+                        : 'No data'}
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent)]">
                       <span>Record</span>

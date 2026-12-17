@@ -1,6 +1,7 @@
 /** Canonical backend API used by the production dashboard. */
 
 import { request } from './client';
+import { CanonicalRiskTier, parseBackendRiskLevel } from '../lib/riskLevelConfig';
 
 export interface CanonicalRegion {
   region_id: string;
@@ -43,12 +44,14 @@ export interface CanonicalMapPrediction {
   region_name: string;
   district: string;
   elevation_m?: number | null;
-  risk_level: CanonicalPrediction['risk_level'];
-  flood_probability: number;
-  timestamp: string;
-  forecast_valid_until: string;
+  risk_level: CanonicalRiskTier;
+  has_prediction: boolean;
+  flood_probability: number | null;
+  timestamp: string | null;
+  forecast_valid_until: string | null;
   coordinates: [number, number];
-  model_version: string;
+  model_version: string | null;
+  unavailable_reason: string | null;
   is_mock: false;
 }
 
@@ -61,8 +64,11 @@ export async function getCanonicalPredictions(signal?: AbortSignal) {
 }
 
 /**
- * Joins backend predictions with backend region metadata for map rendering.
- * No marker is created for a region without a backend prediction.
+ * Joins ALL canonical backend regions from `/api/v1/regions` with available predictions
+ * and unavailable entries from `/api/v1/predictions` using normalized `region_id`.
+ *
+ * Regions without an available prediction receive an explicit neutral `NO_DATA` state
+ * (`has_prediction: false`, `flood_probability: null`) and are NEVER treated as `LOW`.
  */
 export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<CanonicalMapPrediction[]> {
   const [regionResponse, predictionResponse] = await Promise.all([
@@ -70,24 +76,60 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
     getCanonicalPredictions(signal),
   ]);
 
-  const regionsById = new Map(regionResponse.regions.map((region) => [region.region_id, region]));
+  const predictionsById = new Map<string, CanonicalPrediction>();
+  for (const prediction of predictionResponse.predictions) {
+    const key = prediction.region_id.trim();
+    if (key) predictionsById.set(key, prediction);
+  }
 
-  return predictionResponse.predictions.flatMap((prediction) => {
-    const region = regionsById.get(prediction.region_id);
-    if (!region) return [];
+  const unavailableById = new Map<string, { error_type: string; message: string }>();
+  for (const item of predictionResponse.unavailable_regions ?? []) {
+    const key = item.region_id.trim();
+    if (key) unavailableById.set(key, item);
+  }
 
-    return [{
+  return regionResponse.regions.map((region) => {
+    const key = region.region_id.trim();
+    const prediction = predictionsById.get(key);
+    const unavailable = unavailableById.get(key);
+
+    if (prediction) {
+      const tier = parseBackendRiskLevel(prediction.risk_level, true);
+      const hasPrediction = tier !== 'NO_DATA';
+      const prob = Number(prediction.flood_probability);
+
+      return {
+        region_id: region.region_id,
+        region_name: region.name,
+        district: region.district,
+        elevation_m: region.elevation_m,
+        risk_level: tier,
+        has_prediction: hasPrediction,
+        flood_probability: hasPrediction && !Number.isNaN(prob) ? prob : null,
+        timestamp: prediction.generated_at,
+        forecast_valid_until: prediction.forecast_valid_until,
+        coordinates: [region.longitude, region.latitude] as [number, number],
+        model_version: prediction.model_version,
+        unavailable_reason: hasPrediction ? null : 'Invalid backend risk level',
+        is_mock: false as const,
+      };
+    }
+
+    return {
       region_id: region.region_id,
       region_name: region.name,
       district: region.district,
       elevation_m: region.elevation_m,
-      risk_level: prediction.risk_level,
-      flood_probability: Number(prediction.flood_probability),
-      timestamp: prediction.generated_at,
-      forecast_valid_until: prediction.forecast_valid_until,
+      risk_level: 'NO_DATA' as const,
+      has_prediction: false,
+      flood_probability: null,
+      timestamp: null,
+      forecast_valid_until: null,
       coordinates: [region.longitude, region.latitude] as [number, number],
-      model_version: prediction.model_version,
+      model_version: null,
+      unavailable_reason:
+        unavailable?.message || 'No persisted prediction available for this region',
       is_mock: false as const,
-    }];
+    };
   });
 }

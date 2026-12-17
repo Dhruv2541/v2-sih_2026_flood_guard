@@ -29,7 +29,8 @@ interface PublicRiskHeroProps {
   dataState: 'LOADING' | 'SUCCESS' | 'EMPTY' | 'ERROR' | 'BACKEND_UNAVAILABLE';
 }
 
-const formatTime = (value: string) => {
+const formatTime = (value?: string | null) => {
+  if (!value) return 'Unavailable';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Unknown';
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
@@ -53,27 +54,35 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
   const selected = predictions.find((item) => item.region_id === selectedRegionId) ?? null;
 
   const summary = useMemo(() => {
-    const counts = { CRITICAL: 0, HIGH: 0, MODERATE: 0, LOW: 0 };
+    const counts = { CRITICAL: 0, HIGH: 0, MODERATE: 0, LOW: 0, NO_DATA: 0 };
     let latestTimestamp = '';
     let latestMs = 0;
+    let modelVersion: string | null = null;
 
     for (const item of predictions) {
       counts[item.risk_level] += 1;
-      const t = Date.parse(item.timestamp);
-      if (!Number.isNaN(t) && t > latestMs) {
-        latestMs = t;
-        latestTimestamp = item.timestamp;
+      if (item.model_version && !modelVersion) {
+        modelVersion = item.model_version;
+      }
+      if (item.timestamp) {
+        const t = Date.parse(item.timestamp);
+        if (!Number.isNaN(t) && t > latestMs) {
+          latestMs = t;
+          latestTimestamp = item.timestamp;
+        }
       }
     }
 
     const watchlist = [...predictions]
-      .sort((a, b) => b.flood_probability - a.flood_probability)
+      .filter((item) => item.has_prediction && item.flood_probability !== null)
+      .sort((a, b) => (b.flood_probability ?? 0) - (a.flood_probability ?? 0))
       .slice(0, 4);
 
     return {
       counts,
+      predictedCount: predictions.length - counts.NO_DATA,
       latestTimestamp,
-      modelVersion: predictions[0]?.model_version ?? null,
+      modelVersion,
       watchlist,
     };
   }, [predictions]);
@@ -88,9 +97,12 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
       .slice(0, 8);
   }, [predictions, query]);
 
-  const risk = selected ? getRiskLevelConfig(selected.risk_level) : null;
+  const risk = selected ? getRiskLevelConfig(selected.risk_level, selected.has_prediction) : null;
   const RiskIcon = risk?.icon;
-  const probability = selected ? `${(selected.flood_probability * 100).toFixed(1)}%` : '—';
+  const probability =
+    selected && selected.has_prediction && selected.flood_probability !== null
+      ? `${(selected.flood_probability * 100).toFixed(1)}%`
+      : 'No Data';
   const isOffline = dataState === 'BACKEND_UNAVAILABLE' || dataState === 'ERROR';
   const telemetryStatus =
     dataState === 'LOADING' ? 'loading' : isOffline || dataState === 'EMPTY' ? 'offline' : 'online';
@@ -177,7 +189,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
             />
             <span>
               {telemetryStatus === 'online'
-                ? `Live Basin Sync · ${predictions.length} Active Circles`
+                ? `Live Basin Sync · ${summary.predictedCount}/${predictions.length} Predicted`
                 : telemetryStatus === 'loading'
                 ? 'Syncing Assam Hydro-Telemetry'
                 : 'Telemetry Feed Standby · ~6h Horizon'}
@@ -270,7 +282,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                   Matching Monitored Circles
                 </div>
                 {matches.map((item) => {
-                  const itemRisk = getRiskLevelConfig(item.risk_level);
+                  const itemRisk = getRiskLevelConfig(item.risk_level, item.has_prediction);
                   const ItemIcon = itemRisk.icon;
                   return (
                     <button
@@ -292,13 +304,15 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                       </span>
                       <span className="flex items-center gap-2.5 flex-shrink-0">
                         <span className="font-mono text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
-                          {(item.flood_probability * 100).toFixed(1)}%
+                          {item.has_prediction && item.flood_probability !== null
+                            ? `${(item.flood_probability * 100).toFixed(1)}%`
+                            : 'No data'}
                         </span>
                         <span
                           className={`inline-flex items-center gap-1 font-mono text-[10px] font-bold px-2 py-0.5 rounded-md ${itemRisk.badgeBg}`}
                         >
                           <ItemIcon className="w-3 h-3" aria-hidden="true" />
-                          {item.risk_level}
+                          {item.has_prediction ? item.risk_level : 'NO DATA'}
                         </span>
                       </span>
                     </button>
@@ -366,11 +380,14 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)] px-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)] px-0.5">
                   <span className="truncate">
-                    {summary.latestTimestamp ? `Synced: ${formatTime(summary.latestTimestamp)}` : 'Synced'}
+                    {summary.latestTimestamp ? `Synced: ${formatTime(summary.latestTimestamp)}` : 'No persisted predictions yet'}
                   </span>
-                  <span className="flex-shrink-0">{predictions.length}/180 active</span>
+                  <span className="flex-shrink-0">
+                    {summary.predictedCount}/{predictions.length} predicted
+                    {summary.counts.NO_DATA > 0 ? ` · ${summary.counts.NO_DATA} no data` : ''}
+                  </span>
                 </div>
               </div>
             ) : telemetryStatus === 'loading' ? (
@@ -513,10 +530,12 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider risk-badge-entrance ${risk.badgeBg}`}
                   >
                     <RiskIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{selected.risk_level} RISK</span>
+                    <span>{selected.has_prediction ? `${selected.risk_level} RISK` : 'NO DATA'}</span>
                   </span>
                   <span className="text-xs sm:text-sm text-[var(--text-muted)]">
-                    {risk.statusLine}
+                    {selected.has_prediction
+                      ? risk.statusLine
+                      : selected.unavailable_reason || risk.statusLine}
                   </span>
                 </div>
               </div>
@@ -526,35 +545,41 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                   ~6h Flood Probability
                 </div>
                 <div
-                  className={`mt-1 font-heading text-5xl sm:text-6xl font-bold tracking-tight tabular-nums ${risk.accentText}`}
+                  className={`mt-1 font-heading text-4xl sm:text-5xl font-bold tracking-tight tabular-nums ${risk.accentText}`}
                 >
                   {probability}
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-[var(--border)]">
-              <RiskThresholdMeter
-                probability={selected.flood_probability}
-                riskLevel={selected.risk_level}
-              />
-            </div>
+            {selected.has_prediction && selected.flood_probability !== null && (
+              <div className="mt-6 pt-5 border-t border-[var(--border)]">
+                <RiskThresholdMeter
+                  probability={selected.flood_probability}
+                  riskLevel={
+                    selected.risk_level === 'NO_DATA' ? 'LOW' : selected.risk_level
+                  }
+                />
+              </div>
+            )}
 
             <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-recessed)] px-3.5 py-2.5">
                 <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Generated
+                  {selected.has_prediction ? 'Generated' : 'Prediction Status'}
                 </dt>
                 <dd className="mt-1 font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
-                  {formatTime(selected.timestamp)}
+                  {selected.has_prediction ? formatTime(selected.timestamp) : 'Unavailable'}
                 </dd>
               </div>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-recessed)] px-3.5 py-2.5">
                 <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Forecast Valid Until
+                  {selected.has_prediction ? 'Forecast Valid Until' : 'Reason'}
                 </dt>
                 <dd className="mt-1 font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
-                  {formatTime(selected.forecast_valid_until)}
+                  {selected.has_prediction
+                    ? formatTime(selected.forecast_valid_until)
+                    : selected.unavailable_reason || 'Awaiting observations'}
                 </dd>
               </div>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-recessed)] px-3.5 py-2.5">
@@ -575,7 +600,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                   {selected.elevation_m !== null && selected.elevation_m !== undefined
                     ? `${Number(selected.elevation_m).toFixed(1)} m`
                     : 'N/A'}{' '}
-                  · {selected.model_version}
+                  · {selected.model_version ?? 'No model run'}
                 </dd>
               </div>
             </dl>
