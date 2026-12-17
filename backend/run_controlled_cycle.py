@@ -1,4 +1,4 @@
-"""Run one explicit, single-region live ingestion and prediction cycle.
+"""Run one explicit, bounded live ingestion and prediction cycle.
 
 This operational helper is intentionally not imported by FastAPI or APScheduler.
 It exists for controlled validation before enabling the full 180-region cycle.
@@ -23,8 +23,8 @@ DEFAULT_REGION_ID = "18-300-00101"
 async def run(region_ids: list[str], persist: bool, generate_prediction: bool) -> None:
     if not region_ids:
         raise ValueError("At least one --region-id is required.")
-    if len(region_ids) > 10:
-        raise ValueError("Controlled validation is limited to a maximum of 10 regions.")
+    if len(region_ids) > 30:
+        raise ValueError("Controlled validation is limited to a maximum of 30 regions.")
     if generate_prediction and not persist:
         raise ValueError("--generate-prediction requires --persist.")
 
