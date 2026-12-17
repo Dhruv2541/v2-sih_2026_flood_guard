@@ -57,23 +57,23 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center justify-center shadow-xs transition-colors w-full ${className}`}
+      className={`fg-bento-card rounded-3xl p-6 sm:p-10 text-center flex flex-col items-center justify-center transition-colors w-full ${className}`}
     >
       {/* Icon Badge */}
       <div
-        className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 shadow-xs"
+        className="w-14 h-14 rounded-2xl bg-teal-500/12 border border-teal-500/30 text-teal-700 dark:text-teal-400 flex items-center justify-center mb-4"
         aria-hidden="true"
       >
         {icon || <ShieldCheck className="w-7 h-7" />}
       </div>
 
       {/* Title */}
-      <h3 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-slate-100 tracking-tight">
+      <h3 className="font-heading font-bold text-base sm:text-lg text-[var(--text-primary)] tracking-tight">
         {title}
       </h3>
 
       {/* Description */}
-      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 max-w-md leading-relaxed">
+      <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1.5 max-w-md leading-relaxed">
         {description}
       </p>
 
@@ -83,7 +83,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           <button
             type="button"
             onClick={onAction}
-            className="px-4 py-2 min-h-[40px] text-xs sm:text-sm font-bold rounded-lg bg-[#0b1c30] hover:bg-sky-800 text-white dark:bg-sky-600 dark:hover:bg-sky-500 shadow-xs transition cursor-pointer"
+            className="px-4 py-2 min-h-[44px] text-xs sm:text-sm font-semibold rounded-xl bg-[#0b1727] hover:bg-[#152944] text-white dark:bg-sky-600 dark:hover:bg-sky-500 shadow-xs transition cursor-pointer"
           >
             {actionLabel}
           </button>

@@ -1,84 +1,104 @@
 import React from 'react';
-import { PhoneCall, MapPin, AlertOctagon, TriangleAlert } from 'lucide-react';
-import { SectorData } from '../types';
-import { getRiskLevelConfig } from '../lib/riskLevelConfig';
+import { AlertOctagon, BookOpen, PhoneCall, TriangleAlert } from 'lucide-react';
+import { CanonicalMapPrediction } from '../api/canonical';
 
 interface AlertDirectiveBannerProps {
-  sector: SectorData;
+  prediction: CanonicalMapPrediction;
   onCallSeoc: () => void;
-  onOpenShelterMap: () => void;
+  onOpenGuide: () => void;
 }
 
+/**
+ * Renders an elevated-risk advisory strip strictly for a backend-confirmed
+ * HIGH or CRITICAL circle prediction. Never claims SMS or official alert dispatch.
+ */
 export const AlertDirectiveBanner: React.FC<AlertDirectiveBannerProps> = ({
-  sector,
+  prediction,
   onCallSeoc,
-  onOpenShelterMap,
+  onOpenGuide,
 }) => {
-  const tier = getRiskLevelConfig(sector.hazardLevel).tier;
-  const isEmergency = tier === 'CRITICAL' || tier === 'HIGH';
-  const Icon = tier === 'CRITICAL' ? AlertOctagon : TriangleAlert;
+  if (prediction.risk_level !== 'HIGH' && prediction.risk_level !== 'CRITICAL') {
+    return null;
+  }
 
-  const focusRing =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 dark:focus-visible:ring-sky-400 dark:focus-visible:ring-offset-slate-950';
+  const isCritical = prediction.risk_level === 'CRITICAL';
+  const Icon = isCritical ? AlertOctagon : TriangleAlert;
+  const probPct = `${(prediction.flood_probability * 100).toFixed(1)}%`;
 
   return (
     <section
-      className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 mt-4 w-full min-w-0"
-      aria-label="Official advisory"
+      className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 w-full min-w-0"
+      aria-label="Elevated flood risk advisory"
     >
       <div
         role="alert"
-        className={`rounded-2xl border p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0 transition-all ${
-          isEmergency
-            ? 'bg-red-50 border-red-200 dark:bg-slate-900 dark:border-slate-700/80 dark:border-l-4 dark:border-l-red-500 dark:shadow-[0_4px_24px_rgba(239,68,68,0.15)]'
-            : 'bg-amber-50 border-amber-200 dark:bg-slate-900 dark:border-slate-700/80 dark:border-l-4 dark:border-l-amber-500 dark:shadow-[0_4px_24px_rgba(245,158,11,0.15)]'
+        className={`rounded-2xl border p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-w-0 transition-colors ${
+          isCritical
+            ? 'bg-red-50/95 border-red-300 dark:bg-[#190d14] dark:border-red-500/45'
+            : 'bg-orange-50/95 border-orange-300 dark:bg-[#1a130b] dark:border-orange-500/45'
         }`}
       >
         <div className="flex items-start gap-3.5 min-w-0">
           <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white shadow-sm ${
-              isEmergency ? 'bg-red-600 dark:bg-red-600' : 'bg-amber-600 dark:bg-amber-600'
+            className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white shadow-xs ${
+              isCritical ? 'bg-red-600' : 'bg-orange-600'
             }`}
           >
             <Icon aria-hidden="true" className="w-5 h-5" />
           </div>
 
           <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                  isCritical ? 'bg-red-600 text-white' : 'bg-orange-600 text-white'
+                }`}
+              >
+                <Icon className="w-3 h-3" aria-hidden="true" />
+                {prediction.risk_level} · {probPct}
+              </span>
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                {prediction.region_id}
+              </span>
+            </div>
+
             <h2
-              className={`font-heading font-extrabold text-base sm:text-lg leading-snug break-words ${
-                isEmergency ? 'text-red-900 dark:text-red-400' : 'text-amber-950 dark:text-amber-400'
+              className={`font-heading font-bold text-base sm:text-lg leading-snug break-words ${
+                isCritical
+                  ? 'text-red-950 dark:text-red-200'
+                  : 'text-orange-950 dark:text-orange-200'
               }`}
             >
-              {isEmergency
-                ? `Flood warning for ${sector.district}`
-                : `Flood watch for ${sector.district}`}
+              Elevated flood probability detected for {prediction.region_name} ({prediction.district})
             </h2>
 
-            {sector.asdmaDirective && (
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-w-3xl break-words">
-                {sector.asdmaDirective}
-              </p>
-            )}
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-3xl">
+              Based on the latest persisted backend model estimate. Automated SMS or official alert dispatch is not connected — verify local ASDMA advisories and contact State EOC (1070) if assistance is needed.
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 flex-shrink-0 w-full md:w-auto">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 flex-shrink-0 w-full lg:w-auto">
           <button
+            type="button"
             onClick={onCallSeoc}
             id="directive-call-seoc-btn"
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 min-h-11 rounded-xl bg-red-700 hover:bg-red-600 active:bg-red-800 text-white text-sm font-semibold transition-colors whitespace-nowrap touch-manipulation ${focusRing}`}
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap touch-manipulation cursor-pointer ${
+              isCritical ? 'bg-red-600 hover:bg-red-700' : 'bg-orange-600 hover:bg-orange-700'
+            }`}
           >
             <PhoneCall aria-hidden="true" className="w-4 h-4" />
             <span>Call SEOC 1070</span>
           </button>
 
           <button
-            onClick={onOpenShelterMap}
-            id="directive-shelter-map-btn"
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 min-h-11 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-sm font-semibold transition-colors whitespace-nowrap touch-manipulation ${focusRing}`}
+            type="button"
+            onClick={onOpenGuide}
+            id="directive-safety-guide-btn"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap touch-manipulation cursor-pointer"
           >
-            <MapPin aria-hidden="true" className="w-4 h-4" />
-            <span>Shelter map</span>
+            <BookOpen aria-hidden="true" className="w-4 h-4 text-[var(--accent)]" />
+            <span>Safety Guide</span>
           </button>
         </div>
       </div>

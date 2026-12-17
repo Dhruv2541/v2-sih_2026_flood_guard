@@ -2,19 +2,46 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FLOODGUARD - Flood Inundation & Early-Warning</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>FLOODGUARD — Flood Intelligence &amp; Early Warning</title>
     <link rel="icon" type="image/png" href="/logo.png" />
-    <meta name="description" content="AI/ML Heavy Rainfall and Flood Inundation Prediction & Early-Warning Platform for SIH26071 answering Will it flood, Where, How severe, and Who and what will be affected." />
-    <meta property="og:title" content="FLOODGUARD - Flood Inundation & Early-Warning" />
-    <meta property="og:description" content="AI/ML Heavy Rainfall and Flood Inundation Prediction & Early-Warning Platform for SIH26071 answering Will it flood, Where, How severe, and Who and what will be affected." />
+    <meta
+      name="description"
+      content="AI/ML Heavy Rainfall &amp; Flood Inundation Intelligence Platform for Assam — 180 revenue circles across the Brahmaputra and Barak basins."
+    />
+    <meta property="og:title" content="FLOODGUARD — Flood Intelligence &amp; Early Warning" />
+    <meta
+      property="og:description"
+      content="AI/ML Heavy Rainfall &amp; Flood Inundation Intelligence Platform for Assam — monitoring 180 revenue circles across 35 districts."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('floodguard-theme');
+          var isDark =
+            saved === 'dark' ||
+            (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.style.colorScheme = 'dark';
+          } else {
+            root.classList.remove('dark');
+            root.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#f8faff] dark:bg-slate-950 text-[#0b1c30] dark:text-slate-100 antialiased selection:bg-sky-200 dark:selection:bg-sky-900 selection:text-sky-950 dark:selection:text-sky-200 font-sans transition-colors">
+  <body class="bg-[#f3f5f8] dark:bg-[#070b12] text-[#0b1727] dark:text-[#f1f5f9] antialiased selection:bg-sky-200 dark:selection:bg-sky-900/70 selection:text-sky-950 dark:selection:text-sky-100 font-sans">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

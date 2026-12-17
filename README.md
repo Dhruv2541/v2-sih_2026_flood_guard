@@ -8,7 +8,7 @@
 [![Python](https://img.shields.io/badge/python-3.11-38bdf8?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19.0-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Mapbox](https://img.shields.io/badge/Mapbox%20GL-Geospatial-000000?style=for-the-badge&logo=mapbox&logoColor=white)](https://www.mapbox.com/)
+[![Leaflet](https://img.shields.io/badge/Leaflet-Geospatial-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
 [![Database](https://img.shields.io/badge/PostgreSQL-Supabase-3ecf8e?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 
@@ -46,7 +46,7 @@ Every monsoon, the **Brahmaputra** and **Barak** river basins experience catastr
 
 | Capability | Technical Mechanism | Operational Benefit |
 | :--- | :--- | :--- |
-| **Geospatial HUD** | Mapbox GL vector layer covering 35 districts and 180 polygon micro-sectors | Command teams identify vulnerable revenue circles with single-click sector inspection |
+| **Geospatial HUD** | Leaflet map covering 180 canonical Assam revenue circles | Command teams identify vulnerable circles with search, filters, and selected-region inspection |
 | **Multi-Horizon Forecasting** | ~6-hour inference engine paired with 12h, 24h, 48h, and 72h precipitation outlooks | Disaster management transitions from reactive rescue to pre-emptive positioning |
 | **Vulnerability & Relief** | Demographic exposure indexes overlaid with geo-coded relief shelters and hospitals | Automates emergency route planning and logistics staging before embankments breach |
 | **Scenario Simulator** | Real-time what-if parameter modification (cloudbursts, upstream dam discharges) | Civil engineers stress-test flood defenses against historical 100-year deluge events |
@@ -97,7 +97,7 @@ The platform follows a decoupled, resilient 5-tier architecture:
    - Built on a strict Dependency Injection (DI) contract (`FloodPredictionModel` interface), allowing drop-in upgrades to trained ONNX/XGBoost models without touching API code.
 5. **Command Interfaces & Telemetry (`frontend/` & `app/api/`)**:
    - **Backend API**: High-throughput FastAPI service with strict Pydantic schemas and auto-generated OpenAPI documentation.
-   - **Frontend HUD**: React 19 SPA powered by Vite, Tailwind CSS v4, Mapbox GL geospatial mapping, and Recharts.
+   - **Frontend HUD**: React 19 SPA powered by Vite, Tailwind CSS v4, Leaflet/OpenStreetMap mapping, responsive public-first navigation, and canonical prediction records.
 
 ---
 
@@ -152,6 +152,10 @@ cd frontend
 
 # Install node dependencies
 npm install
+
+# Configure the backend used by the browser (do not commit .env)
+copy .env.example .env   # On Linux/macOS: cp .env.example .env
+# Set VITE_API_BASE_URL to the local FastAPI URL or deployed Render URL
 
 # Start Vite development server
 npm run dev
@@ -271,7 +275,7 @@ v2-sih_2026_flood_guard/
 | **Canonical Assam Sectors** | ✅ | 180 Revenue Circles mapped across 35 districts with GeoJSON coordinates |
 | **Automated Live Ingestion** | ✅ | Open-Meteo & river gauge integration with atomic database UPSERTs |
 | **Operational Orchestration** | ✅ | Periodic 60-min ingestion and region-wide prediction cycle worker |
-| **Interactive Geospatial HUD**| ✅ | React 19 + Mapbox GL command center with dynamic risk inspectors |
+| **Interactive Geospatial HUD**| ✅ | React 19 + Leaflet command center with canonical prediction inspectors |
 | **Production ML Model** | 🔄 | Swappable interface ready (`FloodPredictionModel`); awaiting ONNX artifact export |
 
 > [!NOTE]
@@ -283,7 +287,7 @@ v2-sih_2026_flood_guard/
 
 - **ML & Hydrology Engineers**: Environmental feature engineering, river gauge modeling, inference contract validation.
 - **Backend Engineer**: FastAPI architecture, external provider pipelines, atomic persistence, and REST endpoints.
-- **Frontend & GIS Engineer**: Geospatial dashboard, Mapbox integration, live telemetry visualization, and alert subscriptions.
+- **Frontend & GIS Engineer**: Geospatial dashboard, Leaflet integration, live telemetry visualization, and public-facing risk UX.
 
 ---
 

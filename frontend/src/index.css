@@ -2,7 +2,146 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Prevent horizontal page overflow across all viewports */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ============================================================================
+   FloodGuard Semantic Design Tokens
+   Conceptual Direction: Hydro Intelligence / Earth Observation Command System
+   ============================================================================ */
+:root {
+  /* Surfaces — Hydrographic Survey Off-White Mineral Palette */
+  --background: #f3f5f8;
+  --surface: #ffffff;
+  --surface-elevated: #eaeff6;
+  --surface-hover: #e1e8f2;
+  --surface-recessed: #e8edf4;
+
+  /* Ink & Hierarchy */
+  --text-primary: #0b1727;
+  --text-secondary: #2c3d52;
+  --text-muted: #5a6b80;
+  --text-faint: #7d8da1;
+  --text-inverse: #f8fafc;
+
+  /* Structural Borders */
+  --border: rgba(11, 23, 39, 0.1);
+  --border-strong: rgba(3, 105, 161, 0.28);
+  --grid-line: rgba(3, 105, 161, 0.055);
+  --contour-stroke: rgba(3, 105, 161, 0.08);
+
+  /* Telemetry Accent (Isolated from risk colors) */
+  --accent: #0369a1;
+  --accent-bright: #0284c7;
+  --accent-muted: rgba(3, 105, 161, 0.1);
+
+  /* Semantic Risk Severity Scale */
+  --risk-low: #0d9488;
+  --risk-low-bg: rgba(13, 148, 136, 0.1);
+  --risk-low-border: rgba(13, 148, 136, 0.34);
+
+  --risk-moderate: #d97706;
+  --risk-moderate-bg: rgba(217, 119, 6, 0.11);
+  --risk-moderate-border: rgba(217, 119, 6, 0.36);
+
+  --risk-high: #ea580c;
+  --risk-high-bg: rgba(234, 88, 12, 0.11);
+  --risk-high-border: rgba(234, 88, 12, 0.38);
+
+  --risk-critical: #dc2626;
+  --risk-critical-bg: rgba(220, 38, 38, 0.11);
+  --risk-critical-border: rgba(220, 38, 38, 0.4);
+
+  /* Elevation Shadows */
+  --shadow-sm: 0 1px 2px rgba(11, 23, 39, 0.05);
+  --shadow-md: 0 10px 28px -16px rgba(11, 23, 39, 0.16), 0 1px 3px rgba(11, 23, 39, 0.05);
+  --shadow-lg: 0 20px 44px -20px rgba(11, 23, 39, 0.22), 0 2px 6px rgba(11, 23, 39, 0.06);
+
+  /* Radii & Motion */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.375rem;
+
+  --motion-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-slow: 420ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Legacy alias bridge for existing utilities */
+  --fg-bg: var(--background);
+  --fg-surface: var(--surface);
+  --fg-surface-raised: var(--surface-elevated);
+  --fg-popover: var(--surface);
+  --fg-primary: var(--accent);
+  --fg-text: var(--text-primary);
+  --fg-muted: var(--text-muted);
+  --fg-border: var(--border);
+  --fg-border-strong: var(--border-strong);
+}
+
+.dark {
+  /* Surfaces — Deep Graphite & Observatory Slate */
+  --background: #070b12;
+  --surface: #0d1421;
+  --surface-elevated: #121c2e;
+  --surface-hover: #18253b;
+  --surface-recessed: #090f1a;
+
+  /* Ink & Hierarchy */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b9bb0;
+  --text-faint: #62748b;
+  --text-inverse: #070b12;
+
+  /* Structural Borders */
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(56, 189, 248, 0.28);
+  --grid-line: rgba(56, 189, 248, 0.045);
+  --contour-stroke: rgba(56, 189, 248, 0.07);
+
+  /* Telemetry Accent */
+  --accent: #38bdf8;
+  --accent-bright: #22d3ee;
+  --accent-muted: rgba(56, 189, 248, 0.14);
+
+  /* Semantic Risk Severity Scale */
+  --risk-low: #2dd4bf;
+  --risk-low-bg: rgba(45, 212, 191, 0.14);
+  --risk-low-border: rgba(45, 212, 191, 0.36);
+
+  --risk-moderate: #fbbf24;
+  --risk-moderate-bg: rgba(251, 191, 36, 0.14);
+  --risk-moderate-border: rgba(251, 191, 36, 0.38);
+
+  --risk-high: #fb923c;
+  --risk-high-bg: rgba(251, 146, 60, 0.15);
+  --risk-high-border: rgba(251, 146, 60, 0.4);
+
+  --risk-critical: #f87171;
+  --risk-critical-bg: rgba(248, 113, 113, 0.16);
+  --risk-critical-border: rgba(248, 113, 113, 0.45);
+
+  /* Elevation Shadows */
+  --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.4);
+  --shadow-md: 0 14px 36px -18px rgba(2, 6, 23, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-lg: 0 24px 56px -20px rgba(2, 6, 23, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Alias bridge */
+  --fg-bg: var(--background);
+  --fg-surface: var(--surface);
+  --fg-surface-raised: var(--surface-elevated);
+  --fg-popover: var(--surface-elevated);
+  --fg-primary: var(--accent);
+  --fg-text: var(--text-primary);
+  --fg-muted: var(--text-muted);
+  --fg-border: var(--border);
+  --fg-border-strong: var(--border-strong);
+}
+
 html,
 body,
 #root {
@@ -12,290 +151,383 @@ body,
   position: relative;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* ====================================================================
-   Design Token: Constrained Text Colour Palette (Issues #1)
-   Aim: ≤12 distinct text colours across the interface.
-   Usage: Apply via var(--text-*) or the utility classes below.
-   ==================================================================== */
-:root {
-  --text-primary: #0b1c30;
-  --text-secondary: #334155;    /* slate-700 */
-  --text-muted: #64748b;        /* slate-500 */
-  --text-faint: #94a3b8;        /* slate-400 */
-  --text-accent: #0284c7;       /* sky-600 */
-  --text-accent-alt: #0369a1;   /* sky-700 */
-  --text-inverse: #f8fafc;      /* slate-50 */
-  --text-link: #0284c7;
-  --text-danger: #dc2626;       /* red-600 */
-  --text-success: #059669;      /* emerald-600 */
-  --text-warning: #d97706;      /* amber-600 */
-}
-
-.dark {
-  --text-primary: #e2e8f0;      /* slate-200 */
-  --text-secondary: #cbd5e1;    /* slate-300 */
-  --text-muted: #94a3b8;        /* slate-400 */
-  --text-faint: #64748b;        /* slate-500 */
-  --text-accent: #38bdf8;       /* sky-400 */
-  --text-accent-alt: #7dd3fc;   /* sky-300 */
-  --text-inverse: #0b1c30;
-  --text-link: #38bdf8;
-  --text-danger: #f87171;       /* red-400 */
-  --text-success: #34d399;      /* emerald-400 */
-  --text-warning: #fbbf24;      /* amber-400 */
-}
-
-/* ====================================================================
-   Design Token: Unified Button Base (Issue #2)
-   Consolidates evidence action buttons into one shared class.
-   ==================================================================== */
-.btn-evidence {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.75rem;
-  border-radius: 0.5rem;
-  background-color: #0b1c30;
-  color: #fff;
-  font-family: ui-monospace, monospace;
-  font-size: 0.75rem;
-  font-weight: 600;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-}
-.btn-evidence:hover {
-  background-color: #0369a1;
-}
-.dark .btn-evidence {
-  background-color: #0d8fc4;
-}
-.dark .btn-evidence:hover {
-  background-color: #0ea5e9;
-}
-
-:root {
-  --fg-bg: #070d18;
-  --fg-surface: #0e1726;
-  --fg-surface-raised: #162338;
-  --fg-popover: #1c2c42;
-  --fg-primary: #38bdf8;
-  --fg-text: #f8fafc;
-  --fg-muted: #94a3b8;
-  --fg-border: rgb(148 163 184 / 0.14);
-  --fg-border-strong: rgb(148 163 184 / 0.25);
-}
-
-/* Calibrated Dark Mode Design System
-   Elevates FLOODGUARD with an oceanic midnight navy elevation hierarchy
-   and WCAG AA compliant text contrast for high-stress emergency response. */
-.dark {
-  --text-primary: #f8fafc;      /* pure snow - primary headings & key data */
-  --text-secondary: #e2e8f0;    /* crisp cool slate - secondary body */
-  --text-muted: #94a3b8;        /* neutral silver slate - captions & metadata (>5:1 contrast) */
-  --text-faint: #64748b;        /* muted slate - low-priority hints */
-  --text-accent: #38bdf8;       /* refined cyber sky */
-  --text-accent-alt: #7dd3fc;   /* soft sky accent */
-  --text-inverse: #070d18;
-  --text-link: #38bdf8;
-  --text-danger: #f87171;       /* red-400 */
-  --text-success: #34d399;      /* emerald-400 */
-  --text-warning: #fbbf24;      /* amber-400 */
-
-  /* Surface Elevation Scale (Oceanic Navy Hierarchy) */
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-700: #22344d;   /* borders / subtle dividers */
-  --color-slate-800: #162338;   /* elevated surfaces / hover cards / pills */
-  --color-slate-900: #0e1726;   /* standard card container surface */
-  --color-slate-950: #070d18;   /* base canvas dark background */
-
-  /* Calibrated Brand Sky Scale */
-  --color-sky-50: #f0f9ff;
-  --color-sky-100: #e0f2fe;
-  --color-sky-200: #bae6fd;
-  --color-sky-300: #7dd3fc;
-  --color-sky-400: #38bdf8;
-  --color-sky-500: #0ea5e9;
-  --color-sky-600: #0284c7;     /* primary action blue without harsh glare */
-  --color-sky-700: #0369a1;
-  --color-sky-800: #075985;
-  --color-sky-900: #0c4a6e;
-  --color-sky-950: #082f49;
+  background-color: var(--background);
+  color: var(--text-primary);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-button, a, input, select {
+button,
+a,
+input,
+select {
   -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
-  outline: 2px solid var(--fg-primary);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
+/* ============================================================================
+   Earth Observation Canvas & Surface Primitives (Zero Backdrop-Blur Bloat)
+   ============================================================================ */
+.fg-telemetry-bg {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 75% 44% at 50% -12%, rgba(3, 105, 161, 0.085), transparent 68%),
+    radial-gradient(ellipse 46% 32% at 92% 4%, rgba(13, 148, 136, 0.06), transparent 64%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.dark .fg-telemetry-bg {
+  background-image:
+    radial-gradient(ellipse 78% 44% at 50% -10%, rgba(56, 189, 248, 0.12), transparent 70%),
+    radial-gradient(ellipse 46% 34% at 88% 8%, rgba(45, 212, 191, 0.07), transparent 66%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.fg-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.fg-bento-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.dark .fg-bento-card {
+  background: linear-gradient(180deg, rgba(16, 25, 40, 0.96) 0%, rgba(11, 18, 30, 0.98) 100%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.fg-surface-recessed {
+  background-color: var(--surface-recessed);
+  border: 1px solid var(--border);
+}
+
+.fg-bento-interactive {
+  transition:
+    transform var(--motion-fast),
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.fg-bento-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.dark .fg-bento-interactive:hover {
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(56, 189, 248, 0.12),
+    0 18px 42px -20px rgba(14, 165, 233, 0.24);
+}
+
+/* Search Input Shell */
+.fg-search-shell {
+  background-color: var(--surface);
+  border: 1px solid rgba(11, 23, 39, 0.16);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.fg-search-shell:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-muted), var(--shadow-md);
+}
+
+.dark .fg-search-shell {
+  background-color: #0b1322;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--shadow-md);
+}
+
+.dark .fg-search-shell:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), var(--shadow-lg);
+}
+
+/* Pseudo-3D Depth Card (CSS-only perspective tilt container) */
+.fg-pseudo3d-stage {
+  perspective: 1100px;
+}
+
+.fg-pseudo3d-plane {
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Signature Hydro-Radar Sweep (single GPU transform) */
+@keyframes fg-radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fg-radar-sweep {
+  animation: fg-radar-spin 10s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Single-shot entrance */
 .fg-page-enter > * {
-  animation: fg-rise 520ms cubic-bezier(.2,.8,.2,1) both;
+  animation: fg-rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-
-.fg-page-enter > *:nth-child(1) { animation-delay: 0ms; }
-.fg-page-enter > *:nth-child(2) { animation-delay: 80ms; }
-.fg-page-enter > *:nth-child(3) { animation-delay: 160ms; }
-.fg-page-enter > *:nth-child(4) { animation-delay: 240ms; }
-.fg-page-enter > *:nth-child(5) { animation-delay: 320ms; }
+.fg-page-enter > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+.fg-page-enter > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+.fg-page-enter > *:nth-child(4) {
+  animation-delay: 120ms;
+}
 
 .fg-details-enter {
-  animation: fg-rise 220ms ease-out both;
-}
-
-.fg-map-popup .mapboxgl-popup-content {
-  min-width: 210px;
-  max-width: 280px;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--fg-border-strong);
-  border-radius: 16px;
-  color: var(--fg-text);
-  background: color-mix(in srgb, var(--fg-popover) 95%, transparent);
-  box-shadow: 0 20px 48px rgb(2 6 23 / 0.45);
-  backdrop-filter: blur(20px);
-}
-
-.fg-map-popup .mapboxgl-popup-tip { border-top-color: color-mix(in srgb, var(--fg-popover) 95%, transparent); }
-.fg-map-popup .mapboxgl-popup-close-button {
-  color: var(--fg-muted);
-  font-size: 16px;
-  top: 9px;
-  right: 9px;
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  padding: 0;
-  transition: all 0.15s ease;
-  line-height: 1;
-}
-.fg-map-popup .mapboxgl-popup-close-button:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-}
-.fg-map-card { display: grid; gap: 5px; padding: 13px 14px; font: 12px/1.4 ui-sans-serif, system-ui, sans-serif; transition: background 0.15s ease; }
-.fg-map-card:hover { background: rgba(255, 255, 255, 0.02); }
-.fg-map-card strong { color: var(--fg-text); font-size: 13px; }
-.fg-map-card > span:not(.fg-map-eyebrow) { color: var(--fg-muted); }
-.fg-map-eyebrow { color: var(--fg-primary); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.fg-map-stat { display: flex; justify-content: space-between; gap: 20px; margin-top: 3px; padding-top: 7px; border-top: 1px solid var(--fg-border); color: var(--fg-muted); }
-.fg-map-stat b { color: var(--fg-text); }
-.fg-map-stat .fg-danger { color: #f87171; }
-.fg-map-stat .fg-safe { color: #4ade80; }
-
-/* Mapbox must inherit the full size of its responsive card. The explicit
-   sizing works with Mapbox's resize() call in AssamOverviewMap and prevents
-   a partially painted canvas after the overview entrance animation. */
-.assam-overview-map .mapboxgl-map,
-.assam-overview-map .mapboxgl-canvas-container,
-.assam-overview-map .mapboxgl-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-/* The full-screen GIS view is absolutely positioned. Mapbox needs an explicit
-   size throughout this nested canvas hierarchy or it may paint only its dark
-   background while leaving map tiles invisible. */
-.interactive-flood-map .mapboxgl-map,
-.interactive-flood-map .mapboxgl-canvas-container,
-.interactive-flood-map .mapboxgl-canvas {
-  width: 100%;
-  height: 100%;
+  animation: fg-rise 180ms ease-out both;
 }
 
 @keyframes fg-rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Pulse animation for Assam overview map hotspots - calm, purposeful */
-@keyframes assam-pulse {
-  0%   { transform: scale(0.8); opacity: 0.7; }
-  50%  { transform: scale(2.2); opacity: 0;   }
-  100% { transform: scale(2.2); opacity: 0;   }
+/* ============================================================================
+   Leaflet GIS Telemetry Map Overrides
+   ============================================================================ */
+.assam-overview-map .leaflet-container {
+  background: #dfe7ef;
+  font-family: var(--font-sans);
 }
 
-.fg-leaflet-marker-wrapper { background: transparent; border: 0; }
-.fg-leaflet-marker { display: block; width: var(--marker-size); height: var(--marker-size); margin: 8px; border-radius: 9999px; background: var(--marker-color); border: 2px solid #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--marker-color) 55%, transparent), 0 0 0 3px color-mix(in srgb, var(--marker-color) 25%, transparent); }
-.fg-leaflet-marker-selected { outline: 3px solid #0284c7; outline-offset: 3px; }
-.fg-leaflet-marker-pulse { animation: assam-pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-.fg-leaflet-popup { min-width: 210px; padding: 4px; color: #0f172a; font: 12px/1.4 ui-sans-serif, system-ui, sans-serif; }
-.fg-leaflet-risk { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
-.fg-leaflet-risk span { width: 6px; height: 6px; border-radius: 50%; }
-.fg-leaflet-name { display: block; margin: 9px 0; font-size: 15px; }
-.fg-leaflet-metric, .fg-leaflet-row, .fg-leaflet-time { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #e2e8f0; }
-.fg-leaflet-time { color: #64748b; font-size: 10px; }
-.dark .fg-leaflet-popup { color: #f8fafc; }
-.dark .fg-leaflet-metric, .dark .fg-leaflet-row, .dark .fg-leaflet-time { border-color: #334155; }
-.fg-map-state { display: flex; align-items: center; justify-content: center; padding: 24px; border: 1px solid rgb(226 232 240); border-radius: 16px; background: rgb(248 250 252); text-align: center; }
-.dark .fg-map-state { border-color: rgb(30 41 59); background: rgb(15 23 42); }
+.dark .assam-overview-map .leaflet-container {
+  background: #060b14;
+}
 
-/* ------------------------------------------------------------------ */
-/* Risk Status Animation system (RiskHero selected-area card)          */
-/* Driven by the selected area's flood risk tier. All layers live in   */
-/* RiskStatusAnimation.tsx as an absolutely-positioned, aria-hidden    */
-/* overlay behind the card's real content, so none of this can shift   */
-/* layout or obscure text. Every animated property below is transform  */
-/* or opacity only — no continuous box-shadow/filter/layout animation. */
-/* ------------------------------------------------------------------ */
+.dark .fg-osm-dark .leaflet-tile-pane {
+  filter: invert(95%) hue-rotate(188deg) brightness(90%) contrast(94%) saturate(60%);
+}
 
+.assam-overview-map .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #334155 !important;
+  padding: 2px 7px !important;
+  border-top-left-radius: 6px;
+}
+
+.dark .assam-overview-map .leaflet-control-attribution {
+  background: rgba(13, 20, 33, 0.92) !important;
+  color: #8b9bb0 !important;
+}
+
+.dark .assam-overview-map .leaflet-control-attribution a {
+  color: #38bdf8 !important;
+}
+
+.assam-overview-map .leaflet-control-zoom {
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.assam-overview-map .leaflet-control-zoom a {
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border-bottom-color: var(--border) !important;
+  width: 38px !important;
+  height: 38px !important;
+  line-height: 38px !important;
+  font-size: 16px !important;
+}
+
+.assam-overview-map .leaflet-control-zoom a:hover {
+  background: var(--surface-elevated) !important;
+}
+
+.assam-overview-map .leaflet-popup-content-wrapper,
+.assam-overview-map .leaflet-popup-tip {
+  background: var(--fg-popover);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.assam-overview-map .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  padding: 0;
+}
+
+.assam-overview-map .leaflet-popup-content {
+  margin: 0;
+  width: auto !important;
+}
+
+.assam-overview-map .leaflet-popup-close-button {
+  color: var(--text-muted) !important;
+  top: 8px !important;
+  right: 8px !important;
+  font-size: 17px !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+}
+
+.fg-leaflet-popup {
+  min-width: 232px;
+  padding: 13px 15px;
+  color: var(--text-primary);
+  font: 12px/1.45 var(--font-sans);
+}
+
+.fg-leaflet-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.fg-leaflet-risk span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.fg-leaflet-name {
+  display: block;
+  margin: 8px 0 2px;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fg-leaflet-sub {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.fg-leaflet-metric,
+.fg-leaflet-row,
+.fg-leaflet-time {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.fg-leaflet-metric strong,
+.fg-leaflet-time span:last-child {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.fg-leaflet-time {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* ============================================================================
+   Risk Status Micro-Texture System (Compositor-Safe Transform/Opacity)
+   ============================================================================ */
 @keyframes risk-glow-pulse {
-  0%, 100% { opacity: 0.35; }
-  50%      { opacity: 0.85; }
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.78;
+  }
 }
 
 @keyframes risk-badge-pop {
-  0%   { opacity: 0; transform: scale(0.85); }
-  60%  { opacity: 1; transform: scale(1.06); }
-  100% { opacity: 1; transform: scale(1); }
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes risk-water-drift {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes risk-contour-drift {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes risk-ripple-expand {
-  0%   { transform: scale(0.6); opacity: 0.32; }
-  100% { transform: scale(1.7); opacity: 0; }
+  0% {
+    transform: scale(0.65);
+    opacity: 0.28;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
 }
 
-/* Critical/high: restrained red edge glow, slow 2.6s pulse (opacity only). */
 .risk-glow-alert {
-  box-shadow: inset 0 0 0 1.5px rgba(239, 68, 68, 0.45), 0 0 22px rgba(239, 68, 68, 0.16);
-  animation: risk-glow-pulse 2.6s ease-in-out infinite;
+  box-shadow: inset 0 0 0 1.5px rgba(220, 38, 38, 0.42);
+  animation: risk-glow-pulse 2.8s ease-in-out infinite;
 }
 
-/* Moderate: steady (non-pulsing) amber glow — communicates "monitored", not "alert". */
 .risk-glow-moderate {
-  box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.32), 0 0 18px rgba(245, 158, 11, 0.12);
+  box-shadow: inset 0 0 0 1.5px rgba(217, 119, 6, 0.32);
 }
 
-/* Low/safe: calm, static teal halo — no pulse, just ambient presence. */
 .risk-glow-low {
-  box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.28), 0 0 16px rgba(16, 185, 129, 0.1);
+  box-shadow: inset 0 0 0 1.5px rgba(13, 148, 136, 0.28);
 }
 
 .risk-water-line {
@@ -303,8 +535,8 @@ button, a, input, select {
   left: 0;
   bottom: 0;
   width: 200%;
-  height: 22px;
-  animation: risk-water-drift 9s linear infinite;
+  height: 20px;
+  animation: risk-water-drift 11s linear infinite;
   will-change: transform;
 }
 
@@ -313,8 +545,8 @@ button, a, input, select {
   left: 0;
   bottom: 0;
   width: 200%;
-  height: 16px;
-  animation: risk-contour-drift 14s linear infinite;
+  height: 15px;
+  animation: risk-contour-drift 15s linear infinite;
   will-change: transform;
 }
 
@@ -326,38 +558,40 @@ button, a, input, select {
   height: 56px;
   margin-left: -28px;
   border-radius: 9999px;
-  border: 1px solid rgba(16, 185, 129, 0.32);
+  border: 1px solid rgba(13, 148, 136, 0.3);
   animation: risk-ripple-expand 6.5s ease-out infinite;
   will-change: transform, opacity;
 }
-.risk-ripple-ring-2 { animation-delay: 3.25s; }
 
-/* One-shot entrance pop for the risk badge — plays once when the card
-   (re)mounts (i.e. when the selected district changes), then settles. */
-.risk-badge-entrance {
-  animation: risk-badge-pop 480ms cubic-bezier(.2,.8,.2,1) both;
+.risk-ripple-ring-2 {
+  animation-delay: 3.25s;
 }
 
-/* One-shot fade + rise for the whole selected-area card on district change. */
+.risk-badge-entrance {
+  animation: risk-badge-pop 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 .risk-card-enter {
-  animation: fg-rise 420ms cubic-bezier(.2,.8,.2,1) both;
+  animation: fg-rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 1ms !important;
   }
-
-  /* Land the alert glow on a calm, visible resting frame instead of its
-     mid-pulse peak when the pulse is collapsed to a single 1ms iteration. */
-  .risk-glow-alert { opacity: 0.55; }
-  .risk-ripple-ring { opacity: 0; }
+  .risk-glow-alert {
+    opacity: 0.55;
+  }
+  .risk-ripple-ring {
+    opacity: 0;
+  }
 }
 
-/* Mobile touch improvements */
 @layer utilities {
   .touch-pan-x {
     touch-action: pan-x;
@@ -370,21 +604,6 @@ button, a, input, select {
   }
 }
 
-/* Ensure minimum 44x44px tap targets on mobile (WCAG AAA) */
-@media (max-width: 640px) {
-  button, a[role="button"], [role="button"] {
-    min-height: 44px;
-    min-width: 44px;
-  }
-  
-  /* Exception for icon-only buttons that are explicitly sized */
-  button.icon-only, .icon-button {
-    min-height: 40px;
-    min-width: 40px;
-  }
-}
-
-/* Prevent zoom on mobile input focus (iOS Safari) */
 @media (max-width: 640px) {
   input[type="text"],
   input[type="search"],
@@ -396,43 +615,35 @@ button, a, input, select {
   }
 }
 
-/* Hide scrollbars for clean horizontal control strips while preserving touch scrolling */
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
 
-/* Safe area padding helper for modern mobile devices */
 .safe-area-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ==========================================================================
-   FloodGuard Brand Reveal — High-Performance Pure GPU Compositor Reveal
-   Crisp ~500ms entrance with subtle hydrodynamic cyan light sweep.
-   Zero layout shifts, zero main-thread work, zero DOM-swap jitter.
-   ========================================================================== */
-
-/* Logo: subtle scale and vertical ease */
+/* Brand Reveal Animations */
 @keyframes fg-brand-logo-in {
   0% {
     opacity: 0;
-    transform: scale(0.92) translateY(2px);
+    transform: scale(0.94);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: scale(1);
   }
 }
 
-/* Wordmark: smooth upward fade-in */
 @keyframes fg-brand-wordmark-in {
   0% {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(2px);
   }
   100% {
     opacity: 1;
@@ -440,17 +651,16 @@ button, a, input, select {
   }
 }
 
-/* Hydrodynamic cyan light sweep across the wordmark */
 @keyframes fg-brand-sweep-drift {
   0% {
     background-position: -120% 0;
     opacity: 0;
   }
   20% {
-    opacity: 0.95;
+    opacity: 0.85;
   }
   75% {
-    opacity: 0.9;
+    opacity: 0.75;
   }
   100% {
     background-position: 220% 0;
@@ -458,7 +668,6 @@ button, a, input, select {
   }
 }
 
-/* Subtitle: clean upward fade-in */
 @keyframes fg-brand-subtitle-in {
   0% {
     opacity: 0;
@@ -471,40 +680,34 @@ button, a, input, select {
 }
 
 .fg-brand-logo {
-  animation: fg-brand-logo-in 360ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
-  will-change: opacity, transform;
+  animation: fg-brand-logo-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
 }
 
 .fg-brand-wordmark {
-  animation: fg-brand-wordmark-in 380ms cubic-bezier(0.16, 1, 0.3, 1) 20ms both;
-  will-change: opacity, transform;
+  animation: fg-brand-wordmark-in 340ms cubic-bezier(0.16, 1, 0.3, 1) 20ms both;
 }
 
 .fg-brand-sweep {
   background: linear-gradient(
     110deg,
     transparent 15%,
-    rgba(56, 189, 248, 0.75) 42%,
-    rgba(186, 230, 253, 0.95) 50%,
-    rgba(14, 165, 233, 0.8) 58%,
+    rgba(56, 189, 248, 0.65) 44%,
+    rgba(186, 230, 253, 0.9) 50%,
+    rgba(14, 165, 233, 0.7) 56%,
     transparent 85%
   );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   background-size: 200% 100%;
-  animation: fg-brand-sweep-drift 460ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
-  will-change: background-position, opacity;
+  animation: fg-brand-sweep-drift 420ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
 
 .fg-brand-subtitle {
-  animation: fg-brand-subtitle-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
-  will-change: opacity, transform;
+  animation: fg-brand-subtitle-in 280ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
 }
 
-/* ====================================================================
-   FloodGuard Data-State System: Shimmer Animation for Skeletons
-   ==================================================================== */
+/* Data-State Shimmer */
 @keyframes fg-skeleton-shimmer {
   0% {
     background-position: -200% 0;
@@ -517,23 +720,21 @@ button, a, input, select {
 .fg-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(226, 232, 240, 0.5) 0%,
+    rgba(215, 223, 235, 0.55) 0%,
     rgba(241, 245, 249, 0.95) 50%,
-    rgba(226, 232, 240, 0.5) 100%
+    rgba(215, 223, 235, 0.55) 100%
   );
   background-size: 200% 100%;
-  animation: fg-skeleton-shimmer 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: fg-skeleton-shimmer 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .dark .fg-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(30, 41, 59, 0.5) 0%,
-    rgba(51, 65, 85, 0.85) 50%,
-    rgba(30, 41, 59, 0.5) 100%
+    rgba(18, 28, 46, 0.65) 0%,
+    rgba(28, 43, 69, 0.95) 50%,
+    rgba(18, 28, 46, 0.65) 100%
   );
   background-size: 200% 100%;
-  animation: fg-skeleton-shimmer 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: fg-skeleton-shimmer 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
-
-

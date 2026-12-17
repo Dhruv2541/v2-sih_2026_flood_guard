@@ -1,22 +1,14 @@
-/**
- * FloodGuard Accessible ErrorState Component
- *
- * Renders high-contrast, informative failure notices for request errors
- * or system computation exceptions.
- *
- * Requirements:
- * - Clear message: "Unable to load flood data."
- * - Accessible: aria-live="assertive", role="alert"
- * - Do not display fake values when an API fails.
- * - Keyboard-accessible RetryButton.
- * - Appropriate icons (AlertTriangle).
- * - Clear diagnostics so errors are not hidden in console logs only.
- */
-
 import React, { useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, Copy, Check, Phone, Terminal } from 'lucide-react';
 import { ErrorStateProps } from './types';
 import { RetryButton } from './RetryButton';
+
+function sanitizeErrorMessage(error: unknown): string {
+  if (!error) return '';
+  if (typeof error === 'string') return error.split('\n')[0].slice(0, 220);
+  if (error instanceof Error) return error.message.split('\n')[0].slice(0, 220);
+  return 'Unexpected telemetry response error';
+}
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
   title = 'Unable to load flood data.',
@@ -33,9 +25,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
 
-  const errorString =
-    error instanceof Error ? error.stack || error.message : typeof error === 'string' ? error : error ? JSON.stringify(error) : '';
-
+  const errorSummary = sanitizeErrorMessage(error);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
@@ -49,12 +39,10 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
 
   const handleCopyDiagnostics = () => {
     const report = [
-      `FloodGuard Diagnostic Report`,
+      'FloodGuard Telemetry Notice',
       `Timestamp: ${new Date().toISOString()}`,
-      `Error Title: ${title}`,
-      `User Message: ${message}`,
-      `Technical Details:`,
-      errorString || 'No technical error stack provided.',
+      `Title: ${title}`,
+      `Summary: ${errorSummary || message}`,
     ].join('\n');
 
     navigator.clipboard?.writeText(report);
@@ -71,13 +59,13 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       <div
         role="alert"
         aria-live="assertive"
-        className={`flex items-center justify-between gap-3 p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl text-xs w-full ${className}`}
+        className={`flex items-center justify-between gap-3 p-3 bg-red-500/10 border border-red-500/35 rounded-xl text-xs w-full ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
           <div className="min-w-0 truncate">
-            <span className="font-bold text-red-900 dark:text-red-200">{title} </span>
-            <span className="text-red-700 dark:text-red-300">{message}</span>
+            <span className="font-bold text-[var(--text-primary)]">{title} </span>
+            <span className="text-[var(--text-secondary)]">{message}</span>
           </div>
         </div>
         {onRetry && (
@@ -97,37 +85,32 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
     <div
       role="alert"
       aria-live="assertive"
-      className={`bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded-2xl p-5 sm:p-7 shadow-sm transition-colors text-left w-full ${className}`}
+      className={`fg-bento-card border-red-400/60 dark:border-red-500/45 rounded-3xl p-5 sm:p-7 text-left w-full ${className}`}
     >
       <div className="flex flex-col sm:flex-row items-start gap-4">
-        {/* Warning Icon Badge */}
         <div
-          className="w-12 h-12 rounded-xl bg-red-100 dark:bg-red-950/80 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0 shadow-xs"
+          className="w-12 h-12 rounded-2xl bg-red-500/12 border border-red-500/30 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0"
           aria-hidden="true"
         >
           <AlertTriangle className="w-6 h-6" />
         </div>
 
         <div className="flex-1 min-w-0">
-          {/* Status Flag */}
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className="inline-block w-2 h-2 rounded-full bg-red-600 dark:bg-red-500 animate-pulse" />
+            <span className="inline-block w-2 h-2 rounded-full bg-red-600 dark:bg-red-500" aria-hidden="true" />
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-red-700 dark:text-red-400">
-              TELEMETRY ERROR
+              Telemetry Error
             </span>
           </div>
 
-          {/* Heading */}
-          <h3 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-slate-100 leading-snug">
+          <h3 className="font-heading font-bold text-base sm:text-lg text-[var(--text-primary)] leading-snug">
             {title}
           </h3>
 
-          {/* User-facing Meaningful Description */}
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed max-w-2xl">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed max-w-2xl">
             {message}
           </p>
 
-          {/* Action Row: Keyboard Accessible Retry and Emergency Contacts */}
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {onRetry && (
               <RetryButton
@@ -142,60 +125,54 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
             {showEmergencyFallback && (
               <a
                 href="tel:1070"
-                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-hover)] text-xs font-semibold text-[var(--text-primary)] transition"
               >
-                <Phone className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                <Phone className="w-3.5 h-3.5 text-red-600 dark:text-red-400" aria-hidden="true" />
                 <span>Call SEOC (1070)</span>
               </a>
             )}
 
-            {/* Toggle Technical Diagnostics Accordion */}
-            {showDiagnostics && errorString && (
+            {showDiagnostics && errorSummary && (
               <button
                 type="button"
                 onClick={() => setIsDiagnosticsOpen(!isDiagnosticsOpen)}
                 aria-expanded={isDiagnosticsOpen}
-                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] transition cursor-pointer"
               >
-                <Terminal className="w-3.5 h-3.5" />
-                <span>Technical Diagnostics</span>
-                {isDiagnosticsOpen ? (
-                  <ChevronUp className="w-3.5 h-3.5" />
-                ) : (
-                  <ChevronDown className="w-3.5 h-3.5" />
-                )}
+                <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Error Summary</span>
+                {isDiagnosticsOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
             )}
           </div>
 
-          {/* Expandable Technical Diagnostics Accordion */}
-          {showDiagnostics && isDiagnosticsOpen && errorString && (
-            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 animate-in fade-in duration-150">
+          {showDiagnostics && isDiagnosticsOpen && errorSummary && (
+            <div className="mt-4 pt-4 border-t border-[var(--border)] fg-details-enter">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase">
-                  ERROR LOG DETAILS
+                <span className="text-[11px] font-mono font-bold text-[var(--text-muted)] uppercase">
+                  Status Detail
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyDiagnostics}
-                  className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[var(--accent)] hover:underline cursor-pointer"
                 >
                   {hasCopied ? (
                     <>
-                      <Check className="w-3 h-3 text-emerald-600" />
+                      <Check className="w-3 h-3 text-teal-600" />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3 h-3" />
-                      <span>Copy Log</span>
+                      <span>Copy</span>
                     </>
                   )}
                 </button>
               </div>
-              <pre className="p-3 rounded-lg bg-slate-900 text-slate-200 font-mono text-[11px] overflow-x-auto leading-relaxed max-h-44 border border-slate-800 selection:bg-sky-600">
-                {errorString}
-              </pre>
+              <div className="p-3 rounded-xl bg-[var(--surface-recessed)] text-[var(--text-secondary)] font-mono text-[11px] border border-[var(--border)]">
+                {errorSummary}
+              </div>
             </div>
           )}
         </div>

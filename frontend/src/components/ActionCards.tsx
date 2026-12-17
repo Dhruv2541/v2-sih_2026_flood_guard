@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowRight, BatteryCharging, Droplets, Phone, ShieldAlert, Waves } from 'lucide-react';
-import { EMERGENCY_CONTACTS } from '../data/assamData';
+import { ArrowRight, Droplets, Phone, ShieldAlert } from 'lucide-react';
+import { EMERGENCY_CONTACTS } from '../data/emergencyGuides';
 
 interface ActionCardsProps {
   onOpenGuideModal: () => void;
@@ -11,31 +11,91 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
   const emergency = EMERGENCY_CONTACTS[0];
 
   return (
-    <section className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 mt-8 w-full min-w-0" aria-labelledby="actions-heading">
+    <section
+      className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 mt-10 w-full min-w-0"
+      aria-labelledby="actions-heading"
+    >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
         <div>
-          <span className="text-xs font-semibold tracking-[0.13em] text-sky-600 dark:text-sky-400 uppercase">Safety actions</span>
-          <h2 id="actions-heading" className="mt-1 font-heading font-bold text-xl sm:text-2xl text-[#0b1c30] dark:text-slate-100 tracking-tight">What to do now</h2>
+          <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
+            Preparedness Protocols
+          </span>
+          <h2
+            id="actions-heading"
+            className="mt-1 font-heading font-bold text-xl sm:text-2xl text-[var(--text-primary)] tracking-tight"
+          >
+            Field readiness &amp; emergency response
+          </h2>
         </div>
-        <button onClick={onOpenGuideModal} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-500">
-          Open full safety guide <ArrowRight className="w-[18px] h-[18px]" />
+        <button
+          type="button"
+          onClick={onOpenGuideModal}
+          className="inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-muted)] transition-colors cursor-pointer self-start sm:self-auto"
+        >
+          <span>Open multilingual safety guide</span>
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_300px] gap-4">
-        <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
-          <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400"><Droplets className="w-5 h-5" /></span><div><span className="text-xs font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">Priority one</span><h3 className="font-heading text-lg font-bold text-slate-900 dark:text-slate-100">Prepare to move early</h3></div></div>
-          <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-400">Pack identity documents in a waterproof sleeve and keep 72 hours of safe water and essentials ready. Do not wait for water to enter your home.</p>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_340px] gap-4">
+        <article className="fg-bento-card fg-bento-interactive rounded-2xl p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-muted)] border border-[var(--border-strong)] text-[var(--accent)] flex-shrink-0">
+              <Droplets className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                Protocol 01 · Early Readiness
+              </span>
+              <h3 className="font-heading text-lg font-bold text-[var(--text-primary)]">
+                Prepare to move early
+              </h3>
+            </div>
+          </div>
+          <p className="mt-3.5 text-sm leading-6 text-[var(--text-secondary)]">
+            Keep identity documents in a waterproof sleeve along with 72 hours of potable water, essential medications, and charged power banks before water levels reach embankments.
+          </p>
         </article>
 
-        <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
-          <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400"><ShieldAlert className="w-5 h-5" /></span><div><span className="text-xs font-semibold uppercase tracking-wide text-red-600 dark:text-red-400">Priority two</span><h3 className="font-heading text-lg font-bold text-slate-900 dark:text-slate-100">Avoid moving water</h3></div></div>
-          <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-400">Never walk, swim, or drive through flowing water. Stay away from downed lines and move to a designated safe location if instructed.</p>
+        <article className="fg-bento-card fg-bento-interactive rounded-2xl p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 flex-shrink-0">
+              <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400">
+                Protocol 02 · Transit Safety
+              </span>
+              <h3 className="font-heading text-lg font-bold text-[var(--text-primary)]">
+                Avoid moving floodwater
+              </h3>
+            </div>
+          </div>
+          <p className="mt-3.5 text-sm leading-6 text-[var(--text-secondary)]">
+            Never walk, swim, or drive through flowing currents. Stay clear of submerged culverts or downed power lines and follow District Magistrate evacuation notices.
+          </p>
         </article>
 
-        <aside className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 p-5 flex flex-col justify-between">
-          <div><span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Emergency support</span><h3 className="mt-2 font-heading text-lg font-bold text-slate-900 dark:text-slate-100">{emergency.name}</h3><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{emergency.available}</p></div>
-          <button onClick={() => onCallNumber(emergency.numbers[0])} className="mt-5 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-semibold text-white transition-colors"><Phone className="w-[18px] h-[18px]" />Call {emergency.numbers[0]}</button>
+        <aside className="rounded-2xl border border-red-300/70 dark:border-red-500/35 bg-gradient-to-br from-red-50/90 to-white dark:from-[#1b0e14] dark:to-[#0d1421] p-5 sm:p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-red-700 dark:text-red-400">
+              24/7 Emergency Dispatch
+            </span>
+            <h3 className="mt-1.5 font-heading text-lg font-bold text-[var(--text-primary)]">
+              {emergency.name}
+            </h3>
+            <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
+              {emergency.available} · Assam Emergency Helpline
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onCallNumber('1070')}
+            className="mt-5 flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-semibold text-white transition-colors cursor-pointer shadow-xs"
+          >
+            <Phone className="w-4 h-4" aria-hidden="true" />
+            <span>Call SEOC 1070</span>
+          </button>
         </aside>
       </div>
     </section>

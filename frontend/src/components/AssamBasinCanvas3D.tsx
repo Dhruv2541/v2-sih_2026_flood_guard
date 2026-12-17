@@ -1,0 +1,367 @@
+import React, { useEffect, useRef } from 'react';
+import type { CanonicalMapPrediction } from '../api/canonical';
+
+interface AssamBasinCanvas3DProps {
+  predictions: CanonicalMapPrediction[];
+  selectedRegionId: string | null;
+  onSelectRegion: (regionId: string) => void;
+  isDark: boolean;
+  active: boolean;
+}
+
+const LON_MIN = 89.65;
+const LON_MAX = 96.05;
+const LAT_MIN = 24.1;
+const LAT_MAX = 28.05;
+
+function normalizeCoord(lon: number, lat: number): { nx: number; nz: number } {
+  const nx = ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * 2 - 1;
+  const nz = 1 - ((lat - LAT_MIN) / (LAT_MAX - LAT_MIN)) * 2;
+  return {
+    nx: Math.max(-0.98, Math.min(0.98, nx)),
+    nz: Math.max(-0.98, Math.min(0.98, nz)),
+  };
+}
+
+/**
+ * Abstract elevation surface function for Assam's Brahmaputra & Barak valley relief:
+ * - Low central valley trough along Brahmaputra axis (nz ~ -0.15 + 0.15*nx)
+ * - Rising northern Himalayan foothills (nz < -0.45)
+ * - Rising Karbi/Meghalaya/Barak southern highlands (nz > 0.35)
+ */
+function basinElevation(nx: number, nz: number): number {
+  const valleyCenter = -0.18 + nx * 0.14 + Math.sin(nx * 2.4) * 0.08;
+  const distFromChannel = Math.abs(nz - valleyCenter);
+  const valleyRise = Math.pow(Math.min(1.4, distFromChannel * 1.15), 1.75) * 0.52;
+  const northFoothills = nz < -0.35 ? Math.pow((-0.35 - nz) * 1.5, 1.4) * 0.45 : 0;
+  const barakTrough =
+    nx > 0.05 && nz > 0.45 ? -0.14 * Math.exp(-Math.pow((nz - 0.65) * 4, 2)) : 0;
+  const ridgeHarmonic =
+    0.045 * Math.sin(nx * 5.2 + nz * 3.1) + 0.025 * Math.cos(nx * 8.4 - nz * 4.5);
+
+  return Math.max(0.02, valleyRise + northFoothills + barakTrough + ridgeHarmonic);
+}
+
+function riskColor(level: CanonicalMapPrediction['risk_level'], isDark: boolean): string {
+  switch (level) {
+    case 'CRITICAL':
+      return isDark ? '#f87171' : '#dc2626';
+    case 'HIGH':
+      return isDark ? '#fb923c' : '#ea580c';
+    case 'MODERATE':
+      return isDark ? '#fbbf24' : '#d97706';
+    default:
+      return isDark ? '#2dd4bf' : '#0d9488';
+  }
+}
+
+/**
+ * Lazy-loaded, zero-dependency projected 3D Assam Topographic & Hydrological Canvas.
+ * Runs only on high-capability desktop tiers, pauses off-screen or when tab is hidden.
+ */
+export const AssamBasinCanvas3D: React.FC<AssamBasinCanvas3DProps> = ({
+  predictions,
+  selectedRegionId,
+  onSelectRegion,
+  isDark,
+  active,
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pointerRef = useRef({ targetX: 0, targetY: 0, x: 0, y: 0 });
+  const projectedNodesRef = useRef<
+    Array<{ id: string; sx: number; sy: number; r: number }>
+  >([]);
+  const isVisibleRef = useRef(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.05 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    let time = 0;
+
+    // Pre-seed restrained atmospheric rainfall/flow particles
+    const particles = Array.from({ length: 28 }, (_, i) => ({
+      t: (i / 28) % 1,
+      speed: 0.045 + (i % 5) * 0.008,
+      offset: ((i * 37) % 100) / 100 - 0.5,
+      kind: i % 3 === 0 ? 'rain' : 'flow',
+      rx: ((i * 53) % 100) / 50 - 1,
+      rz: ((i * 71) % 100) / 50 - 1,
+      ry: ((i * 29) % 100) / 100,
+    }));
+
+    const cols = 22;
+    const rows = 14;
+
+    const project = (
+      nx: number,
+      ny: number,
+      nz: number,
+      w: number,
+      h: number,
+      yaw: number,
+      pitch: number,
+    ) => {
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      const x1 = nx * cosY - nz * sinY;
+      const z1 = nx * sinY + nz * cosY;
+
+      const cosP = Math.cos(pitch);
+      const sinP = Math.sin(pitch);
+      const y2 = ny * cosP - z1 * sinP;
+      const z2 = ny * sinP + z1 * cosP;
+
+      const camDist = 3.25;
+      const scale = camDist / (camDist + z2);
+      const sx = w * 0.5 + x1 * w * 0.38 * scale;
+      const sy = h * 0.57 - y2 * h * 0.56 * scale;
+      return { sx, sy, scale, depth: z2 };
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    let lastFrame = performance.now();
+
+    const draw = (now: number) => {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      if (active && isVisibleRef.current) {
+        time += dt;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (!w || !h) {
+        if (active) rafId = requestAnimationFrame(draw);
+        return;
+      }
+
+      // Smooth pointer parallax
+      pointerRef.current.x += (pointerRef.current.targetX - pointerRef.current.x) * 0.08;
+      pointerRef.current.y += (pointerRef.current.targetY - pointerRef.current.y) * 0.08;
+
+      const yaw = -0.26 + pointerRef.current.x * 0.09;
+      const pitch = 0.62 + pointerRef.current.y * 0.05;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Projected 3D Topographic Wireframe Grid
+      const gridStroke = isDark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(3, 105, 161, 0.14)';
+      const ridgeStroke = isDark ? 'rgba(45, 212, 191, 0.22)' : 'rgba(13, 148, 136, 0.2)';
+
+      ctx.lineWidth = 1;
+
+      for (let r = 0; r <= rows; r++) {
+        const nz = (r / rows) * 2 - 1;
+        ctx.beginPath();
+        for (let c = 0; c <= cols; c++) {
+          const nx = (c / cols) * 2 - 1;
+          const ny = basinElevation(nx, nz) - 0.18;
+          const p = project(nx, ny, nz, w, h, yaw, pitch);
+          if (c === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.strokeStyle = r % 3 === 0 ? ridgeStroke : gridStroke;
+        ctx.stroke();
+      }
+
+      for (let c = 0; c <= cols; c += 2) {
+        const nx = (c / cols) * 2 - 1;
+        ctx.beginPath();
+        for (let r = 0; r <= rows; r++) {
+          const nz = (r / rows) * 2 - 1;
+          const ny = basinElevation(nx, nz) - 0.18;
+          const p = project(nx, ny, nz, w, h, yaw, pitch);
+          if (r === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.strokeStyle = gridStroke;
+        ctx.stroke();
+      }
+
+      // 2. Brahmaputra Main Channel Axis Ribbon
+      const riverPoints: Array<{ nx: number; ny: number; nz: number }> = [];
+      for (let i = 0; i <= 32; i++) {
+        const nx = (i / 32) * 1.9 - 0.95;
+        const nz = -0.18 + nx * 0.14 + Math.sin(nx * 2.4) * 0.08;
+        const ny = basinElevation(nx, nz) - 0.175;
+        riverPoints.push({ nx, ny, nz });
+      }
+
+      ctx.beginPath();
+      riverPoints.forEach((pt, idx) => {
+        const p = project(pt.nx, pt.ny, pt.nz, w, h, yaw, pitch);
+        if (idx === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      });
+      ctx.strokeStyle = isDark ? 'rgba(34, 211, 238, 0.72)' : 'rgba(2, 132, 199, 0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // 3. Hydrological Flow & Restrained Rainfall Particles
+      particles.forEach((pt) => {
+        if (pt.kind === 'flow') {
+          const progress = (pt.t + time * pt.speed) % 1;
+          const nx = 0.92 - progress * 1.84;
+          const nz = -0.18 + nx * 0.14 + Math.sin(nx * 2.4) * 0.08 + pt.offset * 0.07;
+          const ny = basinElevation(nx, nz) - 0.165;
+          const p = project(nx, ny, nz, w, h, yaw, pitch);
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, 1.8 * p.scale, 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? 'rgba(103, 232, 249, 0.65)' : 'rgba(3, 105, 161, 0.55)';
+          ctx.fill();
+        } else {
+          const dropY = 0.85 - ((pt.ry + time * pt.speed * 3.2) % 1) * 0.95;
+          const pTop = project(pt.rx, dropY + 0.08, pt.rz, w, h, yaw, pitch);
+          const pBot = project(pt.rx, dropY, pt.rz, w, h, yaw, pitch);
+          ctx.beginPath();
+          ctx.moveTo(pTop.sx, pTop.sy);
+          ctx.lineTo(pBot.sx, pBot.sy);
+          ctx.strokeStyle = isDark ? 'rgba(125, 211, 252, 0.22)' : 'rgba(3, 105, 161, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      });
+
+      // 4. Plot Real Backend Circle Nodes on the 3D Basin Surface
+      const nodes: Array<{ id: string; sx: number; sy: number; r: number }> = [];
+      const sorted = [...predictions].sort((a, b) => {
+        if (a.region_id === selectedRegionId) return 1;
+        if (b.region_id === selectedRegionId) return -1;
+        return a.flood_probability - b.flood_probability;
+      });
+
+      sorted.forEach((pred) => {
+        const [lon, lat] = pred.coordinates;
+        const { nx, nz } = normalizeCoord(lon, lat);
+        const nyBase = basinElevation(nx, nz) - 0.17;
+        const isSelected = pred.region_id === selectedRegionId;
+        const isElevated = pred.risk_level === 'HIGH' || pred.risk_level === 'CRITICAL';
+        const stemHeight = isSelected ? 0.18 : isElevated ? 0.1 : 0.04;
+
+        const baseProj = project(nx, nyBase, nz, w, h, yaw, pitch);
+        const topProj = project(nx, nyBase + stemHeight, nz, w, h, yaw, pitch);
+        const color = riskColor(pred.risk_level, isDark);
+
+        if (isSelected || isElevated) {
+          ctx.beginPath();
+          ctx.moveTo(baseProj.sx, baseProj.sy);
+          ctx.lineTo(topProj.sx, topProj.sy);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = isSelected ? 2 : 1.25;
+          ctx.stroke();
+        }
+
+        const radius = isSelected ? 5.5 : isElevated ? 3.8 : 2.5;
+        if (isSelected) {
+          ctx.beginPath();
+          ctx.arc(topProj.sx, topProj.sy, 10.5, 0, Math.PI * 2);
+          ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.7)' : 'rgba(3, 105, 161, 0.65)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(topProj.sx, topProj.sy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = isDark ? '#070b12' : '#ffffff';
+        ctx.stroke();
+
+        nodes.push({ id: pred.region_id, sx: topProj.sx, sy: topProj.sy, r: radius + 7 });
+      });
+
+      projectedNodesRef.current = nodes;
+
+      if (active && isVisibleRef.current) {
+        rafId = requestAnimationFrame(draw);
+      } else if (active) {
+        // Check again gently if scrolled off-screen
+        rafId = requestAnimationFrame(draw);
+      }
+    };
+
+    rafId = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [predictions, selectedRegionId, isDark, active]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pointerRef.current.targetX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerRef.current.targetY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+  };
+
+  const handlePointerLeave = () => {
+    pointerRef.current.targetX = 0;
+    pointerRef.current.targetY = 0;
+  };
+
+  const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+    let closest: { id: string; dist: number } | null = null;
+    for (const node of projectedNodesRef.current) {
+      const dist = Math.hypot(node.sx - cx, node.sy - cy);
+      if (dist <= node.r && (!closest || dist < closest.dist)) {
+        closest = { id: node.id, dist };
+      }
+    }
+    if (closest) {
+      onSelectRegion(closest.id);
+    }
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative w-full h-full"
+    >
+      <canvas
+        ref={canvasRef}
+        onClick={handleClick}
+        className="w-full h-full block cursor-crosshair"
+        aria-label="Interactive 3D Assam river basin relief displaying monitored revenue circles"
+      />
+    </div>
+  );
+};
+

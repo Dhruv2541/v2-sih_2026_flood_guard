@@ -56,9 +56,9 @@ export const MethodologyView: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-[1536px] mx-auto px-3.5 sm:px-6 lg:px-8 py-5 space-y-6 animate-in fade-in duration-200 min-w-0">
+    <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 fg-page-enter min-w-0">
       {/* ── Page Header & Architecture Introduction ── */}
-      <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-300 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors min-w-0">
+      <div className="fg-bento-card p-5 sm:p-7 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors min-w-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-mono font-bold tracking-wider text-sky-700 dark:text-sky-400 uppercase mb-1.5">
             <Cpu className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
@@ -98,7 +98,7 @@ export const MethodologyView: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Tier 1: Backend Service */}
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-300 dark:border-slate-800 shadow-sm space-y-3 transition-colors flex flex-col justify-between">
+          <div className="fg-bento-card p-5 rounded-2xl space-y-3 transition-colors flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 flex items-center justify-center">
@@ -140,7 +140,7 @@ export const MethodologyView: React.FC = () => {
           </div>
 
           {/* Tier 2: ML Model */}
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-300 dark:border-slate-800 shadow-sm space-y-3 transition-colors flex flex-col justify-between">
+          <div className="fg-bento-card p-5 rounded-2xl space-y-3 transition-colors flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300 flex items-center justify-center">
@@ -182,7 +182,7 @@ export const MethodologyView: React.FC = () => {
           </div>
 
           {/* Tier 3: Frontend Client */}
-          <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-300 dark:border-slate-800 shadow-sm space-y-3 transition-colors flex flex-col justify-between">
+          <div className="fg-bento-card p-5 rounded-2xl space-y-3 transition-colors flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 flex items-center justify-center">
@@ -229,8 +229,8 @@ export const MethodologyView: React.FC = () => {
       <MethodologySection />
 
       {/* ── Telemetry & Geospatial Data Sources Table ── */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-800 shadow-sm overflow-hidden transition-colors w-full max-w-[100vw]">
-        <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="fg-bento-card rounded-2xl overflow-hidden transition-colors w-full max-w-[100vw]">
+        <div className="p-4 sm:p-5 bg-[var(--surface-recessed)] border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="min-w-0">
             <h3 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100 truncate">
               Authoritative Telemetry &amp; Geospatial Data Catalog

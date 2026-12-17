@@ -93,10 +93,10 @@ export function getMapRiskPresentation(riskLevel?: string): MapRiskPresentation 
 
   if (norm === 'CRITICAL' || norm === 'SEVERE') {
     return {
-      color: '#dc2626', // red-600
-      badgeBg: 'rgba(239, 68, 68, 0.15)',
-      badgeBorder: 'rgba(239, 68, 68, 0.4)',
-      badgeText: '#f87171',
+      color: '#dc2626',
+      badgeBg: 'rgba(220, 38, 38, 0.14)',
+      badgeBorder: 'rgba(220, 38, 38, 0.42)',
+      badgeText: '#dc2626',
       dotColor: '#ef4444',
       label: 'CRITICAL',
       hasPulse: true,
@@ -105,10 +105,10 @@ export function getMapRiskPresentation(riskLevel?: string): MapRiskPresentation 
 
   if (norm === 'HIGH') {
     return {
-      color: '#ea580c', // orange-600
-      badgeBg: 'rgba(249, 115, 22, 0.15)',
-      badgeBorder: 'rgba(249, 115, 22, 0.4)',
-      badgeText: '#fb923c',
+      color: '#ea580c',
+      badgeBg: 'rgba(234, 88, 12, 0.14)',
+      badgeBorder: 'rgba(234, 88, 12, 0.42)',
+      badgeText: '#ea580c',
       dotColor: '#f97316',
       label: 'HIGH',
       hasPulse: true,
@@ -117,23 +117,23 @@ export function getMapRiskPresentation(riskLevel?: string): MapRiskPresentation 
 
   if (norm === 'MODERATE') {
     return {
-      color: '#f59e0b', // amber-500
-      badgeBg: 'rgba(245, 158, 11, 0.15)',
-      badgeBorder: 'rgba(245, 158, 11, 0.4)',
-      badgeText: '#fbbf24',
+      color: '#d97706',
+      badgeBg: 'rgba(217, 119, 6, 0.14)',
+      badgeBorder: 'rgba(217, 119, 6, 0.42)',
+      badgeText: '#b45309',
       dotColor: '#f59e0b',
       label: 'MODERATE',
       hasPulse: false,
     };
   }
 
-  // Default to LOW
+  // Default to LOW — calm teal distinct from cyan telemetry accent
   return {
-    color: '#10b981', // emerald-500
-    badgeBg: 'rgba(16, 185, 129, 0.15)',
-    badgeBorder: 'rgba(16, 185, 129, 0.4)',
-    badgeText: '#34d399',
-    dotColor: '#10b981',
+    color: '#0d9488',
+    badgeBg: 'rgba(13, 148, 136, 0.13)',
+    badgeBorder: 'rgba(13, 148, 136, 0.4)',
+    badgeText: '#0f766e',
+    dotColor: '#14b8a6',
     label: 'LOW',
     hasPulse: false,
   };
@@ -154,8 +154,10 @@ export function normalizeBackendPrediction(raw: Record<string, unknown>): Backen
   const flood_prob_raw = raw.flood_probability ?? raw.flood_prob ?? raw.floodProb ?? 0;
   let flood_probability = Number(flood_prob_raw);
   if (flood_probability <= 1 && flood_probability > 0) {
-    // Backend returned normalized 0-1 ratio instead of percentage
-    flood_probability = Math.round(flood_probability * 100);
+    // Backend returned normalized 0-1 ratio instead of percentage; preserve 1 decimal place
+    flood_probability = Number((flood_probability * 100).toFixed(1));
+  } else {
+    flood_probability = Number(flood_probability.toFixed(1));
   }
 
   const rainfall_24h =
@@ -186,6 +188,8 @@ export function normalizeBackendPrediction(raw: Record<string, unknown>): Backen
   return {
     region_id,
     region_name,
+    district: raw.district ? String(raw.district) : undefined,
+    model_version: raw.model_version ? String(raw.model_version) : undefined,
     risk_level,
     flood_probability,
     rainfall_24h,

@@ -222,7 +222,7 @@ export const MethodologySection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* ── Subtitle & SIH Evaluation Header ── */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs transition-colors">
+      <div className="fg-bento-card rounded-2xl p-5 sm:p-6 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
             <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 block">
@@ -306,11 +306,11 @@ export const MethodologySection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Animated Directional Flow Arrow between stages */}
+                {/* Directional Flow Connector between stages */}
                 {!isLast && (
                   <div className="flex justify-center my-1">
-                    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-400 dark:text-slate-500">
-                      <ArrowDown className="w-3 h-3 animate-bounce" />
+                    <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-elevated)] border border-[var(--border)] text-[10px] font-mono text-[var(--text-muted)]">
+                      <ArrowDown className="w-3 h-3 text-[var(--accent)]" aria-hidden="true" />
                       <span>transfers to</span>
                     </div>
                   </div>
@@ -322,7 +322,7 @@ export const MethodologySection: React.FC = () => {
 
         {/* Right Side (5 cols): Interactive Stage Deep-Dive & Payload Inspector */}
         <div className="lg:col-span-5 sticky top-20 space-y-4">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4 transition-colors">
+          <div className="fg-bento-card rounded-2xl p-5 space-y-4 transition-colors">
             {/* Stage Header */}
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-3">

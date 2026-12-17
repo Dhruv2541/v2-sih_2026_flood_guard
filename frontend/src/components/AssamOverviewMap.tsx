@@ -1,13 +1,35 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Database, MapPin, Radio, X, ArrowRight, Search, LocateFixed } from 'lucide-react';
+import {
+  ArrowRight,
+  CircleAlert,
+  Database,
+  LocateFixed,
+  MapPin,
+  Radio,
+  Search,
+  ShieldCheck,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
 import { BackendRegionPrediction } from '../types';
 import { DataState, LoadingState, EmptyState, ErrorState, BackendUnavailable } from './data-state';
 import { DEFAULT_MOCK_MAP_PREDICTIONS, getMapRiskPresentation, normalizeBackendPrediction } from '../lib/mapRegionAdapter';
+import { useTheme } from '../context/ThemeContext';
 
 const ASSAM_CENTER: L.LatLngExpression = [26.2, 92.94];
 const ASSAM_BOUNDS = L.latLngBounds([24.13, 89.69], [28.02, 96.02]);
+const CARTO_API_KEY = (import.meta.env.VITE_CARTO_API_KEY || '').trim();
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function formatPredictionTime(timestamp?: string): string {
   if (!timestamp) return 'Time not specified';
@@ -16,22 +38,51 @@ function formatPredictionTime(timestamp?: string): string {
   return `${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })} IST`;
 }
 
-function popupContent(pred: BackendRegionPrediction): string {
+function popupContent(pred: BackendRegionPrediction, isDark: boolean): string {
   const presentation = getMapRiskPresentation(pred.risk_level);
-  const rainfall = pred.rainfall_24h !== undefined ? `<div class="fg-leaflet-row"><span>24h Rainfall</span><strong>${pred.rainfall_24h} mm</strong></div>` : '';
-  const timestamp = pred.timestamp ? `<div class="fg-leaflet-time"><span>${pred.is_mock ? 'Mock time' : 'Calculated'}</span><span>${formatPredictionTime(pred.timestamp)}</span></div>` : '';
-  return `<div class="fg-leaflet-popup"><div class="fg-leaflet-risk" style="color:${presentation.badgeText};background:${presentation.badgeBg};border-color:${presentation.badgeBorder}"><span style="background:${presentation.dotColor}"></span>${pred.risk_level} RISK</div><strong class="fg-leaflet-name">${pred.region_name}</strong><div class="fg-leaflet-metric"><span>Flood probability</span><strong style="color:${presentation.color}">${pred.flood_probability}%</strong></div>${rainfall}${timestamp}</div>`;
+  const probLabel = `${Number(pred.flood_probability).toFixed(1)}%`;
+  const district = pred.district ? String(pred.district) : '';
+  const subLabel = [district, pred.region_id].filter(Boolean).join(' · ');
+  const badgeTextColor = isDark ? presentation.dotColor : presentation.badgeText;
+  const rainfall =
+    pred.rainfall_24h !== undefined
+      ? `<div class="fg-leaflet-row"><span>24h Rainfall</span><strong>${escapeHtml(String(pred.rainfall_24h))} mm</strong></div>`
+      : '';
+  const timestamp = pred.timestamp
+    ? `<div class="fg-leaflet-time"><span>${pred.is_mock ? 'Mock time' : 'Generated'}</span><span>${escapeHtml(formatPredictionTime(pred.timestamp))}</span></div>`
+    : '';
+
+  return `<div class="fg-leaflet-popup">
+    <div class="fg-leaflet-risk" style="color:${badgeTextColor};background:${presentation.badgeBg};border-color:${presentation.badgeBorder}">
+      <span style="background:${presentation.dotColor}"></span>${escapeHtml(String(pred.risk_level))} RISK
+    </div>
+    <strong class="fg-leaflet-name">${escapeHtml(pred.region_name)}</strong>
+    ${subLabel ? `<span class="fg-leaflet-sub">${escapeHtml(subLabel)}</span>` : ''}
+    <div class="fg-leaflet-metric">
+      <span>Flood probability</span>
+      <strong style="color:${badgeTextColor}">${probLabel}</strong>
+    </div>
+    ${rainfall}
+    ${timestamp}
+  </div>`;
 }
 
-function markerIcon(pred: BackendRegionPrediction, selected: boolean): L.DivIcon {
-  const presentation = getMapRiskPresentation(pred.risk_level);
-  const size = presentation.hasPulse ? 22 : 16;
-  return L.divIcon({
-    className: 'fg-leaflet-marker-wrapper',
-    html: `<span class="fg-leaflet-marker ${presentation.hasPulse ? 'fg-leaflet-marker-pulse' : ''} ${selected ? 'fg-leaflet-marker-selected' : ''}" style="--marker-color:${presentation.color};--marker-size:${size}px"></span>`,
-    iconSize: [size + 16, size + 16],
-    iconAnchor: [(size + 16) / 2, (size + 16) / 2],
-  });
+function getBasemapConfig(isDark: boolean): { url: string; attribution: string; usesOsmDarkFilter: boolean } {
+  if (CARTO_API_KEY) {
+    const style = isDark ? 'dark_all' : 'rastertiles/voyager';
+    return {
+      url: `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?api_key=${encodeURIComponent(CARTO_API_KEY)}`,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      usesOsmDarkFilter: false,
+    };
+  }
+
+  return {
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    usesOsmDarkFilter: isDark,
+  };
 }
 
 export interface AssamOverviewMapProps {
@@ -41,6 +92,7 @@ export interface AssamOverviewMapProps {
   onRetry?: () => void | Promise<void>;
   onSelectRegion?: (prediction: BackendRegionPrediction) => void;
   onSelectHotspot?: (hotspotId: string) => void;
+  onOpenPredictionRecord?: (regionId: string) => void;
   selectedRegionId?: string;
   selectedHotspotId?: string;
   height?: string;
@@ -49,66 +101,195 @@ export interface AssamOverviewMapProps {
 }
 
 export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
-  predictions, dataState = 'SUCCESS', errorMessage, onRetry, onSelectRegion, onSelectHotspot,
-  selectedRegionId, selectedHotspotId, height = 'clamp(400px, 55vh, 560px)', showControls = true, isDevelopmentMock,
+  predictions,
+  dataState = 'SUCCESS',
+  errorMessage,
+  onRetry,
+  onSelectRegion,
+  onSelectHotspot,
+  onOpenPredictionRecord,
+  selectedRegionId,
+  selectedHotspotId,
+  height = 'clamp(420px, 56vh, 580px)',
+  showControls = true,
+  isDevelopmentMock,
 }) => {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
+
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const markersRef = useRef<Map<string, L.Marker>>(new Map());
-  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(selectedRegionId || selectedHotspotId || null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const canvasRendererRef = useRef<L.Canvas | null>(null);
+  const markersRef = useRef<Map<string, L.CircleMarker>>(new Map());
+  const onSelectRegionRef = useRef(onSelectRegion);
+  const onSelectHotspotRef = useRef(onSelectHotspot);
+  onSelectRegionRef.current = onSelectRegion;
+  onSelectHotspotRef.current = onSelectHotspot;
+
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(
+    selectedRegionId || selectedHotspotId || null,
+  );
   const [mapQuery, setMapQuery] = useState('');
   const [riskFilter, setRiskFilter] = useState<'ALL' | 'CRITICAL' | 'HIGH' | 'MODERATE' | 'LOW'>('ALL');
+  const [tileError, setTileError] = useState(false);
 
-  useEffect(() => { setInternalSelectedId(selectedRegionId || selectedHotspotId || null); }, [selectedRegionId, selectedHotspotId]);
+  useEffect(() => {
+    setInternalSelectedId(selectedRegionId || selectedHotspotId || null);
+  }, [selectedRegionId, selectedHotspotId]);
 
   const normalizedPredictions = useMemo(() => {
-    if (predictions?.length) return predictions.map((prediction) => normalizeBackendPrediction(prediction as Record<string, unknown>));
+    if (predictions?.length) {
+      return predictions.map((prediction) =>
+        normalizeBackendPrediction(prediction as Record<string, unknown>),
+      );
+    }
     return isDevelopmentMock === true ? DEFAULT_MOCK_MAP_PREDICTIONS : [];
   }, [predictions, isDevelopmentMock]);
-  const isMockData = isDevelopmentMock === true || normalizedPredictions.some((prediction) => prediction.is_mock);
-  const highRiskCount = normalizedPredictions.filter((prediction) => ['HIGH', 'CRITICAL'].includes(String(prediction.risk_level).toUpperCase())).length;
+
+  const isMockData =
+    isDevelopmentMock === true || normalizedPredictions.some((prediction) => prediction.is_mock);
+
+  const highRiskCount = useMemo(
+    () =>
+      normalizedPredictions.filter((prediction) =>
+        ['HIGH', 'CRITICAL'].includes(String(prediction.risk_level).toUpperCase()),
+      ).length,
+    [normalizedPredictions],
+  );
+
   const visiblePredictions = useMemo(() => {
     const query = mapQuery.trim().toLowerCase();
     return normalizedPredictions.filter((prediction) => {
-      const matchesQuery = !query || `${prediction.region_name} ${prediction.region_id}`.toLowerCase().includes(query);
-      const matchesRisk = riskFilter === 'ALL' || String(prediction.risk_level).toUpperCase() === riskFilter;
+      const district = prediction.district ? String(prediction.district) : '';
+      const matchesQuery =
+        !query ||
+        `${prediction.region_name} ${district} ${prediction.region_id}`.toLowerCase().includes(query);
+      const matchesRisk =
+        riskFilter === 'ALL' || String(prediction.risk_level).toUpperCase() === riskFilter;
       return matchesQuery && matchesRisk;
     });
   }, [mapQuery, normalizedPredictions, riskFilter]);
-  const selectedPrediction = normalizedPredictions.find((prediction) => prediction.region_id === internalSelectedId) || null;
-  const selectedPresentation = selectedPrediction ? getMapRiskPresentation(selectedPrediction.risk_level) : null;
 
+  const selectedPrediction =
+    normalizedPredictions.find((prediction) => prediction.region_id === internalSelectedId) || null;
+  const selectedPresentation = selectedPrediction
+    ? getMapRiskPresentation(selectedPrediction.risk_level)
+    : null;
+
+  const basemap = getBasemapConfig(isDark);
+
+  // Initialize Leaflet Map once with Canvas renderer + ResizeObserver
   useEffect(() => {
-    if (dataState !== 'SUCCESS' || normalizedPredictions.length === 0 || !mapContainerRef.current || mapRef.current) return;
-    const map = L.map(mapContainerRef.current, { zoomControl: showControls, maxBounds: ASSAM_BOUNDS, minZoom: 6, maxZoom: 10 }).setView(ASSAM_CENTER, 7);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
+    const container = mapContainerRef.current;
+    if (dataState !== 'SUCCESS' || normalizedPredictions.length === 0 || !container || mapRef.current) {
+      return;
+    }
+
+    const renderer = L.canvas({ padding: 0.5 });
+    canvasRendererRef.current = renderer;
+
+    const map = L.map(container, {
+      zoomControl: showControls,
+      maxBounds: ASSAM_BOUNDS,
+      minZoom: 6,
+      maxZoom: 12,
+      preferCanvas: true,
+    }).setView(ASSAM_CENTER, 7);
+
+    const layer = L.tileLayer(basemap.url, {
+      attribution: basemap.attribution,
+      maxZoom: 19,
+    });
+    layer.on('tileerror', () => setTileError(true));
+    layer.on('tileload', () => setTileError(false));
+    layer.addTo(map);
+
+    tileLayerRef.current = layer;
     mapRef.current = map;
+
+    const resizeObs =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            map.invalidateSize({ pan: false });
+          })
+        : null;
+    resizeObs?.observe(container);
     window.setTimeout(() => map.invalidateSize(), 0);
-    return () => { markersRef.current.forEach((marker) => marker.remove()); markersRef.current.clear(); map.remove(); mapRef.current = null; };
+
+    return () => {
+      resizeObs?.disconnect();
+      markersRef.current.forEach((marker) => marker.remove());
+      markersRef.current.clear();
+      tileLayerRef.current = null;
+      canvasRendererRef.current = null;
+      map.remove();
+      mapRef.current = null;
+    };
   }, [dataState, normalizedPredictions.length, showControls]);
 
+  // Swap tile layer cleanly on theme switch
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || dataState !== 'SUCCESS') return;
+    if (!map) return;
+
+    if (tileLayerRef.current) {
+      tileLayerRef.current.remove();
+    }
+    const nextLayer = L.tileLayer(basemap.url, {
+      attribution: basemap.attribution,
+      maxZoom: 19,
+    });
+    nextLayer.on('tileerror', () => setTileError(true));
+    nextLayer.on('tileload', () => setTileError(false));
+    nextLayer.addTo(map);
+    tileLayerRef.current = nextLayer;
+  }, [basemap.url, basemap.attribution]);
+
+  // Render Canvas circle markers for all visible regions
+  useEffect(() => {
+    const map = mapRef.current;
+    const renderer = canvasRendererRef.current;
+    if (!map || !renderer || dataState !== 'SUCCESS') return;
+
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current.clear();
+
     visiblePredictions.forEach((prediction) => {
       if (!prediction.coordinates) return;
       const [longitude, latitude] = prediction.coordinates;
       const id = prediction.region_id || prediction.region_name.toLowerCase();
-      const marker = L.marker([latitude, longitude], { icon: markerIcon(prediction, id === internalSelectedId), title: prediction.region_name }).addTo(map);
-      marker.bindPopup(popupContent(prediction), { closeButton: true, maxWidth: 280 });
-      marker.on('click', () => { setInternalSelectedId(id); onSelectRegion?.(prediction); onSelectHotspot?.(id); });
+      const presentation = getMapRiskPresentation(prediction.risk_level);
+      const isSelected = id === internalSelectedId;
+      const isElevated = ['HIGH', 'CRITICAL'].includes(String(prediction.risk_level).toUpperCase());
+
+      const marker = L.circleMarker([latitude, longitude], {
+        renderer,
+        radius: isSelected ? 10.5 : isElevated ? 8 : 6,
+        color: isSelected ? '#38bdf8' : isDark ? '#070b12' : '#ffffff',
+        weight: isSelected ? 3 : 1.75,
+        fillColor: presentation.color,
+        fillOpacity: isSelected ? 1 : 0.9,
+      }).addTo(map);
+
+      marker.bindPopup(popupContent(prediction, isDark), { closeButton: true, maxWidth: 280 });
+      marker.on('click', () => {
+        setInternalSelectedId(id);
+        onSelectRegionRef.current?.(prediction);
+        onSelectHotspotRef.current?.(id);
+      });
       markersRef.current.set(id, marker);
     });
-  }, [dataState, visiblePredictions, internalSelectedId, onSelectRegion, onSelectHotspot]);
+  }, [dataState, visiblePredictions, internalSelectedId, isDark]);
 
   const focusVisibleRegions = () => {
     const map = mapRef.current;
     const bounds = visiblePredictions
       .filter((prediction) => prediction.coordinates)
       .map((prediction) => [prediction.coordinates![1], prediction.coordinates![0]] as [number, number]);
-    if (map && bounds.length > 0) map.fitBounds(L.latLngBounds(bounds), { padding: [28, 28], maxZoom: 8, animate: true });
+    if (map && bounds.length > 0) {
+      map.fitBounds(L.latLngBounds(bounds), { padding: [36, 36], maxZoom: 8, animate: true });
+    }
   };
 
   useEffect(() => {
@@ -119,29 +300,216 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
     markersRef.current.get(selectedPrediction.region_id)?.openPopup();
   }, [selectedPrediction]);
 
-  if (dataState === 'ERROR') return <div className="fg-map-state" style={{ height }}><ErrorState title="Unable to load flood data." message={errorMessage || 'Could not retrieve regional predictions.'} onRetry={onRetry} compact /></div>;
-  if (dataState === 'BACKEND_UNAVAILABLE') return <div className="fg-map-state" style={{ height }}><BackendUnavailable title="FloodGuard backend is currently unavailable." message="Cannot reach prediction engine. Real-time telemetry maps are temporarily paused." onRetry={onRetry} compact /></div>;
-  if (dataState === 'LOADING') return <div className="fg-map-state" style={{ height }}><LoadingState message="Loading authoritative regional predictions." /></div>;
-  if (dataState === 'EMPTY' || normalizedPredictions.length === 0) return <div className="fg-map-state" style={{ height }}><EmptyState title="No prediction data available." description="No regional flood risk predictions have been generated for monitored regions." compact /></div>;
+  if (dataState === 'ERROR') {
+    return (
+      <ErrorState
+        title="Unable to load flood data."
+        message={errorMessage || 'Could not retrieve regional predictions.'}
+        onRetry={onRetry}
+      />
+    );
+  }
+  if (dataState === 'BACKEND_UNAVAILABLE') {
+    return (
+      <BackendUnavailable
+        title="FloodGuard backend is currently unavailable."
+        message="Cannot reach prediction engine. Real-time telemetry map layers are paused until the backend API responds."
+        error={errorMessage}
+        onRetry={onRetry}
+      />
+    );
+  }
+  if (dataState === 'LOADING') {
+    return (
+      <div className="fg-bento-card rounded-3xl p-6 min-h-[340px] flex items-center justify-center">
+        <LoadingState message="Loading authoritative regional predictions." />
+      </div>
+    );
+  }
+  if (dataState === 'EMPTY' || normalizedPredictions.length === 0) {
+    return (
+      <EmptyState
+        title="No prediction data available."
+        description="No regional flood risk predictions have been persisted for monitored Assam circles yet."
+        actionLabel={onRetry ? 'Refresh Feed' : undefined}
+        onAction={onRetry}
+      />
+    );
+  }
 
-  return <div className="assam-overview-map relative isolate w-full min-h-[400px] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 shadow-sm" style={{ height }} aria-label="Assam flood risk overview map">
-    <div ref={mapContainerRef} className="absolute inset-0 h-full w-full" />
-    <div className="absolute top-3 left-1/2 z-[500] flex w-[min(30rem,calc(100%-7rem))] -translate-x-1/2 flex-col gap-2 sm:flex-row pointer-events-auto">
-      <label className="flex min-h-10 flex-1 items-center gap-2 rounded-xl border border-slate-200/80 bg-white/95 px-3 shadow-sm backdrop-blur-sm dark:border-slate-700/60 dark:bg-slate-900/90">
-        <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-        <input value={mapQuery} onChange={(event) => setMapQuery(event.target.value)} placeholder="Find a region marker" className="min-w-0 flex-1 bg-transparent text-xs font-semibold text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-100" aria-label="Find a region marker" />
-        {mapQuery && <button type="button" onClick={() => setMapQuery('')} className="text-slate-400 hover:text-slate-700 dark:hover:text-white" aria-label="Clear map search"><X className="h-3.5 w-3.5" /></button>}
-      </label>
-      <select value={riskFilter} onChange={(event) => setRiskFilter(event.target.value as typeof riskFilter)} className="min-h-10 rounded-xl border border-slate-200/80 bg-white/95 px-3 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-sm outline-none dark:border-slate-700/60 dark:bg-slate-900/90 dark:text-slate-200" aria-label="Filter markers by risk level">
-        <option value="ALL">All tiers</option><option value="CRITICAL">Critical</option><option value="HIGH">High</option><option value="MODERATE">Moderate</option><option value="LOW">Low</option>
-      </select>
+  return (
+    <div
+      className={`assam-overview-map relative isolate w-full min-h-[420px] overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-recessed)] shadow-md ${
+        basemap.usesOsmDarkFilter ? 'fg-osm-dark' : ''
+      }`}
+      style={{ height }}
+      aria-label="Assam flood risk overview map"
+    >
+      <div ref={mapContainerRef} className="absolute inset-0 h-full w-full" />
+
+      {/* Top HUD Bar */}
+      <div className="absolute top-3 left-3 right-3 z-[500] flex flex-col sm:flex-row sm:items-center justify-between gap-2 pointer-events-none">
+        <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
+          <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] px-3 py-1.5 shadow-sm">
+            {isMockData ? (
+              <Database className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+            ) : (
+              <Radio className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+            )}
+            <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--text-primary)] uppercase">
+              {isMockData ? 'Sample Data' : 'Live Telemetry'}
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] px-3 py-1.5 shadow-sm">
+            <MapPin className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
+            <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--text-secondary)]">
+              {highRiskCount} Elevated · {visiblePredictions.length}/{normalizedPredictions.length}
+            </span>
+          </div>
+
+          {tileError && (
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 px-2.5 py-1 font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+              Basemap tiles degraded · Circle vectors active
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 pointer-events-auto sm:max-w-md w-full sm:w-auto">
+          <label className="flex min-h-[44px] flex-1 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-3 shadow-sm">
+            <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+            <input
+              value={mapQuery}
+              onChange={(event) => setMapQuery(event.target.value)}
+              placeholder="Filter circles on map"
+              className="min-w-0 flex-1 bg-transparent text-xs font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-faint)]"
+              aria-label="Filter circles on map"
+            />
+            {mapQuery && (
+              <button
+                type="button"
+                onClick={() => setMapQuery('')}
+                className="min-w-[32px] min-h-[32px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                aria-label="Clear map search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </label>
+
+          <select
+            value={riskFilter}
+            onChange={(event) => setRiskFilter(event.target.value as typeof riskFilter)}
+            className="min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-3 font-mono text-xs font-semibold text-[var(--text-primary)] shadow-sm outline-none cursor-pointer"
+            aria-label="Filter markers by risk tier"
+          >
+            <option value="ALL">All tiers</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MODERATE">Moderate</option>
+            <option value="LOW">Low</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Selected Circle Quick Inspector Card */}
+      {selectedPrediction && selectedPresentation && (
+        <div className="absolute bottom-16 right-3 z-[500] max-w-[20rem] w-[calc(100%-24px)] bg-[var(--surface)]/98 rounded-2xl border border-[var(--border-strong)] p-4 shadow-xl fg-details-enter">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <span
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase"
+                style={{
+                  color: isDark ? selectedPresentation.dotColor : selectedPresentation.badgeText,
+                  backgroundColor: selectedPresentation.badgeBg,
+                  border: `1px solid ${selectedPresentation.badgeBorder}`,
+                }}
+              >
+                {selectedPrediction.risk_level} RISK
+              </span>
+              <h4 className="font-heading font-bold text-base text-[var(--text-primary)] mt-1.5 truncate">
+                {selectedPrediction.region_name}
+              </h4>
+              <div className="font-mono text-[10px] text-[var(--text-muted)] truncate">
+                {selectedPrediction.district ? `${String(selectedPrediction.district)} · ` : ''}
+                {selectedPrediction.region_id}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setInternalSelectedId(null)}
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] cursor-pointer"
+              aria-label="Close selected region panel"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="mt-2.5 space-y-1.5 text-xs bg-[var(--surface-recessed)] border border-[var(--border)] p-2.5 rounded-xl">
+            <div className="flex justify-between items-center">
+              <span className="text-[var(--text-muted)]">Flood Probability</span>
+              <strong
+                className="font-mono text-sm tabular-nums"
+                style={{ color: isDark ? selectedPresentation.dotColor : selectedPresentation.badgeText }}
+              >
+                {Number(selectedPrediction.flood_probability).toFixed(1)}%
+              </strong>
+            </div>
+            {selectedPrediction.timestamp && (
+              <div className="flex justify-between text-[10px] font-mono text-[var(--text-muted)]">
+                <span>Generated</span>
+                <span>{formatPredictionTime(selectedPrediction.timestamp)}</span>
+              </div>
+            )}
+          </div>
+
+          {onOpenPredictionRecord && selectedPrediction.region_id && (
+            <button
+              type="button"
+              onClick={() => onOpenPredictionRecord(selectedPrediction.region_id!)}
+              className="mt-2.5 w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-muted)] hover:bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--accent)] transition-colors cursor-pointer"
+            >
+              <span>Open Prediction Record</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Accessible Legend (Icon + Color + Text Label) */}
+      <div className="absolute bottom-3 left-3 z-[500] rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] px-3 py-2 shadow-md">
+        <div className="font-mono text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">
+          Risk Severity
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-mono font-semibold text-[var(--text-secondary)]">
+          <div className="flex items-center gap-1">
+            <CircleAlert className="w-3 h-3 text-red-600 dark:text-red-400" aria-hidden="true" />
+            <span>CRIT</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <TriangleAlert className="w-3 h-3 text-orange-600 dark:text-orange-400" aria-hidden="true" />
+            <span>HIGH</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <TriangleAlert className="w-3 h-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <span>MOD</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <ShieldCheck className="w-3 h-3 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            <span>LOW</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Fit Visible Control */}
+      <button
+        type="button"
+        onClick={focusVisibleRegions}
+        className="absolute bottom-3 right-3 z-[500] inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 px-3.5 font-mono text-[11px] font-semibold text-[var(--text-primary)] shadow-md hover:bg-[var(--surface-elevated)] cursor-pointer"
+      >
+        <LocateFixed className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+        <span>Fit Map</span>
+      </button>
     </div>
-    <div className="absolute top-3 left-3 z-[500] flex flex-col gap-2 pointer-events-none max-w-[calc(100%-80px)]">
-      <div className="flex items-center gap-2 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200/80 dark:border-slate-700/60 px-2.5 py-1.5 shadow-sm">{isMockData ? <Database className="w-3.5 h-3.5 text-amber-600" /> : <Radio className="w-3.5 h-3.5 text-sky-600 animate-pulse" />}<span className="text-[11px] font-bold tracking-wide text-slate-900 dark:text-slate-100">{isMockData ? 'SAMPLE DATA' : 'BACKEND PREDICTIONS'}</span></div>
-      <div className="flex items-center gap-2 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200/80 dark:border-slate-700/60 px-2.5 py-1.5 shadow-sm"><MapPin className="w-3.5 h-3.5 text-orange-600" /><span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">{highRiskCount} High-Risk · {visiblePredictions.length}/{normalizedPredictions.length} shown</span></div>
-    </div>
-    <button type="button" onClick={focusVisibleRegions} className="absolute bottom-3 right-3 z-[500] inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200/80 bg-white/95 px-3 text-xs font-bold text-slate-700 shadow-md backdrop-blur-sm hover:bg-white dark:border-slate-700/60 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-900"><LocateFixed className="h-4 w-4 text-sky-600" />Fit visible regions</button>
-    {selectedPrediction && selectedPresentation && <div className="absolute top-3 right-3 z-[500] max-w-xs w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-xl"><div className="flex items-start justify-between gap-2 mb-2"><div><span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase" style={{ color: selectedPresentation.badgeText, backgroundColor: selectedPresentation.badgeBg, border: `1px solid ${selectedPresentation.badgeBorder}` }}>{selectedPrediction.risk_level} RISK</span><h4 className="font-heading font-extrabold text-base text-slate-900 dark:text-slate-100 mt-1">{selectedPrediction.region_name}</h4></div><button type="button" onClick={() => setInternalSelectedId(null)} aria-label="Close selected region panel"><X className="w-4 h-4 text-slate-400" /></button></div><div className="space-y-1.5 text-xs bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl"><div className="flex justify-between"><span>Flood Probability</span><strong style={{ color: selectedPresentation.color }}>{selectedPrediction.flood_probability}%</strong></div>{selectedPrediction.timestamp && <div className="flex justify-between text-[10px] text-slate-500"><span>Calculated</span><span>{formatPredictionTime(selectedPrediction.timestamp)}</span></div>}</div><button type="button" onClick={() => { onSelectRegion?.(selectedPrediction); onSelectHotspot?.(selectedPrediction.region_id); }} className="mt-2.5 w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-sky-700 hover:bg-sky-600 text-white rounded-xl text-xs font-semibold"><span>Focus {selectedPrediction.region_name}</span><ArrowRight className="w-3.5 h-3.5" /></button></div>}
-    <div className="absolute bottom-3 left-3 z-[500] rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200/80 dark:border-slate-700/60 px-3 py-2 shadow-md text-[11px]"><div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1.5">Backend Risk Tiers</div>{[['CRITICAL', '#dc2626'], ['HIGH', '#ea580c'], ['MODERATE', '#f59e0b'], ['LOW', '#10b981']].map(([level, color]) => <div key={level} className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} /><span className="text-slate-700 dark:text-slate-300">{level}</span></div>)}</div>
-  </div>;
+  );
 };

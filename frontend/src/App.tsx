@@ -1,73 +1,96 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { CheckCircle2, AlertTriangle, Info, X, ArrowRight } from 'lucide-react';
+import React, { Suspense, lazy, useState, useCallback, useEffect, useMemo } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { PublicRiskHero } from './components/PublicRiskHero';
 import { AssamOverviewMap } from './components/AssamOverviewMap';
 import { AlertDirectiveBanner } from './components/AlertDirectiveBanner';
+import { BasinOverviewSections } from './components/BasinOverviewSections';
 import { ActionCards } from './components/ActionCards';
 import { Footer } from './components/Footer';
-import { ShelterModal } from './components/ShelterModal';
-import { GuideModal } from './components/GuideModal';
 import { CanonicalPredictionView } from './components/CanonicalPredictionView';
-import { MethodologyView } from './components/MethodologyView';
+import { CanonicalAlertsView } from './components/CanonicalAlertsView';
 import { SelectDistrictPrompt } from './components/SelectDistrictPrompt';
-import { ASSAM_SECTORS } from './data/assamData';
-import { getRiskLevelConfig } from './lib/riskLevelConfig';
-import { useGeolocation } from './hooks/useGeolocation';
 import { ApiError } from './api/client';
 import { getCanonicalMapPredictions, CanonicalMapPrediction } from './api/canonical';
 import { DataState } from './components/data-state/types';
+import { LoadingState } from './components/data-state';
 import { CanonicalUnavailableView } from './components/CanonicalUnavailableView';
 
+const MethodologyView = lazy(() =>
+  import('./components/MethodologyView').then((m) => ({ default: m.MethodologyView })),
+);
+const GuideModal = lazy(() =>
+  import('./components/GuideModal').then((m) => ({ default: m.GuideModal })),
+);
+
+const PATH_TO_TAB: Record<string, string> = {
+  '/': 'overview',
+  '/map': 'map',
+  '/alerts': 'alerts',
+  '/history': 'historical',
+  '/historical': 'historical',
+  '/predictions': 'predictions',
+  '/methodology': 'methodology',
+  '/impact': 'impact',
+  '/simulation': 'simulation',
+};
+
+const TAB_TO_PATH: Record<string, string> = {
+  overview: '/',
+  map: '/map',
+  alerts: '/alerts',
+  historical: '/history',
+  predictions: '/predictions',
+  methodology: '/methodology',
+  impact: '/impact',
+  simulation: '/simulation',
+};
+
+function getTabFromLocation(): string {
+  if (typeof window === 'undefined') return 'overview';
+  const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
+  return PATH_TO_TAB[normalized] ?? 'overview';
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>('overview');
-  const [selectedSectorId, setSelectedSectorId] = useState<string | null>(null);
-  const [isShelterOpen, setIsShelterOpen] = useState<boolean>(false);
+  const [activeTab, setActiveTabState] = useState<string>(getTabFromLocation);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
-  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
-  const [forecastHour, setForecastHour] = useState<number>(0);
   const [mapPredictions, setMapPredictions] = useState<CanonicalMapPrediction[]>([]);
   const [mapDataState, setMapDataState] = useState<DataState>('LOADING');
   const [mapError, setMapError] = useState<string>('');
   const [mapRefreshKey, setMapRefreshKey] = useState(0);
   const [selectedBackendRegionId, setSelectedBackendRegionId] = useState<string | null>(null);
 
-  const analyzingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const setActiveTab = useCallback((nextTab: string) => {
+    setActiveTabState(nextTab);
+    if (typeof window !== 'undefined') {
+      const targetPath = TAB_TO_PATH[nextTab] ?? '/';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ tab: nextTab }, '', targetPath);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
 
-  const currentSector = selectedSectorId ? ASSAM_SECTORS[selectedSectorId] ?? null : null;
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveTabState(getTabFromLocation());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   const selectedBackendPrediction = selectedBackendRegionId
     ? mapPredictions.find((prediction) => prediction.region_id === selectedBackendRegionId) ?? null
     : null;
 
-  const handleSelectSector = useCallback((id: string) => {
-    // Legacy sector fixtures are not a valid source of live risk values.
-    // Only allow a selection when the canonical backend has returned a
-    // prediction for that region ID.
-    if (!mapPredictions.some((prediction) => prediction.region_id === id)) {
-      setSelectedSectorId(null);
-      return;
-    }
-    setIsAnalyzing(true);
-    setSelectedSectorId(id);
-    if (analyzingTimerRef.current) {
-      clearTimeout(analyzingTimerRef.current);
-    }
-    analyzingTimerRef.current = setTimeout(() => {
-      setIsAnalyzing(false);
-      analyzingTimerRef.current = null;
-    }, 700);
-  }, [mapPredictions]);
-
-  useEffect(() => {
-    return () => {
-      if (analyzingTimerRef.current) {
-        clearTimeout(analyzingTimerRef.current);
-        analyzingTimerRef.current = null;
-      }
-    };
-  }, []);
-
-  const { locationLoading, locationToast, handleUseLocation } = useGeolocation(handleSelectSector);
+  const elevatedCount = useMemo(
+    () =>
+      mapPredictions.filter(
+        (item) => item.risk_level === 'HIGH' || item.risk_level === 'CRITICAL',
+      ).length,
+    [mapPredictions],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,10 +106,14 @@ export default function App() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         const apiError = error instanceof ApiError ? error : null;
-        setMapDataState(apiError?.status === 0 || apiError?.status === 503
-          ? 'BACKEND_UNAVAILABLE'
-          : 'ERROR');
-        setMapError(error instanceof Error ? error.message : 'Unable to load regional predictions.');
+        setMapDataState(
+          apiError?.status === 0 || apiError?.status === 503
+            ? 'BACKEND_UNAVAILABLE'
+            : 'ERROR',
+        );
+        setMapError(
+          error instanceof Error ? error.message.split('\n')[0] : 'Unable to load regional predictions.',
+        );
       });
 
     return () => controller.abort();
@@ -102,89 +129,67 @@ export default function App() {
 
   const handleCheckMyRisk = useCallback(() => {
     setActiveTab('overview');
-    const input = document.getElementById('flood-risk-search-input');
-    if (input) {
-      input.focus();
-      window.scrollTo({ top: 120, behavior: 'smooth' });
-    }
-  }, []);
+    window.setTimeout(() => {
+      const input = document.getElementById('flood-risk-search-input');
+      if (input) {
+        input.focus();
+        window.scrollTo({ top: 72, behavior: 'smooth' });
+      }
+    }, 50);
+  }, [setActiveTab]);
 
   return (
-    <div className="min-h-screen bg-[#f8faff] dark:bg-slate-950 dark:bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] dark:from-slate-900 dark:via-slate-950 dark:to-[#02040a] text-[#0b1c30] dark:text-slate-100 flex flex-col font-sans selection:bg-sky-200 selection:dark:bg-sky-900 transition-colors duration-200 w-full max-w-full overflow-x-hidden min-w-0">
-      {/* Top Authoritative Navigation Bar */}
+    <div className="min-h-screen bg-[var(--background)] fg-telemetry-bg text-[var(--text-primary)] flex flex-col font-sans transition-colors duration-200 w-full max-w-full overflow-x-hidden min-w-0 pb-16 md:pb-0">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onCheckMyRisk={handleCheckMyRisk}
-        onSearchSelect={handleSelectSector}
+        onSearchSelect={(regionId) => setSelectedBackendRegionId(regionId)}
+        elevatedCount={elevatedCount}
       />
 
-      {/* Main Content Areas based on Tab */}
       <main className="flex-1 w-full min-w-0">
-        {/* Tab 1: Overview Command Center */}
         {activeTab === 'overview' && (
-          <div className="pb-12 w-full min-w-0">
-            {/* Location Toast — transient feedback for "Use My Location" */}
-            {locationToast && (
-              <div
-                role="status"
-                aria-live="polite"
-                className={`fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-2.5 px-4 py-2.5 rounded-lg shadow-lg border text-sm font-semibold max-w-[calc(100vw-24px)] w-full sm:max-w-sm transition-all animate-in fade-in slide-in-from-top-2 duration-200 ${
-                  locationToast.variant === 'error'
-                    ? 'bg-red-50 dark:bg-red-950/90 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
-                    : locationToast.variant === 'success'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/90 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-                    : 'bg-amber-50 dark:bg-amber-950/90 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
-                }`}
-              >
-                {locationToast.variant === 'error' && (
-                  <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-                )}
-                {locationToast.variant === 'success' && (
-                  <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                )}
-                {locationToast.variant === 'warning' && (
-                  <Info className="w-4 h-4 flex-shrink-0" />
-                )}
-                <span className="flex-1">{locationToast.message}</span>
-                <X className="w-3.5 h-3.5 flex-shrink-0 opacity-60" />
-              </div>
-            )}
-
-            {/* 1. EMERGENCY STATUS / ALERT STRIP (if critical) */}
-            {currentSector && ['CRITICAL', 'HIGH'].includes(getRiskLevelConfig(currentSector.hazardLevel).tier) && (
-              <div className="fg-page-enter">
+          <div className="pb-10 w-full min-w-0 fg-page-enter">
+            {/* Elevated Risk Advisory Banner — strictly for selected HIGH/CRITICAL canonical prediction */}
+            {selectedBackendPrediction &&
+              (selectedBackendPrediction.risk_level === 'HIGH' ||
+                selectedBackendPrediction.risk_level === 'CRITICAL') && (
                 <AlertDirectiveBanner
-                  sector={currentSector}
+                  prediction={selectedBackendPrediction}
                   onCallSeoc={handleCallSeoc}
-                  onOpenShelterMap={() => setIsShelterOpen(true)}
+                  onOpenGuide={() => setIsGuideOpen(true)}
                 />
-              </div>
-            )}
+              )}
 
-            {/* 2. LOCATION SEARCH & SELECTED DISTRICT (Risk Hero) */}
-            <div className="fg-page-enter">
-              <PublicRiskHero
-                predictions={mapPredictions}
-                selectedRegionId={selectedBackendRegionId}
-                onSelectRegion={setSelectedBackendRegionId}
-                onViewRiskMap={() => setActiveTab('map')}
-                onViewPredictions={() => setActiveTab('predictions')}
-                dataState={mapDataState}
-              />
-            </div>
+            {/* Hybrid 3D Basin Hero, Live Search & Selected Circle Command Briefing */}
+            <PublicRiskHero
+              predictions={mapPredictions}
+              selectedRegionId={selectedBackendRegionId}
+              onSelectRegion={setSelectedBackendRegionId}
+              onViewRiskMap={() => setActiveTab('map')}
+              onViewPredictions={() => setActiveTab('predictions')}
+              onRetry={() => setMapRefreshKey((value) => value + 1)}
+              dataState={mapDataState}
+            />
 
-            {/* 3. BEAUTIFUL ASSAM MAP (Primary Visual) */}
-            <div className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 mt-6 w-full min-w-0 fg-page-enter">
-              <div className="flex items-center justify-between gap-2 flex-wrap mb-4">
-                <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-[#0b1c30] dark:text-slate-100 tracking-tight">
-                  Assam Flood Risk Map
-                </h2>
+            {/* Assam Geospatial Risk Map */}
+            <div className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 mt-9 w-full min-w-0">
+              <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
+                <div>
+                  <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
+                    Geospatial Telemetry Layer
+                  </span>
+                  <h2 className="mt-1 font-heading font-bold text-xl sm:text-2xl text-[var(--text-primary)] tracking-tight">
+                    Assam flood risk map
+                  </h2>
+                </div>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('map')}
-                  className="text-sm font-semibold text-sky-700 dark:text-sky-400 hover:text-sky-900 dark:hover:text-sky-300 transition-colors inline-flex min-h-11 items-center gap-1.5 px-3 rounded-lg hover:bg-sky-50 dark:hover:bg-sky-950/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 dark:focus-visible:ring-sky-400"
+                  className="text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-muted)] transition-colors inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl cursor-pointer"
                 >
-                  <span>Open full map view</span>
+                  <span>Open full map workspace</span>
                   <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </button>
               </div>
@@ -194,46 +199,57 @@ export default function App() {
                 dataState={mapDataState}
                 errorMessage={mapError}
                 onRetry={() => setMapRefreshKey((value) => value + 1)}
-                onSelectRegion={(prediction) => setSelectedBackendRegionId(prediction.region_id ?? null)}
+                onSelectRegion={(prediction) =>
+                  setSelectedBackendRegionId(prediction.region_id ?? null)
+                }
+                onOpenPredictionRecord={(regionId) => {
+                  setSelectedBackendRegionId(regionId);
+                  setActiveTab('predictions');
+                }}
                 selectedRegionId={selectedBackendRegionId ?? undefined}
                 isDevelopmentMock={false}
-                onSelectHotspot={handleSelectSector}
-                selectedHotspotId={selectedSectorId ?? undefined}
-                height="clamp(400px, 55vh, 560px)"
+                height="clamp(420px, 56vh, 580px)"
               />
             </div>
 
-            {/* 4. "WHAT TO DO NOW" ACTIONS */}
-            <div className="fg-page-enter">
-              <ActionCards
-                onOpenGuideModal={() => setIsGuideOpen(true)}
-                onCallNumber={handleCallNumber}
-              />
-            </div>
+            {/* How Prediction Works & Monitoring Coverage */}
+            <BasinOverviewSections
+              onOpenMethodology={() => setActiveTab('methodology')}
+              activeCircleCount={mapPredictions.length}
+            />
 
+            {/* Preparedness Protocols & SEOC Emergency Action */}
+            <ActionCards
+              onOpenGuideModal={() => setIsGuideOpen(true)}
+              onCallNumber={handleCallNumber}
+            />
           </div>
         )}
 
-        {/* Tab 2: Dedicated Full GIS Risk Map View */}
         {activeTab === 'map' && (
-          <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-5">
+          <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-5 fg-page-enter">
             <AssamOverviewMap
               predictions={mapPredictions}
               dataState={mapDataState}
               errorMessage={mapError}
               onRetry={() => setMapRefreshKey((value) => value + 1)}
-              onSelectRegion={(prediction) => setSelectedBackendRegionId(prediction.region_id ?? null)}
+              onSelectRegion={(prediction) =>
+                setSelectedBackendRegionId(prediction.region_id ?? null)
+              }
+              onOpenPredictionRecord={(regionId) => {
+                setSelectedBackendRegionId(regionId);
+                setActiveTab('predictions');
+              }}
               selectedRegionId={selectedBackendRegionId ?? undefined}
               isDevelopmentMock={false}
-              height="calc(100vh - 150px)"
+              height="calc(100dvh - 156px)"
               showControls
             />
           </div>
         )}
 
-        {/* Tab 3: Predictions View (Hydrograph, Hyetograph, SHAP explainability) */}
-        {activeTab === 'predictions' && (
-          selectedBackendPrediction ? (
+        {activeTab === 'predictions' &&
+          (selectedBackendPrediction ? (
             <CanonicalPredictionView
               prediction={selectedBackendPrediction}
               locations={mapPredictions}
@@ -242,44 +258,54 @@ export default function App() {
             />
           ) : (
             <SelectDistrictPrompt onGoToSearch={handleCheckMyRisk} />
-          )
-        )}
+          ))}
 
-        {/* Tab 4: Impact Assessment View (Demographics, Infrastructure, Shelters) */}
-        {activeTab === 'impact' && (
-          <CanonicalUnavailableView
-            title="Impact assessment data is not available."
-            description="The canonical backend does not currently provide verified inundation extent, population exposure, infrastructure, or shelter datasets. No impact values are shown until those records are sourced and served by the backend."
-            onGoToMap={() => setActiveTab('map')}
-          />
-        )}
-
-        {/* Tab 5: Alerts View (Active Public Directives & SMS Broadcast) */}
         {activeTab === 'alerts' && (
-          <CanonicalUnavailableView
-            title="No live alert feed is connected."
-            description="The canonical backend currently exposes no alert or SMS-dispatch endpoint. FloodGuard will not display fabricated directives or claim that a notification was sent."
+          <CanonicalAlertsView
+            predictions={mapPredictions}
+            dataState={mapDataState}
+            onSelectRegion={setSelectedBackendRegionId}
             onGoToMap={() => setActiveTab('map')}
+            onGoToPredictions={() => setActiveTab('predictions')}
           />
         )}
 
-        {/* Tab 6: Historical Analysis View (2018–2025 Longitudinal Study) */}
         {activeTab === 'historical' && (
           <CanonicalUnavailableView
+            moduleTag="Historical Gauge Archive"
+            expectedEndpoint="Verified longitudinal observation & flood event API"
             title="Verified historical flood data is not available."
-            description="The repository's legacy historical fixtures are not treated as regional ground truth. This view will be enabled only after verified historical observations are exposed through a backend contract."
+            description="The repository's legacy historical fixtures are not treated as regional ground truth. This archive will activate only after verified historical observations are served through a canonical backend endpoint."
             onGoToMap={() => setActiveTab('map')}
           />
         )}
 
-        {/* Tab 7: Methodology & Architecture View */}
-        {activeTab === 'methodology' && (
-          <MethodologyView />
+        {activeTab === 'impact' && (
+          <CanonicalUnavailableView
+            moduleTag="Impact & Exposure Module"
+            expectedEndpoint="Verified inundation, population & shelter GIS datasets"
+            title="Impact assessment data is not available."
+            description="The canonical backend does not currently provide verified inundation extent, population exposure, infrastructure, or shelter datasets. No impact figures are shown until those records are served by the backend."
+            onGoToMap={() => setActiveTab('map')}
+          />
         )}
 
-        {/* Tab 8: Scenario Simulation View (POST /api/simulate) */}
+        {activeTab === 'methodology' && (
+          <Suspense
+            fallback={
+              <div className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-12">
+                <LoadingState message="Loading system architecture documentation..." />
+              </div>
+            }
+          >
+            <MethodologyView />
+          </Suspense>
+        )}
+
         {activeTab === 'simulation' && (
           <CanonicalUnavailableView
+            moduleTag="Hydrological Stress Simulator"
+            expectedEndpoint="Backend scenario simulation API"
             title="Scenario simulation is not available."
             description="The canonical backend does not currently expose a simulation endpoint. No hypothetical result is generated in the production UI."
             onGoToMap={() => setActiveTab('map')}
@@ -287,24 +313,16 @@ export default function App() {
         )}
       </main>
 
-      {/* Institutional Advisory & Operational Footer */}
       <Footer
         onOpenMethodology={() => setActiveTab('methodology')}
         onOpenSafetyGuide={() => setIsGuideOpen(true)}
       />
 
-      {/* Shelter Map & Relief Camp Directory Modal */}
-      <ShelterModal
-        isOpen={isShelterOpen}
-        onClose={() => setIsShelterOpen(false)}
-        sector={currentSector ?? ASSAM_SECTORS.dhemaji}
-      />
-
-      {/* Offline Bilingual Survival Guide Modal */}
-      <GuideModal
-        isOpen={isGuideOpen}
-        onClose={() => setIsGuideOpen(false)}
-      />
+      {isGuideOpen && (
+        <Suspense fallback={null}>
+          <GuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
