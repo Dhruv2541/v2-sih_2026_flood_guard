@@ -3,7 +3,7 @@ from decimal import Decimal
 import logging
 from typing import List, Optional, Sequence
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from app.ml.base import FloodPredictionModel, validate_model_output
@@ -243,6 +243,51 @@ class PredictionService:
             successful_count=len(successful_predictions),
             failed_count=len(failed_predictions),
         )
+
+    def get_latest_prediction(self, region_id: str) -> Optional[Prediction]:
+        """Read the newest persisted prediction for one region.
+
+        This method is deliberately read-only. It never fetches observations,
+        invokes the model, or commits a prediction. Generation belongs to the
+        controlled cycle or scheduler path.
+        """
+        if self._session.get(Region, region_id) is None:
+            raise RegionNotFoundError(region_id)
+
+        stmt = (
+            select(Prediction)
+            .where(Prediction.region_id == region_id)
+            .order_by(Prediction.generated_at.desc())
+            .limit(1)
+        )
+        return self._session.scalar(stmt)
+
+    def get_latest_region_wide_predictions(self) -> tuple[list[Region], dict[str, Prediction]]:
+        """Read the newest persisted prediction per configured region.
+
+        The query is read-only and returns no synthetic/uncomputed records.
+        """
+        regions = self._session.scalars(select(Region).order_by(Region.region_id)).all()
+        latest_generated = (
+            select(
+                Prediction.region_id,
+                func.max(Prediction.generated_at).label("latest_generated_at"),
+            )
+            .group_by(Prediction.region_id)
+            .subquery()
+        )
+        stmt = select(Prediction).join(
+            latest_generated,
+            and_(
+                Prediction.region_id == latest_generated.c.region_id,
+                Prediction.generated_at == latest_generated.c.latest_generated_at,
+            ),
+        )
+        predictions = {
+            prediction.region_id: prediction
+            for prediction in self._session.scalars(stmt).all()
+        }
+        return regions, predictions
 
     def _get_region(self, region_id: str) -> Region:
         region = self._session.get(Region, region_id)
