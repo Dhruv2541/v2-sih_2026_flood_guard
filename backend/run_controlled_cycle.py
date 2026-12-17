@@ -57,17 +57,23 @@ async def run(region_ids: list[str], persist: bool, generate_prediction: bool) -
         print(f"observations_persisted={result.persisted_count}")
         print(f"provider_failures={len(result.failed_regions)}")
         if result.failed_regions:
-            print(result.failed_regions[0].model_dump_json())
-            return
+            print("provider_failure_regions=" + ",".join(f.region_id for f in result.failed_regions))
+            for failure in result.failed_regions:
+                print(failure.model_dump_json())
 
         prediction_service = PredictionService(
             model=create_model("baseline"),
             session=session,
         )
-        predictions = [prediction_service.generate_prediction(region_id) for region_id in region_ids]
+        successful_region_ids = [observation.region_id for observation in result.successful_observations]
+        predictions = [
+            prediction_service.generate_prediction(region_id)
+            for region_id in successful_region_ids
+        ]
         print(f"predictions_generated={len(predictions)}")
         print(f"prediction_region_ids={','.join(prediction.region_id for prediction in predictions)}")
-        print(f"model_version={predictions[0].model_version}")
+        if predictions:
+            print(f"model_version={predictions[0].model_version}")
         print("risk_levels=classified_by_backend")
     finally:
         session.close()
