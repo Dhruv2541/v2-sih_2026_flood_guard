@@ -1,14 +1,14 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { CheckCircle2, AlertTriangle, Info, X, ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
-import { RiskHero } from './components/RiskHero';
+import { PublicRiskHero } from './components/PublicRiskHero';
 import { AssamOverviewMap } from './components/AssamOverviewMap';
 import { AlertDirectiveBanner } from './components/AlertDirectiveBanner';
 import { ActionCards } from './components/ActionCards';
 import { Footer } from './components/Footer';
 import { ShelterModal } from './components/ShelterModal';
 import { GuideModal } from './components/GuideModal';
-import { PredictionsView } from './components/PredictionsView';
+import { CanonicalPredictionView } from './components/CanonicalPredictionView';
 import { MethodologyView } from './components/MethodologyView';
 import { SelectDistrictPrompt } from './components/SelectDistrictPrompt';
 import { ASSAM_SECTORS } from './data/assamData';
@@ -164,15 +164,13 @@ export default function App() {
 
             {/* 2. LOCATION SEARCH & SELECTED DISTRICT (Risk Hero) */}
             <div className="fg-page-enter">
-              <RiskHero
-                currentSector={currentSector}
-                onSelectSector={handleSelectSector}
-                onUseLocation={handleUseLocation}
-                locationLoading={locationLoading}
-                isAnalyzing={isAnalyzing}
+              <PublicRiskHero
+                predictions={mapPredictions}
+                selectedRegionId={selectedBackendRegionId}
+                onSelectRegion={setSelectedBackendRegionId}
                 onViewRiskMap={() => setActiveTab('map')}
-                onWhatShouldIDo={() => setIsShelterOpen(true)}
                 onViewPredictions={() => setActiveTab('predictions')}
+                dataState={mapDataState}
               />
             </div>
 
@@ -236,19 +234,11 @@ export default function App() {
         {/* Tab 3: Predictions View (Hydrograph, Hyetograph, SHAP explainability) */}
         {activeTab === 'predictions' && (
           selectedBackendPrediction ? (
-            <PredictionsView
-              prediction={selectedBackendPrediction as unknown as Record<string, unknown>}
-              locations={mapPredictions.map((prediction) => ({
-                id: prediction.region_id,
-                name: prediction.region_name,
-              }))}
-              onSelectSector={(regionId) => setSelectedBackendRegionId(regionId)}
+            <CanonicalPredictionView
+              prediction={selectedBackendPrediction}
+              locations={mapPredictions}
               onSelectLocation={(regionId) => setSelectedBackendRegionId(regionId)}
-              onOpenDiagnostic={() => setActiveTab('predictions')}
-              dataState={mapDataState}
-              errorMessage={mapError}
-              onRetry={() => setMapRefreshKey((value) => value + 1)}
-              isDevelopmentMock={false}
+              onGoToMap={() => setActiveTab('map')}
             />
           ) : (
             <SelectDistrictPrompt onGoToSearch={handleCheckMyRisk} />

@@ -41,9 +41,12 @@ export interface CanonicalPredictionResponse {
 export interface CanonicalMapPrediction {
   region_id: string;
   region_name: string;
+  district: string;
+  elevation_m?: number | null;
   risk_level: CanonicalPrediction['risk_level'];
   flood_probability: number;
   timestamp: string;
+  forecast_valid_until: string;
   coordinates: [number, number];
   model_version: string;
   is_mock: false;
@@ -76,9 +79,12 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
     return [{
       region_id: region.region_id,
       region_name: region.name,
+      district: region.district,
+      elevation_m: region.elevation_m,
       risk_level: prediction.risk_level,
       flood_probability: Number(prediction.flood_probability),
       timestamp: prediction.generated_at,
+      forecast_valid_until: prediction.forecast_valid_until,
       coordinates: [region.longitude, region.latitude] as [number, number],
       model_version: prediction.model_version,
       is_mock: false as const,
