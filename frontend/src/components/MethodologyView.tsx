@@ -197,11 +197,11 @@ export const MethodologyView: React.FC = () => {
                   Frontend Client Application
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-                  React 19 / TypeScript / Mapbox / Recharts
+                  React 19 / TypeScript / Leaflet / Recharts
                 </p>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                The frontend visualizes the resulting data. It never calculates probabilities or derives risk thresholds on the client. It renders Mapbox GIS risk maps, Recharts hydrographs, and emergency alert feeds with resilient error boundaries.
+                The frontend visualizes backend results. It never calculates probabilities or derives risk thresholds on the client. It renders Leaflet risk maps and backend-provided prediction details with resilient error boundaries.
               </p>
               <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">

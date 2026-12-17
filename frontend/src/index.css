@@ -232,6 +232,21 @@ button, a, input, select {
   100% { transform: scale(2.2); opacity: 0;   }
 }
 
+.fg-leaflet-marker-wrapper { background: transparent; border: 0; }
+.fg-leaflet-marker { display: block; width: var(--marker-size); height: var(--marker-size); margin: 8px; border-radius: 9999px; background: var(--marker-color); border: 2px solid #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--marker-color) 55%, transparent), 0 0 0 3px color-mix(in srgb, var(--marker-color) 25%, transparent); }
+.fg-leaflet-marker-selected { outline: 3px solid #0284c7; outline-offset: 3px; }
+.fg-leaflet-marker-pulse { animation: assam-pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.fg-leaflet-popup { min-width: 210px; padding: 4px; color: #0f172a; font: 12px/1.4 ui-sans-serif, system-ui, sans-serif; }
+.fg-leaflet-risk { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+.fg-leaflet-risk span { width: 6px; height: 6px; border-radius: 50%; }
+.fg-leaflet-name { display: block; margin: 9px 0; font-size: 15px; }
+.fg-leaflet-metric, .fg-leaflet-row, .fg-leaflet-time { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #e2e8f0; }
+.fg-leaflet-time { color: #64748b; font-size: 10px; }
+.dark .fg-leaflet-popup { color: #f8fafc; }
+.dark .fg-leaflet-metric, .dark .fg-leaflet-row, .dark .fg-leaflet-time { border-color: #334155; }
+.fg-map-state { display: flex; align-items: center; justify-content: center; padding: 24px; border: 1px solid rgb(226 232 240); border-radius: 16px; background: rgb(248 250 252); text-align: center; }
+.dark .fg-map-state { border-color: rgb(30 41 59); background: rgb(15 23 42); }
+
 /* ------------------------------------------------------------------ */
 /* Risk Status Animation system (RiskHero selected-area card)          */
 /* Driven by the selected area's flood risk tier. All layers live in   */

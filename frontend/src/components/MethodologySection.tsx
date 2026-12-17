@@ -198,7 +198,7 @@ export const MethodologySection: React.FC = () => {
       tierColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
       icon: Layers,
       summary:
-        'Frontend visualizes the backend results through interactive Mapbox GIS, Recharts hydrographs, warning directive feeds, and safe shelter rosters.',
+        'Frontend visualizes backend results through Leaflet maps, structured prediction details, and explicit unavailable states for unsupported datasets.',
       technicalDetails: [
         'Strict consumer role: renders received values without recalculation.',
         'Accessible high-contrast UI, screen-reader support, and offline bilingual survival guides.',
