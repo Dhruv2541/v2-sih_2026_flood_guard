@@ -23,8 +23,8 @@ DEFAULT_REGION_ID = "18-300-00101"
 async def run(region_ids: list[str], persist: bool, generate_prediction: bool) -> None:
     if not region_ids:
         raise ValueError("At least one --region-id is required.")
-    if len(region_ids) > 30:
-        raise ValueError("Controlled validation is limited to a maximum of 30 regions.")
+    if len(region_ids) > 180:
+        raise ValueError("Controlled validation is limited to the 180 canonical regions.")
     if generate_prediction and not persist:
         raise ValueError("--generate-prediction requires --persist.")
 
