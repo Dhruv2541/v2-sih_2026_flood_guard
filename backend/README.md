@@ -32,7 +32,7 @@ The database consists of **3 clean, normalized core tables**:
    - Primary key: `id` (`bigint GENERATED ALWAYS AS IDENTITY`)
    - Foreign key: `region_id REFERENCES regions(region_id) ON DELETE CASCADE`
    - Columns: `generated_at`, `forecast_valid_until`, `flood_probability`, `risk_level`, `is_fallback`, `fallback_reason`, `model_version`, `created_at`
-   - Constraints: `UNIQUE (region_id, generated_at)`, probability 0.0–1.0, risk level `('low', 'moderate', 'high', 'severe')`, `forecast_valid_until >= generated_at`.
+- Constraints: `UNIQUE (region_id, generated_at)`, probability 0.0-1.0, risk level `('low', 'moderate', 'high', 'critical')`, `forecast_valid_until >= generated_at`.
    - Note: No database default on `model_version` (must be explicitly provided).
 
 ### Timestamp Standard

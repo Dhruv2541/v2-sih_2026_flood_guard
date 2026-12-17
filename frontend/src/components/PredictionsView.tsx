@@ -88,11 +88,11 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
     if (prediction) {
       return normalizeBackendLocationPrediction(prediction as Record<string, unknown>);
     }
-    if (currentSector) {
+    if (currentSector && isDevelopmentMock === true) {
       return adaptSectorToPrediction(currentSector);
     }
     return null;
-  }, [prediction, currentSector]);
+  }, [prediction, currentSector, isDevelopmentMock]);
 
   // Determine effective data state
   const effectiveDataState: DataState =
@@ -129,11 +129,12 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
   // Location list: defaults to Assam sectors
   const locationList = useMemo(() => {
     if (locations && locations.length > 0) return locations;
-    return Object.values(ASSAM_SECTORS).map((s) => ({
+    if (isDevelopmentMock === true) return Object.values(ASSAM_SECTORS).map((s) => ({
       id: s.id,
       name: s.district,
     }));
-  }, [locations]);
+    return [];
+  }, [locations, isDevelopmentMock]);
 
   // Active location key for selector styling
   const activeLocationId = activePrediction?.sector_id || currentSector?.id;
@@ -143,23 +144,19 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
     onSelectSector(locId);
   };
 
-  // Chart 1: Hydrograph Data (calculated strictly from provided river stage and danger mark)
+  // Chart 1: Hydrograph data is rendered only when the backend provides a
+  // timeline. A single current stage cannot be expanded into a forecast.
   const hydrographData = useMemo(() => {
-    if (!activePrediction?.river_stage_m) return [];
-    const stage = activePrediction.river_stage_m;
-    const danger = activePrediction.danger_level_m ?? stage;
-
-    return [
-      { time: '-24h', stage: Number((stage - 1.6).toFixed(2)), danger },
-      { time: '-12h', stage: Number((stage - 0.9).toFixed(2)), danger },
-      { time: 'Now', stage: Number(stage.toFixed(2)), danger },
-      { time: '+6h', stage: Number((stage + 0.45).toFixed(2)), danger },
-      { time: '+12h (Peak)', stage: Number((stage + 0.85).toFixed(2)), danger },
-      { time: '+24h', stage: Number((stage + 0.7).toFixed(2)), danger },
-      { time: '+48h', stage: Number((stage + 0.25).toFixed(2)), danger },
-      { time: '+72h', stage: Number((stage - 0.4).toFixed(2)), danger },
-    ];
-  }, [activePrediction?.river_stage_m, activePrediction?.danger_level_m]);
+    if (!Array.isArray(activePrediction?.timeline)) return [];
+    return activePrediction.timeline.flatMap((step: any) => {
+      const stage = step.river_stage_m ?? step.stage;
+      if (typeof stage !== 'number' || !Number.isFinite(stage)) return [];
+      return [{
+        time: step.label ?? step.timestamp ?? `+${step.hour ?? ''}h`,
+        stage,
+      }];
+    });
+  }, [activePrediction?.timeline]);
 
   // Chart 2: Rainfall Hyetograph
   // Strictly renders reported 24h rainfall without fabricating future multipliers
@@ -180,7 +177,7 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className="w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse flex-shrink-0" />
             <span className="text-xs font-mono font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase truncate">
-              72-HOUR FLOOD INTELLIGENCE FORECAST
+              BACKEND FLOOD RISK PREDICTION
             </span>
             {isMock && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
@@ -193,7 +190,7 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
             River Level &amp; Flood Inundation Predictions
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-            Statistical hydraulic modeling and hydrological risk projections based on regional sensor telemetry.
+            Displays prediction and telemetry fields supplied by the backend. Unavailable measurements remain blank.
           </p>
         </div>
 
@@ -359,7 +356,7 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
                       vs danger mark
                     </>
                   ) : (
-                    'Peak surge expected window'
+                    'Timing not provided by backend'
                   )}
                 </p>
               </div>
@@ -432,7 +429,7 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
                     </p>
                   </div>
                   <span className="text-xs font-bold font-mono text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/70 px-2.5 py-1 rounded-md border border-red-200 dark:border-red-900">
-                    Peak: +12 Hours
+                    Peak: {activePrediction.peak_window || 'Not provided'}
                   </span>
                 </div>
 
@@ -484,11 +481,9 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
                   </span>
                   <span>
                     Peak Expected:{' '}
-                    <strong>
-                      {activePrediction.river_stage_m !== undefined
-                        ? `${(activePrediction.river_stage_m + 0.85).toFixed(2)}m`
-                        : 'N/A'}
-                    </strong>
+                    <strong>{hydrographData.length > 0
+                      ? `${Math.max(...hydrographData.map((point) => point.stage)).toFixed(2)}m`
+                      : 'N/A'}</strong>
                   </span>
                 </div>
               </div>
@@ -611,7 +606,7 @@ export const PredictionsView: React.FC<PredictionsViewProps> = ({
                     <span className="text-slate-500 dark:text-slate-400 font-mono">
                       {activePrediction.confidence !== undefined
                         ? `Model Confidence: ${activePrediction.confidence}%`
-                        : 'Model Pipeline: Physics-Informed ML'}
+                        : 'Model confidence not provided by backend'}
                     </span>
                     <button
                       type="button"

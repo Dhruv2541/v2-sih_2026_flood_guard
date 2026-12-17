@@ -24,7 +24,7 @@ export function normalizeBackendLocationPrediction(
   if (!raw) return null;
 
   const location_name = String(
-    raw.location_name || raw.location || raw.district || raw.name || 'Unknown Location'
+    raw.location_name || raw.region_name || raw.location || raw.district || raw.name || 'Unknown Location'
   ).trim();
 
   // Authoritative risk level straight from backend (never calculated from probability)
@@ -40,7 +40,11 @@ export function normalizeBackendLocationPrediction(
   }
 
   // Timestamp: only keep if explicitly provided by backend (DO NOT invent fake date)
-  const timestamp = raw.timestamp ? String(raw.timestamp) : undefined;
+  const timestamp = raw.timestamp
+    ? String(raw.timestamp)
+    : raw.generated_at
+    ? String(raw.generated_at)
+    : undefined;
 
   // Rainfall: only keep if provided by backend
   const rainfall_24h =
@@ -102,7 +106,7 @@ export function normalizeBackendLocationPrediction(
   return {
     location_name,
     district: String(raw.district || location_name),
-    sector_id: String(raw.sector_id || raw.id || location_name.toLowerCase()),
+    sector_id: String(raw.sector_id || raw.region_id || raw.id || location_name.toLowerCase()),
     flood_probability,
     risk_level,
     timestamp,

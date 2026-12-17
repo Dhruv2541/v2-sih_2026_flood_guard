@@ -451,8 +451,8 @@ def test_prediction_service_risk_classification_thresholds():
         (Decimal("0.49"), "moderate"),
         (Decimal("0.50"), "high"),
         (Decimal("0.74"), "high"),
-        (Decimal("0.75"), "severe"),
-        (Decimal("0.99"), "severe"),
+        (Decimal("0.75"), "critical"),
+        (Decimal("0.99"), "critical"),
     ]
 
     for prob, expected_risk in test_cases:

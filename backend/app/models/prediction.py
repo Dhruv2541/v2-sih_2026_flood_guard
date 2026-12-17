@@ -28,7 +28,7 @@ class Prediction(Base):
             name="chk_flood_probability_range",
         ),
         CheckConstraint(
-            "risk_level IN ('low', 'moderate', 'high', 'severe')",
+            "risk_level IN ('low', 'moderate', 'high', 'critical')",
             name="chk_risk_level_values",
         ),
         CheckConstraint(

@@ -17,7 +17,7 @@
 - **Table Separation**: Strictly 3 normalized tables: `regions`, `observations`, `predictions`.
 - **Timestamp Standard**: All stored timestamps use `timestamptz` in **UTC** (frontend handles local IST display).
 - **Probability Scale**: Bounded numerical value from `0.0` to `1.0`.
-- **Risk Severity Levels**: Controlled values: `'low'`, `'moderate'`, `'high'`, `'severe'`.
+- **Risk Severity Levels**: Controlled values: `'low'`, `'moderate'`, `'high'`, `'critical'`.
 - **6-Hour Prediction Window**: Semantics defined by `generated_at` (run time) and `forecast_valid_until` (end of 6h window).
 - **Data Boundary**: Multi-year historical training data remains outside Supabase (in `data/` or cloud buckets); Supabase stores only operational reference regions, rolling recent observations, and predictions.
 - **GIS Simplicity**: Representative coordinates `(latitude, longitude)` as `double precision`. PostGIS is **not** required for this prototype.
@@ -165,7 +165,7 @@ The ML component returns a deterministic prediction result for a given region an
 
 ### Constraints & Standards
 - **Probability Representation**: Bounded float between `0.0` and `1.0`.
-- **Risk Level Enum**: Controlled string values: `'low'`, `'moderate'`, `'high'`, `'severe'`.
+- **Risk Level Enum**: Controlled string values: `'low'`, `'moderate'`, `'high'`, `'critical'`.
 - **Model Version**: Mandatory string explicitly supplied by ML component (no database default).
 - **Numerical Thresholds**: Mapping from probability to risk category will be governed by the ML team / risk-engine module in Phase 3 (e.g., `< 0.30` = Low, `0.30 - 0.60` = Moderate, `0.60 - 0.85` = High, `> 0.85` = Severe). Thresholds are not hardcoded in the database.
 
@@ -294,7 +294,7 @@ Stores model inference results valid for the next 6 hours.
 | `generated_at` | `timestamptz` | NOT NULL | | UTC time when prediction was computed |
 | `forecast_valid_until` | `timestamptz` | NOT NULL | `CHECK (forecast_valid_until >= generated_at)` | UTC end of 6-hour validity window |
 | `flood_probability` | `numeric(4,3)` | NOT NULL | `CHECK (flood_probability >= 0.0 AND flood_probability <= 1.0)` | Model probability score (0.000 to 1.000) |
-| `risk_level` | `text` | NOT NULL | `CHECK (risk_level IN ('low', 'moderate', 'high', 'severe'))` | Controlled categorical severity |
+| `risk_level` | `text` | NOT NULL | `CHECK (risk_level IN ('low', 'moderate', 'high', 'critical'))` | Controlled categorical severity |
 | `is_fallback` | `boolean` | NOT NULL | `DEFAULT false` | True if computed from stale/imputed data |
 | `fallback_reason` | `text` | NULL | | Explanation if fallback logic was invoked |
 | `model_version` | `text` | NOT NULL | *(No default; explicitly supplied by app)* | Model identifier string |
@@ -373,7 +373,7 @@ The backend will expose a unified endpoint for the frontend map view (`GET /api/
 | 1 | **Final ML Input Features**: Exact feature vector (which rainfall windows, whether soil saturation or slope are required). | Shapes the in-memory inference contract in `backend/app/ml/`. | ML Team | **No** (Database schema uses decoupled `observations` and `predictions`). |
 | 2 | **River Water Level Data Availability**: Will live river gauge data (CWC) be accessible via API, or simulated via mock provider? | Determines whether `water_level_m` is real or synthetic. | Backend / ML Team | **No** (`water_level_m` is declared nullable). |
 | 3 | **Exact Region Division**: District centroids (~35 points) vs spatial regular grid (e.g. 0.1° grid ~100 points). | Determines initial seed data for `regions` table. | ML / Frontend | **No** (`regions` table schema accommodates both). |
-| 4 | **Risk Threshold Boundaries**: Exact probability thresholds for low/moderate/high/severe classification. | Used in inference logic to classify `risk_level`. | ML Team | **No** (Belongs to prediction logic in Phase 3). |
+| 4 | **Risk Threshold Boundaries**: Exact probability thresholds for low/moderate/high/critical classification. | Used in inference logic to classify `risk_level`. | ML Team | **No** (Belongs to prediction logic in Phase 3). |
 
 ---
 

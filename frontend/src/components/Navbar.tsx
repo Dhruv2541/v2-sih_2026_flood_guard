@@ -15,7 +15,6 @@ import {
   ShieldAlert,
   Sliders,
 } from 'lucide-react';
-import { ACTIVE_FLOOD_ALERTS } from '../data/assamData';
 import { ThemeToggle } from './ThemeToggle';
 import { Logo } from './Logo';
 import { FloodGuardBrandReveal } from './FloodGuardBrandReveal';
@@ -25,6 +24,13 @@ interface NavbarProps {
   setActiveTab: (tab: string) => void;
   onCheckMyRisk: () => void;
   onSearchSelect?: (sectorId: string) => void;
+}
+
+interface PrimaryNavItem {
+  id: string;
+  label: string;
+  icon: React.ElementType;
+  badge?: number;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -65,16 +71,16 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, [isAlertDrawerOpen, isAnalyticsDropdownOpen]);
 
-  const criticalAlertCount = ACTIVE_FLOOD_ALERTS.filter(
-    (a) => a.riskLevel === 'CRITICAL' || a.riskLevel === 'HIGH'
-  ).length;
+  // The canonical backend currently has no alert endpoint. Keep the
+  // notification indicator empty until alerts are backed by real data.
+  const criticalAlertCount = 0;
 
 
   // 4 Primary Core Navigation Items (Simple, Icon-Driven)
-  const primaryNavItems = [
+  const primaryNavItems: PrimaryNavItem[] = [
     { id: 'overview', label: 'Home', icon: Home },
     { id: 'map', label: 'Risk Map', icon: Map },
-    { id: 'alerts', label: 'Alerts', icon: Bell },
+    { id: 'alerts', label: 'Alerts', icon: Bell, badge: criticalAlertCount },
     { id: 'historical', label: 'History', icon: History },
   ];
 
@@ -233,35 +239,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <ShieldAlert className="w-4 h-4 text-red-600 dark:text-red-400" />
                       <span className="font-bold text-sm text-[#0b1c30] dark:text-slate-100">Live Warning Bulletins</span>
                     </div>
-                    <span className="text-[11px] font-bold px-2 py-0.5 bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300 rounded">
-                      {ACTIVE_FLOOD_ALERTS.length} Active
+                    <span className="text-[11px] font-bold px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded">
+                      No live feed
                     </span>
                   </div>
 
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto mt-2">
-                    {ACTIVE_FLOOD_ALERTS.slice(0, 3).map((alert) => (
-                      <div 
-                        key={alert.id} 
-                        className="py-2.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded px-1 transition"
-                        onClick={() => {
-                          setIsAlertDrawerOpen(false);
-                          handleNavClick('alerts');
-                        }}
-                      >
-                        <div className="flex items-center justify-between text-xs mb-1">
-                          <span className="font-bold text-slate-800 dark:text-slate-200">{alert.location}</span>
-                          <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
-                            alert.riskLevel === 'CRITICAL' ? 'bg-red-100 dark:bg-red-950/80 text-red-700 dark:text-red-300' :
-                            alert.riskLevel === 'HIGH' ? 'bg-orange-100 dark:bg-orange-950/80 text-orange-700 dark:text-orange-300' :
-                            'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300'
-                          }`}>
-                            {alert.riskLevel}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">{alert.headline}</p>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 block">{alert.timestamp}</span>
-                      </div>
-                    ))}
+                  <div className="mt-2 rounded-lg border border-slate-100 dark:border-slate-800 px-3 py-4 text-xs text-slate-600 dark:text-slate-400">
+                    No backend alert feed is configured. This panel will show
+                    warnings only after the alert data is available from the
+                    canonical API.
                   </div>
 
                   <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">

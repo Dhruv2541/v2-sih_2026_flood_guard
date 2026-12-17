@@ -122,7 +122,7 @@ export const MethodologyView: React.FC = () => {
               <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
                   <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-                  <span>Queries Open-Meteo &amp; CWC telemetry</span>
+                  <span>Consumes backend observations and configured weather inputs</span>
                 </div>
                 <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
                   <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
@@ -130,7 +130,7 @@ export const MethodologyView: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
                   <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-                  <span>Serves <code className="font-mono text-blue-600 dark:text-blue-400">/api/predict</code> &amp; <code className="font-mono text-blue-600 dark:text-blue-400">/api/alerts</code></span>
+                  <span>Serves canonical <code className="font-mono text-blue-600 dark:text-blue-400">/api/v1</code> contracts</span>
                 </div>
               </div>
             </div>

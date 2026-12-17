@@ -38,7 +38,7 @@ class BaselineProvider:
     
     Uses hydrological formulas derived from the original SIH model:
     - Flood probability based on rainfall, elevation, river distance, soil
-    - Risk levels: low, moderate, high, severe
+    - Risk levels: low, moderate, high, critical
     - Returns flood_probability in [0, 1]
     """
 
@@ -118,7 +118,7 @@ class BaselineProvider:
             return "moderate"
         elif p < 0.75:
             return "high"
-        return "severe"
+        return "critical"
 
     async def predict(self, ml_input: MLPredictionInput) -> MLPredictionOutput:
         """

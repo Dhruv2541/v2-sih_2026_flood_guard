@@ -15,6 +15,7 @@ from app.ml.exceptions import (
 )
 from app.ml.feature_preparation import prepare_prediction_input
 from app.ml.schemas import MLPredictionInput, MLPredictionOutput
+from app.services.risk import classify_risk_level
 from app.models.observation import Observation
 from app.models.prediction import Prediction
 from app.models.region import Region
@@ -348,14 +349,10 @@ class PredictionService:
             flood_probability: Model output probability (0.0 to 1.0)
 
         Returns:
-            Risk level string: 'low', 'moderate', 'high', or 'severe'
+            Risk level string: 'low', 'moderate', 'high', or 'critical'
         """
-        prob = float(flood_probability)
-        if prob < 0.25:
-            return "low"
-        elif prob < 0.50:
-            return "moderate"
-        elif prob < 0.75:
-            return "high"
-        else:
-            return "severe"
+        # Keep persistence classification on the same backend-owned threshold
+        # implementation used by the public API. The database stores the
+        # canonical labels in lowercase, while API responses expose uppercase
+        # enum values.
+        return classify_risk_level(flood_probability).value.lower()

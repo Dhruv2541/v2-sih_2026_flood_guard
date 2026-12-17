@@ -98,7 +98,7 @@ The output schema represents the raw result returned by the ML model inference c
 > The following decisions are strictly locked for Phase 4A:
 > 
 > 1. **No Model Selection or Training**: No Random Forest, XGBoost, Neural Network, or rule-based heuristics are implemented in this phase.
-> 2. **No Risk Level Classification**: `risk_level` (`low`, `moderate`, `high`, `severe`) is **NOT** part of `MLPredictionOutput` in Phase 4A. No probability thresholds (e.g. $< 0.25 = \text{low}$) are hardcoded or derived.
+> 2. **No Risk Level Classification**: `risk_level` (`low`, `moderate`, `high`, `critical`) is **NOT** part of `MLPredictionOutput` in Phase 4A. No probability thresholds (e.g. $< 0.25 = \text{low}$) are hardcoded or derived.
 > 3. **No Fallback Metadata**: `is_fallback` and `fallback_reason` are database/persistence-level concepts and are **NOT** part of the model inference contract. Model failures must raise structured exceptions rather than return synthetic fallback predictions.
 > 4. **No Forecast Horizon Invention**: Phase 4A does not invent fixed 1-hour, 3-hour, or 6-hour durations; it only enforces that `forecast_valid_until >= generated_at`.
 > 5. **No Database Schema Changes**: The Phase 2B schema remains authoritative. Elevation is optional and must not cause table migrations.

@@ -206,10 +206,10 @@ export const MethodologySection: React.FC = () => {
       ],
       samplePayload: {
         rendered_components: [
-          'Mapbox Vector Risk Map',
-          'Predictions Hydrograph & SHAP Explainability',
-          'Emergency Directives Feed (GET /api/alerts)',
-          'Safe Shelter Roster & Relief Directory',
+          'Leaflet Risk Map',
+          'Backend prediction details when supplied',
+          'Backend-provided prediction records',
+          'Verified impact and shelter datasets when available',
         ],
         frontend_role: 'Pure Presentation & Accessibility',
       },

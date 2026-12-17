@@ -21,6 +21,10 @@ import { SelectDistrictPrompt } from './components/SelectDistrictPrompt';
 import { ASSAM_SECTORS } from './data/assamData';
 import { getRiskLevelConfig } from './lib/riskLevelConfig';
 import { useGeolocation } from './hooks/useGeolocation';
+import { ApiError } from './api/client';
+import { getCanonicalMapPredictions, CanonicalMapPrediction } from './api/canonical';
+import { DataState } from './components/data-state/types';
+import { CanonicalUnavailableView } from './components/CanonicalUnavailableView';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('overview');
@@ -29,24 +33,37 @@ export default function App() {
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [forecastHour, setForecastHour] = useState<number>(0);
+  const [mapPredictions, setMapPredictions] = useState<CanonicalMapPrediction[]>([]);
+  const [mapDataState, setMapDataState] = useState<DataState>('LOADING');
+  const [mapError, setMapError] = useState<string>('');
+  const [mapRefreshKey, setMapRefreshKey] = useState(0);
+  const [selectedBackendRegionId, setSelectedBackendRegionId] = useState<string | null>(null);
 
   const analyzingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const currentSector = selectedSectorId ? ASSAM_SECTORS[selectedSectorId] ?? null : null;
+  const selectedBackendPrediction = selectedBackendRegionId
+    ? mapPredictions.find((prediction) => prediction.region_id === selectedBackendRegionId) ?? null
+    : null;
 
   const handleSelectSector = useCallback((id: string) => {
-    if (ASSAM_SECTORS[id]) {
-      setIsAnalyzing(true);
-      setSelectedSectorId(id);
-      if (analyzingTimerRef.current) {
-        clearTimeout(analyzingTimerRef.current);
-      }
-      analyzingTimerRef.current = setTimeout(() => {
-        setIsAnalyzing(false);
-        analyzingTimerRef.current = null;
-      }, 700);
+    // Legacy sector fixtures are not a valid source of live risk values.
+    // Only allow a selection when the canonical backend has returned a
+    // prediction for that region ID.
+    if (!mapPredictions.some((prediction) => prediction.region_id === id)) {
+      setSelectedSectorId(null);
+      return;
     }
-  }, []);
+    setIsAnalyzing(true);
+    setSelectedSectorId(id);
+    if (analyzingTimerRef.current) {
+      clearTimeout(analyzingTimerRef.current);
+    }
+    analyzingTimerRef.current = setTimeout(() => {
+      setIsAnalyzing(false);
+      analyzingTimerRef.current = null;
+    }, 700);
+  }, [mapPredictions]);
 
   useEffect(() => {
     return () => {
@@ -58,6 +75,29 @@ export default function App() {
   }, []);
 
   const { locationLoading, locationToast, handleUseLocation } = useGeolocation(handleSelectSector);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setMapDataState('LOADING');
+    setMapError('');
+
+    getCanonicalMapPredictions(controller.signal)
+      .then((predictions) => {
+        if (controller.signal.aborted) return;
+        setMapPredictions(predictions);
+        setMapDataState(predictions.length > 0 ? 'SUCCESS' : 'EMPTY');
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        const apiError = error instanceof ApiError ? error : null;
+        setMapDataState(apiError?.status === 0 || apiError?.status === 503
+          ? 'BACKEND_UNAVAILABLE'
+          : 'ERROR');
+        setMapError(error instanceof Error ? error.message : 'Unable to load regional predictions.');
+      });
+
+    return () => controller.abort();
+  }, [mapRefreshKey]);
 
   const handleCallSeoc = () => {
     window.location.href = 'tel:1070';
@@ -159,6 +199,13 @@ export default function App() {
               </div>
 
               <AssamOverviewMap
+                predictions={mapPredictions}
+                dataState={mapDataState}
+                errorMessage={mapError}
+                onRetry={() => setMapRefreshKey((value) => value + 1)}
+                onSelectRegion={(prediction) => setSelectedBackendRegionId(prediction.region_id ?? null)}
+                selectedRegionId={selectedBackendRegionId ?? undefined}
+                isDevelopmentMock={false}
                 onSelectHotspot={handleSelectSector}
                 selectedHotspotId={selectedSectorId ?? undefined}
                 height="clamp(400px, 55vh, 560px)"
@@ -178,25 +225,37 @@ export default function App() {
 
         {/* Tab 2: Dedicated Full GIS Risk Map View */}
         {activeTab === 'map' && (
-          currentSector ? (
-            <FullMapView
-              currentSector={currentSector}
-              onSelectSector={handleSelectSector}
-              onOpenDiagnostic={() => setActiveTab('predictions')}
-              onViewWeights={() => setActiveTab('predictions')}
+          <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-5">
+            <AssamOverviewMap
+              predictions={mapPredictions}
+              dataState={mapDataState}
+              errorMessage={mapError}
+              onRetry={() => setMapRefreshKey((value) => value + 1)}
+              onSelectRegion={(prediction) => setSelectedBackendRegionId(prediction.region_id ?? null)}
+              selectedRegionId={selectedBackendRegionId ?? undefined}
+              isDevelopmentMock={false}
+              height="calc(100vh - 150px)"
+              showControls
             />
-          ) : (
-            <SelectDistrictPrompt onGoToSearch={handleCheckMyRisk} />
-          )
+          </div>
         )}
 
         {/* Tab 3: Predictions View (Hydrograph, Hyetograph, SHAP explainability) */}
         {activeTab === 'predictions' && (
-          currentSector ? (
+          selectedBackendPrediction ? (
             <PredictionsView
-              currentSector={currentSector}
-              onSelectSector={handleSelectSector}
+              prediction={selectedBackendPrediction as unknown as Record<string, unknown>}
+              locations={mapPredictions.map((prediction) => ({
+                id: prediction.region_id,
+                name: prediction.region_name,
+              }))}
+              onSelectSector={(regionId) => setSelectedBackendRegionId(regionId)}
+              onSelectLocation={(regionId) => setSelectedBackendRegionId(regionId)}
               onOpenDiagnostic={() => setActiveTab('predictions')}
+              dataState={mapDataState}
+              errorMessage={mapError}
+              onRetry={() => setMapRefreshKey((value) => value + 1)}
+              isDevelopmentMock={false}
             />
           ) : (
             <SelectDistrictPrompt onGoToSearch={handleCheckMyRisk} />
@@ -205,32 +264,29 @@ export default function App() {
 
         {/* Tab 4: Impact Assessment View (Demographics, Infrastructure, Shelters) */}
         {activeTab === 'impact' && (
-          currentSector ? (
-            <ImpactView
-              currentSector={currentSector}
-              onSelectSector={handleSelectSector}
-              onOpenShelterModal={() => setIsShelterOpen(true)}
-            />
-          ) : (
-            <SelectDistrictPrompt onGoToSearch={handleCheckMyRisk} />
-          )
+          <CanonicalUnavailableView
+            title="Impact assessment data is not available."
+            description="The canonical backend does not currently provide verified inundation extent, population exposure, infrastructure, or shelter datasets. No impact values are shown until those records are sourced and served by the backend."
+            onGoToMap={() => setActiveTab('map')}
+          />
         )}
 
         {/* Tab 5: Alerts View (Active Public Directives & SMS Broadcast) */}
         {activeTab === 'alerts' && (
-          <AlertsView
-            onSelectSector={(id) => {
-              handleSelectSector(id);
-              setActiveTab('overview');
-            }}
-            onOpenGuideModal={() => setIsGuideOpen(true)}
-            onOpenShelterModal={() => setIsShelterOpen(true)}
+          <CanonicalUnavailableView
+            title="No live alert feed is connected."
+            description="The canonical backend currently exposes no alert or SMS-dispatch endpoint. FloodGuard will not display fabricated directives or claim that a notification was sent."
+            onGoToMap={() => setActiveTab('map')}
           />
         )}
 
         {/* Tab 6: Historical Analysis View (2018–2025 Longitudinal Study) */}
         {activeTab === 'historical' && (
-          <HistoricalView />
+          <CanonicalUnavailableView
+            title="Verified historical flood data is not available."
+            description="The repository's legacy historical fixtures are not treated as regional ground truth. This view will be enabled only after verified historical observations are exposed through a backend contract."
+            onGoToMap={() => setActiveTab('map')}
+          />
         )}
 
         {/* Tab 7: Methodology & Architecture View */}
@@ -240,7 +296,11 @@ export default function App() {
 
         {/* Tab 8: Scenario Simulation View (POST /api/simulate) */}
         {activeTab === 'simulation' && (
-          <SimulationView />
+          <CanonicalUnavailableView
+            title="Scenario simulation is not available."
+            description="The canonical backend does not currently expose a simulation endpoint. No hypothetical result is generated in the production UI."
+            onGoToMap={() => setActiveTab('map')}
+          />
         )}
       </main>
 

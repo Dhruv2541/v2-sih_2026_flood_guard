@@ -4,7 +4,7 @@
 
 <br />
 
-[![Test Suite](https://img.shields.io/badge/pytest-358%20passed-10b981?style=for-the-badge&logo=pytest&logoColor=white)](backend/tests/)
+[![Test Suite](https://img.shields.io/badge/pytest-397%20passed-10b981?style=for-the-badge&logo=pytest&logoColor=white)](backend/tests/)
 [![Python](https://img.shields.io/badge/python-3.11-38bdf8?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19.0-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -129,8 +129,8 @@ pip install -r backend/requirements.txt
 copy backend\.env.example backend\.env   # On Linux/macOS: cp backend/.env.example backend/.env
 ```
 
-> [!TIP]
-> The backend can run immediately in standalone mode! If `DATABASE_URL` is omitted, the API uses resilient fallback mocks and in-memory caches without throwing startup errors.
+> [!NOTE]
+> The backend can start without `DATABASE_URL`, but database-backed regions, observations and predictions remain unavailable until PostgreSQL is configured. The canonical API does not fabricate replacement telemetry.
 
 Start the FastAPI backend server:
 ```powershell
@@ -213,7 +213,7 @@ backend/tests/test_live_cycle.py ................. [ 55%]
 backend/tests/test_observations_api.py ........... [ 75%]
 backend/tests/test_database_resilience.py ........ [100%]
 
-====================== 358 passed, 27 skipped in 11.97s =======================
+====================== 397 passed, 27 skipped =======================
 ```
 
 ---

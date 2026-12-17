@@ -148,7 +148,7 @@ def get_model_info() -> dict:
             "runoff_potential_index",
             "proximity_risk_score",
         ],
-        "risk_levels": ["low", "moderate", "high", "severe"],
+        "risk_levels": ["low", "moderate", "high", "critical"],
         "probability_range": [0.0, 1.0],
     }
 

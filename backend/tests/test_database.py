@@ -463,7 +463,7 @@ def test_pg_16_flood_probability_above_one_fails(pg_session: Session):
 
 
 def test_pg_17_invalid_risk_level_fails(pg_session: Session):
-    """17. Invalid risk_level outside (low, moderate, high, severe) fails CHECK constraint."""
+    """17. Invalid risk_level outside (low, moderate, high, critical) fails CHECK constraint."""
     reg = Region(region_id="REG_RISK_INV", name="R", district="D", latitude=26.0, longitude=90.0)
     pg_session.add(reg)
     pg_session.commit()

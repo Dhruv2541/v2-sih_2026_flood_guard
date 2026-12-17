@@ -287,9 +287,12 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
         normalizeBackendPrediction(p as Record<string, unknown>)
       );
     }
-    // Fallback to development mock dataset when no backend predictions are supplied
-    return DEFAULT_MOCK_MAP_PREDICTIONS;
-  }, [predictions]);
+    // Mock data is available only when explicitly requested by a development
+    // caller. Production callers must receive an empty state when the
+    // backend has no predictions.
+    if (isDevelopmentMock === true) return DEFAULT_MOCK_MAP_PREDICTIONS;
+    return [];
+  }, [predictions, isDevelopmentMock]);
 
   // Determine if using development mock data
   const isMockData =
@@ -570,7 +573,19 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
     );
   }
 
-  // 4. EMPTY State (no records found)
+  // 4. Loading state. Do not render sample markers while live data is loading.
+  if (dataState === 'LOADING') {
+    return (
+      <div
+        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-6 text-center"
+        style={{ height }}
+      >
+        <LoadingState message="Loading authoritative regional predictions…" />
+      </div>
+    );
+  }
+
+  // 5. EMPTY State (no records found)
   if (dataState === 'EMPTY' || (dataState === 'SUCCESS' && normalizedPredictions.length === 0)) {
     return (
       <div
