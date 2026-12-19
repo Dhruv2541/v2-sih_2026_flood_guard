@@ -16,6 +16,8 @@ import { getRiskLevelConfig } from '../lib/riskLevelConfig';
 import { RiskStatusAnimation } from './RiskStatusAnimation';
 import { RiskThresholdMeter } from './RiskThresholdMeter';
 import { copy } from '../copy/en';
+import { m } from 'motion/react';
+import { useDeviceCapability } from '../hooks/useDeviceCapability';
 
 const AssamMap = lazy(() => import('./AssamMap').then((m) => ({ default: m.AssamMap })));
 
@@ -51,6 +53,8 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [geoBusy, setGeoBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { tier, prefersReducedMotion, isPageVisible } = useDeviceCapability();
+  const motionEnabled = !prefersReducedMotion && isPageVisible && tier !== 'low';
 
   const selected = predictions.find((item) => item.region_id === selectedRegionId) ?? null;
 
@@ -195,7 +199,12 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
       <section className="fg-home-hero max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-7 sm:pt-10 lg:pt-12 pb-8 lg:pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Thesis & Direct Entry (Columns 1–5) */}
-          <div className="lg:col-span-5 space-y-5">
+          <m.div
+            className="lg:col-span-5 space-y-5"
+            initial={motionEnabled ? { opacity: 0, y: 18 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div
               role="status"
               className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
@@ -219,8 +228,18 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
               </span>
             </div>
 
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.4rem] font-bold tracking-[-0.03em] text-[var(--text-primary)] leading-[1.04]">
-              Six-hour flood intelligence for Assam
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.4rem] font-bold tracking-[-0.03em] text-[var(--text-primary)] leading-[1.04]" aria-label="Six-hour flood intelligence for Assam">
+              {['Six-hour', 'flood', 'intelligence', 'for', 'Assam'].map((word, index) => (
+                <m.span
+                  key={word}
+                  className="mr-[0.22em] inline-block"
+                  initial={motionEnabled ? { opacity: 0, y: 18 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: motionEnabled ? 0.16 + index * 0.055 : 0, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {word}
+                </m.span>
+              ))}
             </h1>
 
             <p className="max-w-[44ch] text-base sm:text-[1.0625rem] leading-relaxed text-[var(--text-secondary)]">
@@ -288,10 +307,15 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
               <span>35 monitored districts</span>
               <span>Backend-verified risk tiers</span>
             </div>
-          </div>
+          </m.div>
 
           {/* Right Signature Visual Showcase (Columns 6–12) */}
-          <div className="lg:col-span-7 space-y-4">
+          <m.div
+            className="lg:col-span-7 space-y-4"
+            initial={motionEnabled ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.18, ease: 'easeOut' }}
+          >
             <Suspense fallback={<div className="assam-map__placeholder" role="status">{copy.notices.mapLoading}</div>}>
               <AssamMap
                 predictions={predictions}
@@ -357,7 +381,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                 </div>
               </div>
             )}
-          </div>
+          </m.div>
         </div>
       </section>
 

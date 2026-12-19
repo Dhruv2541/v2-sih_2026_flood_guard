@@ -7,6 +7,7 @@ import { CanonicalMapPrediction } from '../api/canonical';
 import { CANONICAL_RISK_TIERS, CanonicalRiskTier } from '../lib/riskLevelConfig';
 import { copy } from '../copy/en';
 import { useTheme } from '../context/ThemeContext';
+import { useDeviceCapability } from '../hooks/useDeviceCapability';
 
 type AssamMapProps = {
   predictions: CanonicalMapPrediction[];
@@ -60,6 +61,7 @@ type DisplayPrediction = CanonicalMapPrediction & { risk_level: DisplayTier };
 export function AssamMap({ predictions, variant: variantProp = 'full', compact, selectedRegionId, onSelectRegion, onOpenPredictionRecord, height }: AssamMapProps) {
   const variant = compact ? 'compact' : variantProp;
   const { theme } = useTheme();
+  const { tier, prefersReducedMotion, isPageVisible } = useDeviceCapability();
   const colors = markerPalettes[theme === 'dark' ? 'dark' : 'light'];
   const mapNode = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -94,10 +96,12 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
       map.addSource('assam-centroids', { type: 'geojson', data: featureCollection(filtered, activeTiers) });
       (Object.entries(colors) as Array<[DisplayTier, string]>).forEach(([tier, color]) => { const id = `marker-${tier.toLowerCase()}`; if (!map.hasImage(id)) map.addImage(id, markerImage(tier, color)); });
       map.addLayer({ id: 'regions-hit', type: 'circle', source: 'assam-centroids', paint: { 'circle-radius': variant === 'compact' ? 13 : 16, 'circle-color': '#000000', 'circle-opacity': 0 } });
-      map.addLayer({ id: 'regions-shapes', type: 'symbol', source: 'assam-centroids', layout: { 'icon-image': ['get', 'marker_icon'], 'icon-size': variant === 'compact' ? 0.72 : 0.9, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+      map.addLayer({ id: 'regions-shapes', type: 'symbol', source: 'assam-centroids', layout: { 'icon-image': ['get', 'marker_icon'], 'icon-size': variant === 'compact' ? 0.72 : 0.9, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-pitch-alignment': 'viewport' }, paint: { 'icon-opacity': 0, 'icon-opacity-transition': { duration: 700 } } });
       map.addLayer({ id: 'regions-no-data-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'risk_level'], 'NO_DATA'], paint: { 'circle-radius': 11, 'circle-color': 'transparent', 'circle-stroke-color': colors.NO_DATA, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0.9 } });
       map.addLayer({ id: 'regions-expired-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'risk_level'], 'EXPIRED'], paint: { 'circle-radius': 12, 'circle-color': 'transparent', 'circle-stroke-color': colors.EXPIRED, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0.9 } });
       map.addLayer({ id: 'regions-selected-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'region_id'], selectedRegionId ?? ''], paint: { 'circle-radius': 15, 'circle-color': 'transparent', 'circle-stroke-color': theme === 'dark' ? '#7dd3fc' : '#0369a1', 'circle-stroke-width': 3, 'circle-stroke-opacity': 1 } });
+      if (!prefersReducedMotion && tier !== 'low' && isPageVisible) map.easeTo({ pitch: 25, bearing: 2, duration: 1200 });
+      window.setTimeout(() => { if (map.getLayer('regions-shapes')) map.setPaintProperty('regions-shapes', 'icon-opacity', 1); }, 40);
       let tooltip: maplibregl.Popup | null = null;
       map.on('mouseenter', 'regions-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', 'regions-hit', () => { map.getCanvas().style.cursor = ''; });
@@ -130,12 +134,24 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
     });
     map.on('error', () => setFailed(true));
     return () => { map.remove(); mapRef.current = null; };
-  }, [theme, variant, listMode]);
+  }, [theme, variant, listMode, prefersReducedMotion, tier, isPageVisible]);
 
   useEffect(() => { const source = mapRef.current?.getSource('assam-centroids') as GeoJSONSource | undefined; if (source) source.setData(featureCollection(filtered, activeTiers)); }, [filtered, activeTiers]);
-  useEffect(() => { if (selectedRegionId) setSelected(visiblePredictions.find((p) => p.region_id === selectedRegionId) ?? null); }, [selectedRegionId, visiblePredictions]);
+  useEffect(() => {
+    if (!selectedRegionId) return;
+    const next = visiblePredictions.find((p) => p.region_id === selectedRegionId) ?? null;
+    setSelected(next);
+    if (next && mapRef.current) {
+      mapRef.current.flyTo({ center: next.coordinates, duration: 800, essential: true });
+      if (mapRef.current.getLayer('regions-selected-ring')) {
+        mapRef.current.setPaintProperty('regions-selected-ring', 'circle-radius-transition', { duration: 260 });
+        mapRef.current.setPaintProperty('regions-selected-ring', 'circle-radius', 19);
+        window.setTimeout(() => mapRef.current?.setPaintProperty('regions-selected-ring', 'circle-radius', 15), 80);
+      }
+    }
+  }, [selectedRegionId, visiblePredictions]);
   useEffect(() => { const map = mapRef.current; if (map?.getLayer('regions-selected-ring')) map.setFilter('regions-selected-ring', ['==', ['get', 'region_id'], selected?.region_id ?? selectedRegionId ?? '']); }, [selected, selectedRegionId]);
-  const reset = () => mapRef.current?.fitBounds(BOUNDS, { padding: variant === 'compact' ? 24 : 44, duration: 500 });
+  const reset = () => mapRef.current?.fitBounds(BOUNDS, { padding: variant === 'compact' ? 24 : 44, duration: 500, pitch: 0, bearing: 0 });
   const locate = () => navigator.geolocation?.getCurrentPosition(({ coords }) => mapRef.current?.flyTo({ center: [coords.longitude, coords.latitude], zoom: 8, duration: 700 }));
   const toggle = (tier: string) => setActiveTiers((current) => { const next = new Set(current); if (next.has(tier)) next.delete(tier); else next.add(tier); return next; });
 
