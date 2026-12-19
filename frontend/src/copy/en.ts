@@ -22,5 +22,7 @@ export const copy = {
     modelEstimate: 'Model estimate, not an official government warning.',
     mapLoading: 'Loading the interactive circle map…',
     outsideAssam: 'You appear to be outside Assam. Search by circle or district instead.',
+    databaseOffline: 'Database offline: predictions may not be saved or current.',
+    briefingPrompt: 'Search above to open the latest prediction and its risk context.',
   },
 } as const;

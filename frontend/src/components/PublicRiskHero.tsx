@@ -365,7 +365,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                 Circle briefing
               </h2>
               <p className="mt-1.5 text-sm sm:text-base text-[var(--text-secondary)]">
-                Search above to open a persisted prediction record and its risk context.
+                {copy.notices.briefingPrompt}
               </p>
             </div>
 
