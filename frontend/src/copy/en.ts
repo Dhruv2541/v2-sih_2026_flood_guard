@@ -24,5 +24,7 @@ export const copy = {
     outsideAssam: 'You appear to be outside Assam. Search by circle or district instead.',
     databaseOffline: 'Database offline: predictions may not be saved or current.',
     briefingPrompt: 'Search above to open the latest prediction and its risk context.',
+    searchOverlayTitle: 'Find an Assam revenue circle',
+    searchOverlayHint: 'Search by circle, district, or canonical region ID.',
   },
 } as const;

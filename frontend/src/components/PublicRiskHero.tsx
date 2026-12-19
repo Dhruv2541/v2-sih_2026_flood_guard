@@ -47,6 +47,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
+  const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [geoBusy, setGeoBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -111,12 +112,14 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
     const onShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        setSearchOverlayOpen(true);
         inputRef.current?.focus();
         inputRef.current?.select();
       } else if (event.key === 'Escape' && isFocused) {
         setIsFocused(false);
         inputRef.current?.blur();
       }
+      if (event.key === 'Escape') setSearchOverlayOpen(false);
     };
     window.addEventListener('keydown', onShortcut);
     return () => window.removeEventListener('keydown', onShortcut);
@@ -179,6 +182,15 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
 
   return (
     <>
+      {searchOverlayOpen && (
+        <div className="fg-search-overlay" role="presentation" onMouseDown={() => setSearchOverlayOpen(false)}>
+          <div className="fg-search-overlay__panel" role="dialog" aria-modal="true" aria-labelledby="circle-search-title" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4"><div><h2 id="circle-search-title" className="font-heading text-xl font-bold text-[var(--text-primary)]">{copy.notices.searchOverlayTitle}</h2><p className="mt-1 text-sm text-[var(--text-muted)]">{copy.notices.searchOverlayHint}</p></div><button type="button" onClick={() => setSearchOverlayOpen(false)} className="min-h-[40px] min-w-[40px] rounded-lg text-[var(--text-muted)]" aria-label="Close search"><X className="mx-auto h-5 w-5" /></button></div>
+            <div className="mt-4 flex items-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-recessed)] px-3"><Search className="h-4 w-4 text-[var(--accent)]" /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search circle, district, or ID" className="min-h-[48px] flex-1 bg-transparent text-sm text-[var(--text-primary)] outline-none" /></div>
+            <div className="mt-3 max-h-[min(52vh,420px)] overflow-auto">{matches.map((item) => <button key={item.region_id} type="button" onClick={() => { onSelectRegion(item.region_id); setQuery(item.region_name); setSearchOverlayOpen(false); }} className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left hover:bg-[var(--surface-elevated)]"><span><strong className="block text-sm text-[var(--text-primary)]">{item.region_name}</strong><span className="text-xs text-[var(--text-muted)]">{item.district} · {item.region_id}</span></span><span className="text-xs font-semibold text-[var(--accent)]">{item.has_prediction ? `${((item.flood_probability ?? 0) * 100).toFixed(1)}%` : 'No data'}</span></button>)}</div>
+          </div>
+        </div>
+      )}
       {/* ── Band 1: Story-Led First Viewport ── */}
       <section className="fg-home-hero max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-7 sm:pt-10 lg:pt-12 pb-8 lg:pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
