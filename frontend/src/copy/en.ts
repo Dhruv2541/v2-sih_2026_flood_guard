@@ -20,5 +20,7 @@ export const copy = {
     deviceClock: 'Your device clock looks wrong. FloodGuard is using server time.',
     noData: 'This circle has no usable persisted prediction yet.',
     modelEstimate: 'Model estimate, not an official government warning.',
+    mapLoading: 'Loading the interactive circle map…',
+    outsideAssam: 'You appear to be outside Assam. Search by circle or district instead.',
   },
 } as const;

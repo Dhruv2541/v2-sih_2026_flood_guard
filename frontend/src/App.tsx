@@ -2,7 +2,6 @@ import React, { Suspense, lazy, useState, useCallback, useEffect, useMemo } from
 import { ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { PublicRiskHero } from './components/PublicRiskHero';
-import { AssamMap } from './components/AssamMap';
 import { AlertDirectiveBanner } from './components/AlertDirectiveBanner';
 import { BasinOverviewSections } from './components/BasinOverviewSections';
 import { ActionCards } from './components/ActionCards';
@@ -15,12 +14,16 @@ import { getCanonicalMapPredictions, getDatabaseHealth, CanonicalMapPrediction }
 import { DataState } from './components/data-state/types';
 import { LoadingState } from './components/data-state';
 import { CanonicalUnavailableView } from './components/CanonicalUnavailableView';
+import { copy } from './copy/en';
 
 const MethodologyView = lazy(() =>
   import('./components/MethodologyView').then((m) => ({ default: m.MethodologyView })),
 );
 const GuideModal = lazy(() =>
   import('./components/GuideModal').then((m) => ({ default: m.GuideModal })),
+);
+const AssamMap = lazy(() =>
+  import('./components/AssamMap').then((m) => ({ default: m.AssamMap })),
 );
 
 const PATH_TO_TAB: Record<string, string> = {
@@ -228,6 +231,7 @@ export default function App() {
                 </button>
               </div>
 
+              <Suspense fallback={<div className="assam-map__placeholder" role="status">{copy.notices.mapLoading}</div>}>
               <AssamMap
                 predictions={mapPredictions}
                 dataState={mapDataState}
@@ -244,6 +248,7 @@ export default function App() {
                 isDevelopmentMock={false}
                 height="clamp(420px, 56vh, 580px)"
               />
+              </Suspense>
             </div>
 
             {/* How Prediction Works & Monitoring Coverage */}
@@ -262,6 +267,7 @@ export default function App() {
 
         {activeTab === 'map' && (
           <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-5 fg-page-enter">
+            <Suspense fallback={<div className="assam-map__placeholder" role="status">{copy.notices.mapLoading}</div>}>
             <AssamMap
               predictions={mapPredictions}
               dataState={mapDataState}
@@ -278,7 +284,8 @@ export default function App() {
               isDevelopmentMock={false}
               height="calc(100dvh - 156px)"
               showControls
-            />
+              />
+            </Suspense>
           </div>
         )}
 

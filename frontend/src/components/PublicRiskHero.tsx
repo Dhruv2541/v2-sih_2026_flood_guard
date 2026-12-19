@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Clock3,
@@ -15,7 +15,9 @@ import { CanonicalMapPrediction } from '../api/canonical';
 import { getRiskLevelConfig } from '../lib/riskLevelConfig';
 import { RiskStatusAnimation } from './RiskStatusAnimation';
 import { RiskThresholdMeter } from './RiskThresholdMeter';
-import { AssamMap } from './AssamMap';
+import { copy } from '../copy/en';
+
+const AssamMap = lazy(() => import('./AssamMap').then((m) => ({ default: m.AssamMap })));
 
 interface PublicRiskHeroProps {
   predictions: CanonicalMapPrediction[];
@@ -138,15 +140,20 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
         const { latitude, longitude } = pos.coords;
         if (latitude < 24.0 || latitude > 28.5 || longitude < 89.5 || longitude > 96.5) {
           setGeoBusy(false);
-          setGeoMessage('Your coordinates are outside the Assam monitoring region. Search by district or circle name.');
+          setGeoMessage(copy.notices.outsideAssam);
           return;
         }
 
         let best: CanonicalMapPrediction | null = null;
         let bestDist = Infinity;
+        const toRadians = (value: number) => (value * Math.PI) / 180;
         for (const item of predictions) {
           const [lon, lat] = item.coordinates;
-          const d = Math.hypot(lat - latitude, lon - longitude);
+          const earthRadiusKm = 6371;
+          const dLat = toRadians(lat - latitude);
+          const dLon = toRadians(lon - longitude);
+          const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(latitude)) * Math.cos(toRadians(lat)) * Math.sin(dLon / 2) ** 2;
+          const d = earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
           if (d < bestDist) {
             bestDist = d;
             best = item;
@@ -154,10 +161,12 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
         }
 
         setGeoBusy(false);
-        if (best) {
+        if (best && bestDist <= 50) {
           onSelectRegion(best.region_id);
           setQuery(best.region_name);
-          setGeoMessage(`Nearest circle selected: ${best.region_name}, ${best.district}`);
+          setGeoMessage(`Nearest circle: ${best.region_name}, ${best.district} (${bestDist.toFixed(1)} km away)`);
+        } else {
+          setGeoMessage(copy.notices.outsideAssam);
         }
       },
       () => {
@@ -271,17 +280,19 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
 
           {/* Right Signature Visual Showcase (Columns 6–12) */}
           <div className="lg:col-span-7 space-y-4">
-            <AssamMap
-              predictions={predictions}
-              dataState={dataState}
-              selectedRegionId={selectedRegionId}
-              onSelectRegion={(prediction) => {
-                if (prediction.region_id) onSelectRegion(prediction.region_id);
-              }}
-              onOpenPredictionRecord={onViewPredictions}
-              compact
-              height="clamp(320px, 34vw, 430px)"
-            />
+            <Suspense fallback={<div className="assam-map__placeholder" role="status">{copy.notices.mapLoading}</div>}>
+              <AssamMap
+                predictions={predictions}
+                dataState={dataState}
+                selectedRegionId={selectedRegionId}
+                onSelectRegion={(prediction) => {
+                  if (prediction.region_id) onSelectRegion(prediction.region_id);
+                }}
+                onOpenPredictionRecord={onViewPredictions}
+                compact
+                height="clamp(320px, 34vw, 430px)"
+              />
+            </Suspense>
 
             {/* Clean Hairline-Divided Telemetry Strip (Zero Nested Cards) */}
             {telemetryStatus === 'online' ? (
