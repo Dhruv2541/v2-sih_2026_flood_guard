@@ -7,7 +7,7 @@ const sourceRoot = path.join(frontendRoot, 'src');
 const protectedEntries = [
   path.join(sourceRoot, 'App.tsx'),
   path.join(sourceRoot, 'components', 'PublicRiskHero.tsx'),
-  path.join(sourceRoot, 'components', 'AssamOverviewMap.tsx'),
+  path.join(sourceRoot, 'components', 'AssamMap.tsx'),
 ];
 const forbidden = [
   `${path.sep}src${path.sep}data${path.sep}assamData`,

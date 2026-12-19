@@ -4,11 +4,11 @@
 
 <br />
 
-[![Test Suite](https://img.shields.io/badge/pytest-397%20passed-10b981?style=for-the-badge&logo=pytest&logoColor=white)](backend/tests/)
+[![Test Suite](https://img.shields.io/badge/pytest-332%20passed%20%2B%2027%20skipped-10b981?style=for-the-badge&logo=pytest&logoColor=white)](backend/tests/)
 [![Python](https://img.shields.io/badge/python-3.11-38bdf8?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19.0-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Leaflet](https://img.shields.io/badge/Leaflet-Geospatial-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
+[![MapLibre](https://img.shields.io/badge/MapLibre-centroid%20mapping-396cb2?style=for-the-badge)](https://maplibre.org/)
 [![Database](https://img.shields.io/badge/PostgreSQL-Supabase-3ecf8e?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
 
@@ -46,7 +46,7 @@ Every monsoon, the **Brahmaputra** and **Barak** river basins experience catastr
 
 | Capability | Technical Mechanism | Operational Benefit |
 | :--- | :--- | :--- |
-| **Geospatial HUD** | Leaflet map covering 180 canonical Assam revenue circles | Command teams identify vulnerable circles with search, filters, and selected-region inspection |
+| **Geospatial HUD** | MapLibre map covering 180 canonical Assam revenue-circle centroid markers | Command teams identify vulnerable circles with search, filters, and selected-region inspection |
 | **Multi-Horizon Forecasting** | ~6-hour inference engine paired with 12h, 24h, 48h, and 72h precipitation outlooks | Disaster management transitions from reactive rescue to pre-emptive positioning |
 | **Vulnerability & Relief** | Demographic exposure indexes overlaid with geo-coded relief shelters and hospitals | Automates emergency route planning and logistics staging before embankments breach |
 | **Scenario Simulator** | Real-time what-if parameter modification (cloudbursts, upstream dam discharges) | Civil engineers stress-test flood defenses against historical 100-year deluge events |
@@ -97,7 +97,7 @@ The platform follows a decoupled, resilient 5-tier architecture:
    - Built on a strict Dependency Injection (DI) contract (`FloodPredictionModel` interface), allowing drop-in upgrades to trained ONNX/XGBoost models without touching API code.
 5. **Command Interfaces & Telemetry (`frontend/` & `app/api/`)**:
    - **Backend API**: High-throughput FastAPI service with strict Pydantic schemas and auto-generated OpenAPI documentation.
-   - **Frontend HUD**: React 19 SPA powered by Vite, Tailwind CSS v4, Leaflet/OpenStreetMap mapping, responsive public-first navigation, and canonical prediction records.
+   - **Frontend HUD**: React 19 SPA powered by Vite, Tailwind CSS v4, MapLibre with a no-tile themed background and centroid markers, responsive public-first navigation, and canonical prediction records.
 
 ---
 
@@ -287,7 +287,7 @@ v2-sih_2026_flood_guard/
 
 - **ML & Hydrology Engineers**: Environmental feature engineering, river gauge modeling, inference contract validation.
 - **Backend Engineer**: FastAPI architecture, external provider pipelines, atomic persistence, and REST endpoints.
-- **Frontend & GIS Engineer**: Geospatial dashboard, Leaflet integration, live telemetry visualization, and public-facing risk UX.
+- **Frontend & GIS Engineer**: Geospatial dashboard, MapLibre centroid markers, live telemetry visualization, and public-facing risk UX.
 
 ---
 
@@ -302,4 +302,6 @@ v2-sih_2026_flood_guard/
 
 ## 📄 License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+The dashboard uses MapLibre with a custom no-tile themed background and 180 real Assam revenue-circle centroid markers from GeoJSON coordinates. It does not claim polygon micro-sectors, Mapbox, or external map tiles. A future vetted boundary file can be added to `frontend/public/data/assam-boundary.geojson` with its source and license documented as an indicative boundary.
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

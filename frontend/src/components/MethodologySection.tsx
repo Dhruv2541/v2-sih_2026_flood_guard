@@ -206,7 +206,7 @@ title: 'Rule-based baseline model',
       ],
       samplePayload: {
         rendered_components: [
-          'Leaflet Risk Map',
+          'MapLibre centroid risk map',
           'Backend prediction details when supplied',
           'Backend-provided prediction records',
           'Verified impact and shelter datasets when available',

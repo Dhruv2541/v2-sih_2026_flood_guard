@@ -193,7 +193,7 @@ The baseline model runs on the server. It combines accumulated precipitation, ri
                   Frontend Client Application
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-                  React 19 / TypeScript / Leaflet / Recharts
+                  React 19 / TypeScript / MapLibre / Recharts
                 </p>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">

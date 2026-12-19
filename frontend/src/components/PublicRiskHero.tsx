@@ -15,7 +15,7 @@ import { CanonicalMapPrediction } from '../api/canonical';
 import { getRiskLevelConfig } from '../lib/riskLevelConfig';
 import { RiskStatusAnimation } from './RiskStatusAnimation';
 import { RiskThresholdMeter } from './RiskThresholdMeter';
-import { AssamOverviewMap } from './AssamOverviewMap';
+import { AssamMap } from './AssamMap';
 
 interface PublicRiskHeroProps {
   predictions: CanonicalMapPrediction[];
@@ -271,7 +271,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
 
           {/* Right Signature Visual Showcase (Columns 6–12) */}
           <div className="lg:col-span-7 space-y-4">
-            <AssamOverviewMap
+            <AssamMap
               predictions={predictions}
               dataState={dataState}
               selectedRegionId={selectedRegionId}

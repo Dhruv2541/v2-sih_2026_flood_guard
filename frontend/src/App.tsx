@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useState, useCallback, useEffect, useMemo } from
 import { ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { PublicRiskHero } from './components/PublicRiskHero';
-import { AssamOverviewMap } from './components/AssamOverviewMap';
+import { AssamMap } from './components/AssamMap';
 import { AlertDirectiveBanner } from './components/AlertDirectiveBanner';
 import { BasinOverviewSections } from './components/BasinOverviewSections';
 import { ActionCards } from './components/ActionCards';
@@ -228,7 +228,7 @@ export default function App() {
                 </button>
               </div>
 
-              <AssamOverviewMap
+              <AssamMap
                 predictions={mapPredictions}
                 dataState={mapDataState}
                 errorMessage={mapError}
@@ -262,7 +262,7 @@ export default function App() {
 
         {activeTab === 'map' && (
           <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-5 fg-page-enter">
-            <AssamOverviewMap
+            <AssamMap
               predictions={mapPredictions}
               dataState={mapDataState}
               errorMessage={mapError}
