@@ -64,6 +64,25 @@ export interface CanonicalMapPrediction {
   is_mock: false;
 }
 
+export interface FreshnessResult {
+  freshness: 'current' | 'expired';
+  device_clock_skew_minutes: number | null;
+}
+
+/** Pure server-time freshness derivation. Invalid or missing expiry stays current and is never guessed as expired. */
+export function deriveFreshness(
+  forecastValidUntil: string | null | undefined,
+  serverNowMs: number,
+  deviceNowMs: number | null = null,
+): FreshnessResult {
+  const expiresAt = forecastValidUntil ? Date.parse(forecastValidUntil) : Number.NaN;
+  return {
+    freshness: Number.isFinite(expiresAt) && expiresAt <= serverNowMs ? 'expired' : 'current',
+    device_clock_skew_minutes:
+      deviceNowMs === null ? null : Math.abs(deviceNowMs - serverNowMs) / 60_000,
+  };
+}
+
 export async function getCanonicalRegions(signal?: AbortSignal) {
   return request<CanonicalRegionListResponse>('/api/v1/regions', { signal });
 }
@@ -112,7 +131,7 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
     }),
   ]);
   const referenceNow = serverDateMs ?? Date.now();
-  const skewMinutes = serverDateMs === null ? null : Math.abs(Date.now() - serverDateMs) / 60_000;
+  const deviceNowMs = Date.now();
 
   const predictionsById = new Map<string, CanonicalPrediction>();
   for (const prediction of predictionResponse.predictions) {
@@ -135,8 +154,7 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
       const tier = parseBackendRiskLevel(prediction.risk_level, true);
       const hasPrediction = tier !== 'NO_DATA';
       const prob = Number(prediction.flood_probability);
-      const expiresAt = Date.parse(prediction.forecast_valid_until);
-      const isExpired = Number.isFinite(expiresAt) && expiresAt <= referenceNow;
+      const freshness = deriveFreshness(prediction.forecast_valid_until, referenceNow, serverDateMs === null ? null : deviceNowMs);
 
       return {
         region_id: region.region_id,
@@ -151,8 +169,8 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
         coordinates: [region.longitude, region.latitude] as [number, number],
         model_version: prediction.model_version,
         unavailable_reason: hasPrediction ? null : 'Invalid backend risk level',
-        freshness: isExpired ? 'expired' : 'current',
-        device_clock_skew_minutes: skewMinutes,
+        freshness: freshness.freshness,
+        device_clock_skew_minutes: freshness.device_clock_skew_minutes,
         is_mock: false as const,
       };
     }
@@ -172,7 +190,7 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
       unavailable_reason:
         unavailable?.message || 'No persisted prediction available for this region',
       freshness: 'current',
-      device_clock_skew_minutes: skewMinutes,
+      device_clock_skew_minutes: serverDateMs === null ? null : Math.abs(deviceNowMs - serverDateMs) / 60_000,
       is_mock: false as const,
     };
   });
