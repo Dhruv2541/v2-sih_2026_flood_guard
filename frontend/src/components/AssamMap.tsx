@@ -34,8 +34,20 @@ const markerPalettes: Record<'dark' | 'light', Record<CanonicalRiskTier | 'EXPIR
 function featureCollection(predictions: CanonicalMapPrediction[], visible: Set<string>) {
   return { type: 'FeatureCollection' as const, features: predictions.filter((p) => visible.has(p.risk_level)).map((p) => ({
     type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: p.coordinates },
-    properties: { ...p, freshness: p.freshness, label: p.risk_level === 'NO_DATA' ? 'No data' : p.freshness === 'expired' ? 'Expired' : p.risk_level },
+    properties: { ...p, freshness: p.freshness, marker_icon: p.risk_level === 'NO_DATA' ? 'marker-no-data' : p.freshness === 'expired' ? 'marker-expired' : `marker-${p.risk_level.toLowerCase()}`, label: p.risk_level === 'NO_DATA' ? 'No data' : p.freshness === 'expired' ? 'Expired' : p.risk_level },
   })) };
+}
+
+function markerImage(tier: DisplayTier, color: string): ImageData {
+  const canvas = document.createElement('canvas'); canvas.width = 40; canvas.height = 40;
+  const ctx = canvas.getContext('2d')!; ctx.translate(20, 20); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+  if (tier === 'LOW') { ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill(); }
+  if (tier === 'MODERATE') { ctx.rotate(Math.PI / 4); ctx.fillRect(-8, -8, 16, 16); }
+  if (tier === 'HIGH') { ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(11, 9); ctx.lineTo(-11, 9); ctx.closePath(); ctx.fill(); }
+  if (tier === 'CRITICAL') { ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6 : 12; const a = -Math.PI / 2 + (i * Math.PI) / 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke(); }
+  if (tier === 'NO_DATA') { ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke(); }
+  if (tier === 'EXPIRED') { ctx.fillStyle = 'transparent'; ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20); ctx.beginPath(); ctx.moveTo(-8, 8); ctx.lineTo(8, -8); ctx.stroke(); }
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
 function effectiveTier(p: CanonicalMapPrediction): DisplayTier {
@@ -80,7 +92,9 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('load', () => {
       map.addSource('assam-centroids', { type: 'geojson', data: featureCollection(filtered, activeTiers) });
-      map.addLayer({ id: 'regions-hit', type: 'circle', source: 'assam-centroids', paint: { 'circle-radius': variant === 'compact' ? 7 : 9, 'circle-color': ['match', ['get', 'risk_level'], 'CRITICAL', colors.CRITICAL, 'HIGH', colors.HIGH, 'MODERATE', colors.MODERATE, 'LOW', colors.LOW, 'EXPIRED', colors.EXPIRED, colors.NO_DATA], 'circle-stroke-color': theme === 'dark' ? '#07111d' : '#ffffff', 'circle-stroke-width': 2, 'circle-opacity': 0.92 } });
+      (Object.entries(colors) as Array<[DisplayTier, string]>).forEach(([tier, color]) => { const id = `marker-${tier.toLowerCase()}`; if (!map.hasImage(id)) map.addImage(id, markerImage(tier, color)); });
+      map.addLayer({ id: 'regions-hit', type: 'circle', source: 'assam-centroids', paint: { 'circle-radius': variant === 'compact' ? 13 : 16, 'circle-color': '#000000', 'circle-opacity': 0 } });
+      map.addLayer({ id: 'regions-shapes', type: 'symbol', source: 'assam-centroids', layout: { 'icon-image': ['get', 'marker_icon'], 'icon-size': variant === 'compact' ? 0.72 : 0.9, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
       map.addLayer({ id: 'regions-no-data-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'risk_level'], 'NO_DATA'], paint: { 'circle-radius': 11, 'circle-color': 'transparent', 'circle-stroke-color': colors.NO_DATA, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0.9 } });
       map.addLayer({ id: 'regions-expired-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'risk_level'], 'EXPIRED'], paint: { 'circle-radius': 12, 'circle-color': 'transparent', 'circle-stroke-color': colors.EXPIRED, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0.9 } });
       map.addLayer({ id: 'regions-selected-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'region_id'], selectedRegionId ?? ''], paint: { 'circle-radius': 15, 'circle-color': 'transparent', 'circle-stroke-color': theme === 'dark' ? '#7dd3fc' : '#0369a1', 'circle-stroke-width': 3, 'circle-stroke-opacity': 1 } });
