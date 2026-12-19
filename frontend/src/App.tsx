@@ -52,6 +52,7 @@ const TAB_TO_PATH: Record<string, string> = {
 function getTabFromLocation(): string {
   if (typeof window === 'undefined') return 'overview';
   const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (normalized === '/alerts' && !import.meta.env.DEV) return 'overview';
   return PATH_TO_TAB[normalized] ?? 'overview';
 }
 
@@ -93,16 +94,6 @@ export default function App() {
   const selectedBackendPrediction = selectedBackendRegionId
     ? mapPredictions.find((prediction) => prediction.region_id === selectedBackendRegionId) ?? null
     : null;
-
-  const elevatedCount = useMemo(
-    () =>
-      mapPredictions.filter(
-        (item) =>
-          item.has_prediction &&
-          (item.risk_level === 'HIGH' || item.risk_level === 'CRITICAL'),
-      ).length,
-    [mapPredictions],
-  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -184,7 +175,7 @@ export default function App() {
         setActiveTab={setActiveTab}
         onCheckMyRisk={handleCheckMyRisk}
         onSearchSelect={(regionId) => setSelectedBackendRegionId(regionId)}
-        elevatedCount={elevatedCount}
+        databaseOffline={databaseOffline}
       />
 
       {databaseOffline && (
@@ -312,7 +303,7 @@ export default function App() {
             <SelectDistrictPrompt onGoToSearch={handleCheckMyRisk} />
           ))}
 
-        {activeTab === 'alerts' && (
+        {import.meta.env.DEV && activeTab === 'alerts' && (
           <CanonicalAlertsView
             predictions={mapPredictions}
             dataState={mapDataState}

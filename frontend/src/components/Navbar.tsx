@@ -24,7 +24,7 @@ interface NavbarProps {
   setActiveTab: (tab: string) => void;
   onCheckMyRisk: () => void;
   onSearchSelect?: (sectorId: string) => void;
-  elevatedCount?: number;
+  databaseOffline?: boolean;
 }
 
 interface PrimaryNavItem {
@@ -37,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
   onCheckMyRisk,
-  elevatedCount = 0,
+  databaseOffline = false,
 }) => {
   const [isAlertDrawerOpen, setIsAlertDrawerOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -86,7 +86,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const primaryNavItems: PrimaryNavItem[] = [
     { id: 'overview', label: 'Home', icon: Home },
     { id: 'map', label: 'Risk Map', icon: Map },
-    { id: 'alerts', label: 'Alerts', icon: Bell },
     { id: 'historical', label: 'History', icon: History },
   ];
 
@@ -172,14 +171,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                     aria-hidden="true"
                   />
                   <span>{item.label}</span>
-                  {item.id === 'alerts' && elevatedCount > 0 && (
-                    <span
-                      className="px-1.5 py-0.5 rounded-full bg-orange-600/15 text-orange-700 dark:text-orange-300 border border-orange-500/30 font-mono text-[10px] font-bold tabular-nums"
-                      title={`${elevatedCount} elevated circles from live model`}
-                    >
-                      {elevatedCount}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -281,17 +272,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => setIsAlertDrawerOpen(!isAlertDrawerOpen)}
                 id="nav-notification-indicator"
                 className="relative min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-hover)] border border-[var(--border)] transition-colors cursor-pointer"
-                title="Alert Feed Status"
-                aria-label="Alert Feed Status"
+                title="Backend data status"
+                aria-label="Backend data status"
                 aria-expanded={isAlertDrawerOpen}
               >
                 <Bell className="w-4 h-4" aria-hidden="true" />
-                {elevatedCount > 0 && (
-                  <span
-                    className="absolute top-2 right-2 w-2 h-2 rounded-full bg-orange-500"
-                    aria-hidden="true"
-                  />
-                )}
               </button>
 
               {isAlertDrawerOpen && (
@@ -303,7 +288,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <div className="flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
                       <span className="font-heading font-bold text-sm text-[var(--text-primary)]">
-                        Alert Dispatch Status
+                        Backend Data Status
                       </span>
                     </div>
                     <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[var(--surface-elevated)] text-[var(--text-muted)] rounded-md border border-[var(--border)]">
@@ -312,23 +297,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
 
                   <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-recessed)] px-3.5 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Official ASDMA broadcast and SMS alert subscriptions are not connected yet.
-                    {elevatedCount > 0
-                      ? ` Currently ${elevatedCount} circle${elevatedCount === 1 ? ' shows' : 's show'} model-estimated HIGH or CRITICAL risk.`
-                      : ' Use the Risk Map and Predictions views for live circle estimates.'}
+                    {databaseOffline
+                      ? 'Database offline: predictions may not be saved or current.'
+                      : 'Backend connection available. Risk Map and Predictions use current API records.'}
                   </p>
 
                   <div className="mt-3 pt-2.5 border-t border-[var(--border)] flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsAlertDrawerOpen(false);
-                        handleNavClick('alerts');
-                      }}
-                      className="text-xs text-[var(--accent)] hover:underline font-semibold px-1 min-h-[36px] cursor-pointer"
-                    >
-                      View Alerts Workspace
-                    </button>
                     <button
                       type="button"
                       onClick={() => setIsAlertDrawerOpen(false)}
@@ -393,12 +367,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Icon className="w-4 h-4" aria-hidden="true" />
                 <span className="text-[11px] leading-tight">{item.label}</span>
-                {item.id === 'alerts' && elevatedCount > 0 && (
-                  <span
-                    className="absolute top-1.5 right-4 w-1.5 h-1.5 rounded-full bg-orange-500"
-                    aria-hidden="true"
-                  />
-                )}
               </button>
             );
           })}
