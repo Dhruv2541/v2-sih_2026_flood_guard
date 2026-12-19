@@ -13,7 +13,6 @@ import {
 import { BackendRegionPrediction } from '../types';
 import { DataState, LoadingState, EmptyState, ErrorState, BackendUnavailable } from './data-state';
 import {
-  DEFAULT_MOCK_MAP_PREDICTIONS,
   getMapRiskPresentation,
   normalizeBackendPrediction,
 } from '../lib/mapRegionAdapter';
@@ -192,7 +191,7 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
         normalizeBackendPrediction(prediction as Record<string, unknown>),
       );
     }
-    return isDevelopmentMock === true ? DEFAULT_MOCK_MAP_PREDICTIONS : [];
+    return [];
   }, [predictions, isDevelopmentMock]);
 
   const isMockData =

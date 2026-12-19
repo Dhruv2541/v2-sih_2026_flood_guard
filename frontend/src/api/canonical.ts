@@ -39,6 +39,13 @@ export interface CanonicalPredictionResponse {
   }>;
 }
 
+export interface ModelInfoResponse {
+  prediction_mode: 'baseline' | 'ml';
+  model_type: string;
+  model_version: string;
+  status: 'available' | 'unavailable';
+}
+
 export interface CanonicalMapPrediction {
   region_id: string;
   region_name: string;
@@ -61,6 +68,10 @@ export async function getCanonicalRegions(signal?: AbortSignal) {
 
 export async function getCanonicalPredictions(signal?: AbortSignal) {
   return request<CanonicalPredictionResponse>('/api/v1/predictions', { signal });
+}
+
+export async function getModelInfo(signal?: AbortSignal) {
+  return request<ModelInfoResponse>('/api/v1/predict/model/info', { signal });
 }
 
 /**
@@ -97,20 +108,26 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
       const tier = parseBackendRiskLevel(prediction.risk_level, true);
       const hasPrediction = tier !== 'NO_DATA';
       const prob = Number(prediction.flood_probability);
+      const expiresAt = Date.parse(prediction.forecast_valid_until);
+      const isExpired = Number.isFinite(expiresAt) && expiresAt <= Date.now();
 
       return {
         region_id: region.region_id,
         region_name: region.name,
         district: region.district,
         elevation_m: region.elevation_m,
-        risk_level: tier,
-        has_prediction: hasPrediction,
-        flood_probability: hasPrediction && !Number.isNaN(prob) ? prob : null,
+        risk_level: isExpired ? ('NO_DATA' as const) : tier,
+        has_prediction: hasPrediction && !isExpired,
+        flood_probability: hasPrediction && !isExpired && !Number.isNaN(prob) ? prob : null,
         timestamp: prediction.generated_at,
         forecast_valid_until: prediction.forecast_valid_until,
         coordinates: [region.longitude, region.latitude] as [number, number],
         model_version: prediction.model_version,
-        unavailable_reason: hasPrediction ? null : 'Invalid backend risk level',
+        unavailable_reason: isExpired
+          ? 'Prediction expired; refresh for a current persisted record'
+          : hasPrediction
+            ? null
+            : 'Invalid backend risk level',
         is_mock: false as const,
       };
     }
