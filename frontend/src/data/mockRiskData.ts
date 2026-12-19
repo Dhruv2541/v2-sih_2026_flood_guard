@@ -9,6 +9,7 @@ import { RegionRisk } from '../types';
  * Backend risk_level is the authoritative source of truth.
  */
 export const IS_MOCK_DATA = true as const;
+export const MOCK_DATA_SENTINEL = '__FLOODGUARD_MOCK_DATA_SENTINEL__';
 
 export const mockRegionRiskData: RegionRisk[] = [
   {

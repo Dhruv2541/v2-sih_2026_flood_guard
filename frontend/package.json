@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "guard:mock-imports": "node scripts/check-production-map-imports.mjs",
+    "check:mock-bundle": "node scripts/check-production-map-imports.mjs --bundle",
+    "check": "npm run lint && npm run build && npm run check:mock-bundle",
     "lint": "npm run guard:mock-imports && tsc --noEmit"
   },
   "dependencies": {

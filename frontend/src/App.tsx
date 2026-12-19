@@ -11,7 +11,7 @@ import { CanonicalPredictionView } from './components/CanonicalPredictionView';
 import { CanonicalAlertsView } from './components/CanonicalAlertsView';
 import { SelectDistrictPrompt } from './components/SelectDistrictPrompt';
 import { ApiError } from './api/client';
-import { getCanonicalMapPredictions, CanonicalMapPrediction } from './api/canonical';
+import { getCanonicalMapPredictions, getDatabaseHealth, CanonicalMapPrediction } from './api/canonical';
 import { DataState } from './components/data-state/types';
 import { LoadingState } from './components/data-state';
 import { CanonicalUnavailableView } from './components/CanonicalUnavailableView';
@@ -60,6 +60,7 @@ export default function App() {
   const [mapError, setMapError] = useState<string>('');
   const [mapRefreshKey, setMapRefreshKey] = useState(0);
   const [selectedBackendRegionId, setSelectedBackendRegionId] = useState<string | null>(null);
+  const [databaseOffline, setDatabaseOffline] = useState(false);
 
   const setActiveTab = useCallback((nextTab: string) => {
     setActiveTabState(nextTab);
@@ -121,6 +122,25 @@ export default function App() {
     return () => controller.abort();
   }, [mapRefreshKey]);
 
+  useEffect(() => {
+    let cancelled = false;
+    const checkDatabase = () => {
+      getDatabaseHealth()
+        .then((health) => {
+          if (!cancelled) setDatabaseOffline(health.database !== 'connected');
+        })
+        .catch(() => {
+          if (!cancelled) setDatabaseOffline(true);
+        });
+    };
+    checkDatabase();
+    const interval = window.setInterval(checkDatabase, 5 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, []);
+
   const handleCallSeoc = () => {
     window.location.href = 'tel:1070';
   };
@@ -152,6 +172,15 @@ export default function App() {
         onSearchSelect={(regionId) => setSelectedBackendRegionId(regionId)}
         elevatedCount={elevatedCount}
       />
+
+      {databaseOffline && (
+        <div
+          role="status"
+          className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-sm text-amber-900 dark:text-amber-200"
+        >
+          Database offline: predictions may not be saved or current.
+        </div>
+      )}
 
       <main className="flex-1 w-full min-w-0">
         {activeTab === 'overview' && (

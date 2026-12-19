@@ -95,6 +95,8 @@ export interface RequestOptions {
   params?: Record<string, string | number | boolean | undefined | null>;
   /** Optional caller-provided AbortSignal for request cancellation on unmount or input change. */
   signal?: AbortSignal;
+  /** Optional response-header hook used for server-clock-aware freshness. */
+  onResponseHeaders?: (headers: Headers) => void;
 }
 
 /**
@@ -205,6 +207,8 @@ export async function request<T>(
         body: body !== undefined ? JSON.stringify(body) : undefined,
         signal: controller.signal,
       });
+
+      opts.onResponseHeaders?.(response.headers);
 
       if (!response.ok) {
         let errorBody: unknown = null;

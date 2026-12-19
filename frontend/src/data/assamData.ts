@@ -20,6 +20,8 @@
  * scheduled Phase 4/5 API migration.
  */
 
+export const MOCK_DATA_SENTINEL = '__FLOODGUARD_MOCK_DATA_SENTINEL__';
+
 import { SectorData, ReliefCamp, GaugeStation, FloodAlert, HistoricalYearRecord, ModelMetric, DataSourceItem, InfrastructureItem } from '../types';
 
 export const ASSAM_SECTORS: Record<string, SectorData> = {

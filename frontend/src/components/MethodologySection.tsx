@@ -9,7 +9,7 @@
  *         ↓
  * Assam Regions
  *         ↓
- * ML Model
+* Rule-based baseline model
  *         ↓
  * Flood Probability
  *         ↓
@@ -123,17 +123,17 @@ export const MethodologySection: React.FC = () => {
     {
       id: 'step-4',
       stepNumber: '04',
-      title: 'ML Model',
+title: 'Rule-based baseline model',
       source: 'Hydrological Inference Engine (Backend)',
       tier: 'AI/ML INFERENCE',
       tierColor: 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border-purple-300 dark:border-purple-800',
       icon: Cpu,
       summary:
-        'Backend predictive machine learning model processes multi-variate feature vectors (precipitation + river delta + terrain slope) to evaluate non-linear flood probability.',
+'The backend rule-based hydrological baseline processes rainfall, river context, and regional terrain attributes to estimate flood probability.',
       technicalDetails: [
         'Operates strictly on the server/backend—no browser-side model execution.',
         'Ingests verified physical inputs without fabricated synthetic numbers.',
-        'Trained on historical monsoon patterns and ground station hydrographs.',
+'Current forecasts use a rule-based hydrological baseline model (baseline-v1).',
       ],
       samplePayload: {
         features: {
@@ -198,7 +198,7 @@ export const MethodologySection: React.FC = () => {
       tierColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
       icon: Layers,
       summary:
-        'Frontend visualizes backend results through Leaflet maps, structured prediction details, and explicit unavailable states for unsupported datasets.',
+'Frontend visualizes backend results through map markers, structured prediction details, and explicit unavailable states for unsupported datasets.',
       technicalDetails: [
         'Strict consumer role: renders received values without recalculation.',
         'Accessible high-contrast UI, screen-reader support, and offline bilingual survival guides.',
@@ -238,7 +238,7 @@ export const MethodologySection: React.FC = () => {
           </span>
         </div>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2.5 max-w-3xl leading-relaxed">
-          FloodGuard connects authoritative meteorological feeds with river gauge telemetry, routing features through server-side machine learning to deliver actionable public safety directives without client-side risk calculations.
+FloodGuard connects authoritative meteorological feeds with river gauge telemetry, routing features through a server-side rule-based hydrological baseline to deliver actionable public safety directives without client-side risk calculations.
         </p>
       </div>
 

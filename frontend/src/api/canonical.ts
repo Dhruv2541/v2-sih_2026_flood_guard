@@ -59,6 +59,8 @@ export interface CanonicalMapPrediction {
   coordinates: [number, number];
   model_version: string | null;
   unavailable_reason: string | null;
+  freshness: 'current' | 'expired';
+  device_clock_skew_minutes: number | null;
   is_mock: false;
 }
 
@@ -66,8 +68,28 @@ export async function getCanonicalRegions(signal?: AbortSignal) {
   return request<CanonicalRegionListResponse>('/api/v1/regions', { signal });
 }
 
-export async function getCanonicalPredictions(signal?: AbortSignal) {
-  return request<CanonicalPredictionResponse>('/api/v1/predictions', { signal });
+export async function getCanonicalPredictions(
+  signal?: AbortSignal,
+  onServerDate?: (serverDateMs: number | null) => void,
+) {
+  return request<CanonicalPredictionResponse>('/api/v1/predictions', {
+    signal,
+    onResponseHeaders: (headers) => {
+      const value = headers.get('date');
+      const parsed = value ? Date.parse(value) : Number.NaN;
+      onServerDate?.(Number.isFinite(parsed) ? parsed : null);
+    },
+  });
+}
+
+export interface DatabaseHealthResponse {
+  status: 'ok' | 'error';
+  database: 'connected' | 'disconnected';
+  message?: string;
+}
+
+export function getDatabaseHealth(signal?: AbortSignal) {
+  return request<DatabaseHealthResponse>('/api/v1/health/db', { signal, timeoutMs: 8_000 });
 }
 
 export async function getModelInfo(signal?: AbortSignal) {
@@ -82,10 +104,15 @@ export async function getModelInfo(signal?: AbortSignal) {
  * (`has_prediction: false`, `flood_probability: null`) and are NEVER treated as `LOW`.
  */
 export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<CanonicalMapPrediction[]> {
+  let serverDateMs: number | null = null;
   const [regionResponse, predictionResponse] = await Promise.all([
     getCanonicalRegions(signal),
-    getCanonicalPredictions(signal),
+    getCanonicalPredictions(signal, (value) => {
+      serverDateMs = value;
+    }),
   ]);
+  const referenceNow = serverDateMs ?? Date.now();
+  const skewMinutes = serverDateMs === null ? null : Math.abs(Date.now() - serverDateMs) / 60_000;
 
   const predictionsById = new Map<string, CanonicalPrediction>();
   for (const prediction of predictionResponse.predictions) {
@@ -109,25 +136,23 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
       const hasPrediction = tier !== 'NO_DATA';
       const prob = Number(prediction.flood_probability);
       const expiresAt = Date.parse(prediction.forecast_valid_until);
-      const isExpired = Number.isFinite(expiresAt) && expiresAt <= Date.now();
+      const isExpired = Number.isFinite(expiresAt) && expiresAt <= referenceNow;
 
       return {
         region_id: region.region_id,
         region_name: region.name,
         district: region.district,
         elevation_m: region.elevation_m,
-        risk_level: isExpired ? ('NO_DATA' as const) : tier,
-        has_prediction: hasPrediction && !isExpired,
-        flood_probability: hasPrediction && !isExpired && !Number.isNaN(prob) ? prob : null,
+        risk_level: tier,
+        has_prediction: hasPrediction,
+        flood_probability: hasPrediction && !Number.isNaN(prob) ? prob : null,
         timestamp: prediction.generated_at,
         forecast_valid_until: prediction.forecast_valid_until,
         coordinates: [region.longitude, region.latitude] as [number, number],
         model_version: prediction.model_version,
-        unavailable_reason: isExpired
-          ? 'Prediction expired; refresh for a current persisted record'
-          : hasPrediction
-            ? null
-            : 'Invalid backend risk level',
+        unavailable_reason: hasPrediction ? null : 'Invalid backend risk level',
+        freshness: isExpired ? 'expired' : 'current',
+        device_clock_skew_minutes: skewMinutes,
         is_mock: false as const,
       };
     }
@@ -146,6 +171,8 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
       model_version: null,
       unavailable_reason:
         unavailable?.message || 'No persisted prediction available for this region',
+      freshness: 'current',
+      device_clock_skew_minutes: skewMinutes,
       is_mock: false as const,
     };
   });

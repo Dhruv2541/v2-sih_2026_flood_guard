@@ -11,7 +11,7 @@
  * - Subtle animation only where useful (concentric radar wave pulse).
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Waves, Loader2 } from 'lucide-react';
 import { LoadingStateProps } from './types';
 
@@ -23,6 +23,17 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
   fullscreen = false,
   className = '',
 }) => {
+  const [serverWaking, setServerWaking] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setServerWaking(true), 8_000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const displayedMessage = serverWaking
+    ? 'The server is waking up. This can take up to a minute.'
+    : message;
+
   return (
     <div
       role="status"
@@ -34,7 +45,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
     >
       {/* Screen-reader announcement */}
       <span className="sr-only">
-        {message} {subtitle}
+        {displayedMessage} {subtitle}
       </span>
 
       {/* Visual Indicator - Subtle animation only where useful */}
@@ -70,7 +81,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
             size === 'sm' ? 'text-xs sm:text-sm' : size === 'lg' ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'
           }`}
         >
-          {message}
+          {displayedMessage}
         </h3>
         {subtitle && (
           <p
@@ -83,13 +94,6 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
         )}
       </div>
 
-      {/* Subtle Progress Bar Indicator */}
-      <div
-        className="w-32 sm:w-44 h-1 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-4"
-        aria-hidden="true"
-      >
-        <div className="h-full bg-sky-500 rounded-full animate-pulse w-2/3" />
-      </div>
     </div>
   );
 };

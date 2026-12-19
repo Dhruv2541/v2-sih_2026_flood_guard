@@ -16,7 +16,8 @@ export const copy = {
   notices: {
     sampleData: 'Sample data — for interface demonstration only.',
     backendUnavailable: 'Live flood intelligence is temporarily unavailable. Try again shortly.',
-    expired: 'This prediction has expired. Refresh to request the latest persisted record.',
+    expired: 'This forecast is out of date. Check official sources or call 1070.',
+    deviceClock: 'Your device clock looks wrong. FloodGuard is using server time.',
     noData: 'This circle has no usable persisted prediction yet.',
     modelEstimate: 'Model estimate, not an official government warning.',
   },

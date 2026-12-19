@@ -20,7 +20,7 @@ const PIPELINE_STEPS = [
   {
     step: '3',
     title: 'Server-side prediction',
-    detail: 'The FastAPI machine learning service computes flood probability for the next six hours.',
+detail: 'The FastAPI rule-based hydrological baseline computes flood probability for the next six hours.',
   },
   {
     step: '4',

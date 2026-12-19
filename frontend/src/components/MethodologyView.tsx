@@ -64,7 +64,7 @@ export const MethodologyView: React.FC = () => {
             How FloodGuard works: architecture &amp; system flow
           </h1>
           <p className="text-sm text-[var(--text-secondary)] mt-1.5 max-w-[65ch] leading-relaxed">
-            FloodGuard combines open weather telemetry with river gauge monitoring, routing data through server-side machine learning inference and clear risk classifications.
+FloodGuard combines open weather telemetry with river gauge monitoring, routing data through a server-side rule-based hydrological baseline and clear risk classifications.
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export const MethodologyView: React.FC = () => {
             </div>
           </div>
 
-          {/* Tier 2: ML Model */}
+{/* Tier 2: rule-based baseline */}
           <div className="fg-bento-card p-5 rounded-2xl space-y-3 transition-colors flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -148,14 +148,14 @@ export const MethodologyView: React.FC = () => {
               </div>
               <div>
                 <h3 className="font-heading font-bold text-base text-slate-900 dark:text-slate-100">
-                  Machine Learning Model
+Rule-based hydrological baseline
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                   Server-Side Predictive Inference
                 </p>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                The ML model performs prediction on the server. Taking multi-variate hydrological features (accumulated precipitation, river stage vs. danger marks, and topographic slopes), it outputs continuous statistical flood probability (0% to 100%).
+The baseline model runs on the server. It combines accumulated precipitation, river-stage context, and regional terrain attributes to produce a flood probability from 0% to 100%.
               </p>
               <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
@@ -197,7 +197,7 @@ export const MethodologyView: React.FC = () => {
                 </p>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                The frontend visualizes backend results. It never calculates probabilities or derives risk thresholds on the client. It renders Leaflet risk maps and backend-provided prediction details with resilient error boundaries.
+The frontend visualizes backend results. It never calculates probabilities or derives risk thresholds on the client. It renders backend-provided prediction details with resilient error boundaries.
               </p>
               <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
