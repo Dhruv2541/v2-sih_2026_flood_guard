@@ -112,7 +112,21 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
           .addTo(map);
       });
       map.on('mouseleave', 'regions-hit', () => { tooltip?.remove(); tooltip = null; });
-      map.on('click', 'regions-hit', (event) => { const id = event.features?.[0]?.properties?.region_id; const found = visiblePredictions.find((p) => p.region_id === id); if (found) { setSelected(found); onSelectRegion?.(found); onOpenPredictionRecord?.(found.region_id); } });
+      map.on('click', 'regions-hit', (event) => {
+        const point = event.point;
+        const nearby = map.queryRenderedFeatures(
+          [[point.x - 22, point.y - 22], [point.x + 22, point.y + 22]],
+          { layers: ['regions-hit'] },
+        );
+        const nearest = nearby.map((feature) => {
+          const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
+          const projected = map.project(coordinates);
+          return { feature, distance: Math.hypot(projected.x - point.x, projected.y - point.y) };
+        }).sort((a, b) => a.distance - b.distance)[0];
+        const id = nearest?.feature.properties?.region_id ?? event.features?.[0]?.properties?.region_id;
+        const found = visiblePredictions.find((p) => p.region_id === id);
+        if (found) { setSelected(found); onSelectRegion?.(found); onOpenPredictionRecord?.(found.region_id); }
+      });
     });
     map.on('error', () => setFailed(true));
     return () => { map.remove(); mapRef.current = null; };

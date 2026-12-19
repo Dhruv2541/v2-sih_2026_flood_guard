@@ -64,6 +64,12 @@ export default function App() {
   const [mapRefreshKey, setMapRefreshKey] = useState(0);
   const [selectedBackendRegionId, setSelectedBackendRegionId] = useState<string | null>(null);
   const [databaseOffline, setDatabaseOffline] = useState(false);
+  const [devStatePreview, setDevStatePreview] = useState<React.ComponentType | null>(null);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV || window.location.search !== '?state=all') return;
+    import('./dev/StatePreview').then((module) => setDevStatePreview(() => module.StatePreview));
+  }, []);
 
   const setActiveTab = useCallback((nextTab: string) => {
     setActiveTabState(nextTab);
@@ -151,6 +157,11 @@ export default function App() {
   const handleCallNumber = (num: string) => {
     window.location.href = `tel:${num.replace(/[^0-9]/g, '')}`;
   };
+
+  if (import.meta.env.DEV && devStatePreview) {
+    const Preview = devStatePreview;
+    return <Preview />;
+  }
 
   const handleCheckMyRisk = useCallback(() => {
     setActiveTab('overview');

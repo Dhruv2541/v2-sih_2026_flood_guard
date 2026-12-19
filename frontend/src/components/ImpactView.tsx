@@ -95,6 +95,9 @@ export const ImpactView: React.FC<ImpactViewProps> = ({
               EXPOSURE &amp; HUMAN VULNERABILITY ANALYSIS
             </span>
             {isMock && (
+              <span className="inline-flex items-center rounded px-2 py-0.5 text-[10px] font-mono font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">Sample data</span>
+            )}
+            {isMock && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                 <Database className="w-3 h-3" />
                 <span>DEV MOCK • SIMULATED EXPOSURE MODEL</span>

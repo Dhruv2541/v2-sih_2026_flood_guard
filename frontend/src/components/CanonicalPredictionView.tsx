@@ -55,7 +55,7 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
             Prediction record
           </h1>
           <p className="mt-2 max-w-[60ch] text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-            Authoritative persisted record from the backend prediction store. No probability or risk tier is altered in the browser.
+            Authoritative backend prediction. No probability or risk tier is altered in the browser.
           </p>
         </div>
 
