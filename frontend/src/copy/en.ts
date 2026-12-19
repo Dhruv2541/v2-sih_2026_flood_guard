@@ -1,0 +1,23 @@
+/** Single source of truth for static public-facing copy. */
+export const copy = {
+  risk: {
+    low: 'Conditions are currently calm. Continue normal preparation and check again before heavy rain.',
+    moderate: 'Conditions are changing. Keep essentials ready and monitor local updates.',
+    high: 'Flood risk is elevated. Prepare to move early and follow local authority guidance.',
+    critical: 'Immediate danger is possible. Move to safer ground and contact emergency services if needed.',
+    noData: 'No current prediction is available for this circle.',
+  },
+  safety: {
+    title: 'What to do now',
+    moveEarly: 'Prepare to move early if water levels rise or officials issue instructions.',
+    avoidWater: 'Never walk or drive through moving floodwater.',
+    emergency: 'For emergency support, contact your local authorities or call 1070.',
+  },
+  notices: {
+    sampleData: 'Sample data — for interface demonstration only.',
+    backendUnavailable: 'Live flood intelligence is temporarily unavailable. Try again shortly.',
+    expired: 'This prediction has expired. Refresh to request the latest persisted record.',
+    noData: 'This circle has no usable persisted prediction yet.',
+    modelEstimate: 'Model estimate, not an official government warning.',
+  },
+} as const;
