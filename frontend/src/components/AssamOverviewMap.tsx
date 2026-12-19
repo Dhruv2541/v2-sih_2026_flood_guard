@@ -140,6 +140,8 @@ export interface AssamOverviewMapProps {
   selectedRegionId?: string;
   selectedHotspotId?: string;
   height?: string;
+  /** Compact mode for the Home hero command panel. Keeps the same live map pipeline. */
+  compact?: boolean;
   showControls?: boolean;
   isDevelopmentMock?: boolean;
 }
@@ -155,6 +157,7 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
   selectedRegionId,
   selectedHotspotId,
   height = 'clamp(420px, 56vh, 580px)',
+  compact = false,
   showControls = true,
   isDevelopmentMock,
 }) => {
@@ -439,7 +442,7 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
 
   return (
     <div
-      className={`assam-overview-map relative isolate w-full min-h-[420px] overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-recessed)] shadow-md ${
+      className={`assam-overview-map relative isolate w-full ${compact ? 'min-h-[300px]' : 'min-h-[420px]'} overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-recessed)] shadow-md ${
         basemap.usesOsmDarkFilter ? 'fg-osm-dark' : ''
       }`}
       style={{ height }}
@@ -456,15 +459,15 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
             ) : (
               <Radio className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
             )}
-            <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--text-primary)] uppercase">
-              {isMockData ? 'Sample Data' : 'Live Telemetry'}
+            <span className="text-[11px] font-semibold text-[var(--text-primary)]">
+              {isMockData ? 'Sample data' : 'Live telemetry'}
             </span>
           </div>
 
           <div className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] px-3 py-1.5 shadow-sm">
             <MapPin className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" aria-hidden="true" />
             <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--text-secondary)]">
-              {elevatedCount} Elevated · {predictedCount} Predicted · {tierCounts.NO_DATA} No Data
+              {elevatedCount} elevated, {predictedCount} predicted, {tierCounts.NO_DATA} no data
             </span>
           </div>
 
@@ -596,10 +599,10 @@ export const AssamOverviewMap: React.FC<AssamOverviewMapProps> = ({
 
       {/* Centralized Semantic Legend (Marker Swatch + Icon + Label + Count) */}
       <div className="absolute bottom-3 left-3 z-[500] rounded-xl bg-[var(--surface)]/95 border border-[var(--border)] px-3 py-2 shadow-md max-w-[calc(100%-124px)]">
-        <div className="font-mono text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">
-          Risk Severity ({visiblePredictions.length} shown)
+        <div className="text-[11px] font-semibold text-[var(--text-muted)] mb-1">
+          Risk severity ({visiblePredictions.length} shown)
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-mono font-semibold text-[var(--text-secondary)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[var(--text-secondary)]">
           {CANONICAL_RISK_TIERS.map((tier) => {
             const cfg = getRiskLevelConfig(tier, tier !== 'NO_DATA');
             const pres = getMapRiskPresentation(tier, tier !== 'NO_DATA', isDark);

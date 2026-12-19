@@ -47,18 +47,14 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
     .sort((a, b) => (b.flood_probability ?? -1) - (a.flood_probability ?? -1));
 
   return (
-    <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-7 sm:py-9 fg-page-enter">
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 fg-page-enter">
       {/* Header + Circle Switcher */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-            <Activity className="h-4 w-4" aria-hidden="true" />
-            <span>Persisted Circle Telemetry</span>
-          </div>
-          <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             Prediction record
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+          <p className="mt-2 max-w-[60ch] text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
             Authoritative persisted record from the backend prediction store. No probability or risk tier is altered in the browser.
           </p>
         </div>
@@ -87,8 +83,8 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
       <section className={`mt-6 rounded-3xl border ${risk.borderClass} ${risk.cardBg} ${risk.glowClass} p-5 sm:p-8`}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <div className="font-mono text-xs font-semibold text-[var(--text-muted)]">
-              {prediction.district} · {prediction.region_id}
+            <div className="text-xs font-semibold text-[var(--text-muted)]">
+              {prediction.district}, {prediction.region_id}
             </div>
             <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
               {prediction.region_name}

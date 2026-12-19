@@ -3,23 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>FLOODGUARD — Flood Intelligence &amp; Early Warning</title>
+    <title>FloodGuard — Assam Flood Intelligence &amp; Early Warning</title>
     <link rel="icon" type="image/png" href="/logo.png" />
     <meta
       name="description"
-      content="AI/ML Heavy Rainfall &amp; Flood Inundation Intelligence Platform for Assam — 180 revenue circles across the Brahmaputra and Barak basins."
+      content="Six-hour heavy rainfall and flood risk intelligence across 180 revenue circles in Assam's Brahmaputra and Barak river basins."
     />
-    <meta property="og:title" content="FLOODGUARD — Flood Intelligence &amp; Early Warning" />
+    <meta property="og:title" content="FloodGuard — Assam Flood Intelligence &amp; Early Warning" />
     <meta
       property="og:description"
-      content="AI/ML Heavy Rainfall &amp; Flood Inundation Intelligence Platform for Assam — monitoring 180 revenue circles across 35 districts."
+      content="Six-hour heavy rainfall and flood risk intelligence across 180 revenue circles and 35 districts in Assam."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -33,15 +33,17 @@
           if (isDark) {
             root.classList.add('dark');
             root.style.colorScheme = 'dark';
+            root.dataset.theme = 'dark';
           } else {
             root.classList.remove('dark');
             root.style.colorScheme = 'light';
+            root.dataset.theme = 'light';
           }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#f3f5f8] dark:bg-[#070b12] text-[#0b1727] dark:text-[#f1f5f9] antialiased selection:bg-sky-200 dark:selection:bg-sky-900/70 selection:text-sky-950 dark:selection:text-sky-100 font-sans">
+  <body class="antialiased font-sans">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

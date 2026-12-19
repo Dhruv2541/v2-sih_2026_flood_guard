@@ -132,12 +132,15 @@ export default function App() {
   const handleCheckMyRisk = useCallback(() => {
     setActiveTab('overview');
     window.setTimeout(() => {
+      const el = document.getElementById('circle-lookup-band');
       const input = document.getElementById('flood-risk-search-input');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
       if (input) {
         input.focus();
-        window.scrollTo({ top: 72, behavior: 'smooth' });
       }
-    }, 50);
+    }, 60);
   }, [setActiveTab]);
 
   return (
@@ -176,22 +179,22 @@ export default function App() {
             />
 
             {/* Assam Geospatial Risk Map */}
-            <div className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 mt-9 w-full min-w-0">
-              <div className="flex items-end justify-between gap-3 flex-wrap mb-4">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-14 sm:mt-20 w-full min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
                 <div>
-                  <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--accent)] uppercase">
-                    Geospatial Telemetry Layer
-                  </span>
-                  <h2 className="mt-1 font-heading font-bold text-xl sm:text-2xl text-[var(--text-primary)] tracking-tight">
+                  <h2 className="font-heading font-bold text-2xl sm:text-4xl text-[var(--text-primary)] tracking-tight">
                     Assam flood risk map
                   </h2>
+                  <p className="mt-1.5 text-sm sm:text-base text-[var(--text-secondary)]">
+                    Click any revenue circle to inspect its six-hour probability, or filter by severity tier.
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('map')}
-                  className="text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-muted)] transition-colors inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl cursor-pointer"
+                  className="text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-muted)] transition-colors inline-flex min-h-[44px] items-center gap-1.5 px-3.5 rounded-xl cursor-pointer self-start sm:self-auto whitespace-nowrap"
                 >
-                  <span>Open full map workspace</span>
+                  <span>Open full map</span>
                   <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </button>
               </div>
@@ -229,7 +232,7 @@ export default function App() {
         )}
 
         {activeTab === 'map' && (
-          <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-5 fg-page-enter">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-5 fg-page-enter">
             <AssamOverviewMap
               predictions={mapPredictions}
               dataState={mapDataState}

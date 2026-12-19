@@ -1,3 +1,4 @@
+/* Hallmark v2.0.0 · FloodGuard home redesign · adaptive ocean survey */
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -9,72 +10,73 @@
 }
 
 /* ============================================================================
-   FloodGuard Semantic Design Tokens
-   Conceptual Direction: Hydro Intelligence / Earth Observation Command System
+   FloodGuard Design System — Deep Oceanic Blue & Glacier Slate (OKLCH)
+   Mode: Story-Led Operational Intelligence
    ============================================================================ */
 :root {
-  /* Surfaces — Hydrographic Survey Off-White Mineral Palette */
-  --background: #f3f5f8;
-  --surface: #ffffff;
-  --surface-elevated: #eaeff6;
-  --surface-hover: #e1e8f2;
-  --surface-recessed: #e8edf4;
+  /* Glacier Survey Light Surfaces — Cool Blue-Tinted Neutrals */
+  --background: oklch(96.8% 0.011 242);
+  --surface: oklch(99.2% 0.004 242);
+  --surface-elevated: oklch(93.8% 0.016 242);
+  --surface-hover: oklch(90.6% 0.022 242);
+  --surface-recessed: oklch(94.8% 0.014 242);
 
-  /* Ink & Hierarchy */
-  --text-primary: #0b1727;
-  --text-secondary: #2c3d52;
-  --text-muted: #5a6b80;
-  --text-faint: #7d8da1;
-  --text-inverse: #f8fafc;
+  /* Oceanic Ink Hierarchy */
+  --text-primary: oklch(20.5% 0.042 248);
+  --text-secondary: oklch(34% 0.036 246);
+  --text-muted: oklch(48% 0.028 245);
+  --text-faint: oklch(60% 0.022 244);
+  --text-inverse: oklch(98.5% 0.006 242);
 
-  /* Structural Borders */
-  --border: rgba(11, 23, 39, 0.1);
-  --border-strong: rgba(3, 105, 161, 0.28);
-  --grid-line: rgba(3, 105, 161, 0.055);
-  --contour-stroke: rgba(3, 105, 161, 0.08);
+  /* Hairlines & Atmospheric Grid */
+  --border: oklch(24% 0.035 246 / 0.11);
+  --border-strong: oklch(48% 0.14 244 / 0.3);
+  --grid-line: oklch(48% 0.13 244 / 0.045);
 
-  /* Telemetry Accent (Isolated from risk colors) */
-  --accent: #0369a1;
-  --accent-bright: #0284c7;
-  --accent-muted: rgba(3, 105, 161, 0.1);
+  /* Oceanic Cobalt / Cerulean Accent (Primary Brand Signal) */
+  --accent: oklch(48% 0.165 246);
+  --accent-bright: oklch(54% 0.175 242);
+  --accent-ink: oklch(98.5% 0.006 242);
+  --accent-muted: oklch(52% 0.15 244 / 0.1);
 
-  /* Semantic Risk Severity Scale */
-  --risk-low: #0d9488;
-  --risk-low-bg: rgba(13, 148, 136, 0.1);
-  --risk-low-border: rgba(13, 148, 136, 0.34);
+  /* Semantic Risk Severity Scale (Strictly Isolated from Decorative Blue) */
+  --risk-low: oklch(54% 0.125 178);
+  --risk-low-bg: oklch(54% 0.125 178 / 0.11);
+  --risk-low-border: oklch(54% 0.125 178 / 0.36);
 
-  --risk-moderate: #d97706;
-  --risk-moderate-bg: rgba(217, 119, 6, 0.11);
-  --risk-moderate-border: rgba(217, 119, 6, 0.36);
+  --risk-moderate: oklch(65% 0.165 72);
+  --risk-moderate-bg: oklch(65% 0.165 72 / 0.12);
+  --risk-moderate-border: oklch(65% 0.165 72 / 0.38);
 
-  --risk-high: #ea580c;
-  --risk-high-bg: rgba(234, 88, 12, 0.11);
-  --risk-high-border: rgba(234, 88, 12, 0.38);
+  --risk-high: oklch(60% 0.185 42);
+  --risk-high-bg: oklch(60% 0.185 42 / 0.12);
+  --risk-high-border: oklch(60% 0.185 42 / 0.4);
 
-  --risk-critical: #dc2626;
-  --risk-critical-bg: rgba(220, 38, 38, 0.11);
-  --risk-critical-border: rgba(220, 38, 38, 0.4);
+  --risk-critical: oklch(55% 0.21 25);
+  --risk-critical-bg: oklch(55% 0.21 25 / 0.12);
+  --risk-critical-border: oklch(55% 0.21 25 / 0.42);
 
-  --risk-nodata: #64748b;
-  --risk-nodata-bg: rgba(100, 116, 139, 0.11);
-  --risk-nodata-border: rgba(100, 116, 139, 0.36);
+  --risk-nodata: oklch(53% 0.024 244);
+  --risk-nodata-bg: oklch(53% 0.024 244 / 0.11);
+  --risk-nodata-border: oklch(53% 0.024 244 / 0.35);
 
-  /* Elevation Shadows */
-  --shadow-sm: 0 1px 2px rgba(11, 23, 39, 0.05);
-  --shadow-md: 0 10px 28px -16px rgba(11, 23, 39, 0.16), 0 1px 3px rgba(11, 23, 39, 0.05);
-  --shadow-lg: 0 20px 44px -20px rgba(11, 23, 39, 0.22), 0 2px 6px rgba(11, 23, 39, 0.06);
+  /* Elevation Shadows (Offset + Soft Blur, Never Both Heavy Border + Heavy Shadow) */
+  --shadow-sm: 0 1px 2px oklch(20% 0.03 246 / 0.05);
+  --shadow-md: 0 12px 28px -14px oklch(22% 0.05 246 / 0.16);
+  --shadow-lg: 0 22px 48px -18px oklch(22% 0.06 246 / 0.22);
 
   /* Radii & Motion */
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
-  --radius-xl: 1.375rem;
+  --radius-xl: 1.25rem;
 
-  --motion-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --motion-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --motion-slow: 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-base: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-slow: 460ms cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Legacy alias bridge for existing utilities */
+  /* Compatibility Aliases */
   --fg-bg: var(--background);
   --fg-surface: var(--surface);
   --fg-surface-raised: var(--surface-elevated);
@@ -87,58 +89,56 @@
 }
 
 .dark {
-  /* Surfaces — Deep Graphite & Observatory Slate */
-  --background: #070b12;
-  --surface: #0d1421;
-  --surface-elevated: #121c2e;
-  --surface-hover: #18253b;
-  --surface-recessed: #090f1a;
+  /* Deep Oceanic Trench Surfaces — Rich Sapphire-Navy Canvas */
+  --background: oklch(14.5% 0.032 250);
+  --surface: oklch(19% 0.038 248);
+  --surface-elevated: oklch(23.5% 0.045 247);
+  --surface-hover: oklch(27.5% 0.05 246);
+  --surface-recessed: oklch(16.5% 0.035 249);
 
-  /* Ink & Hierarchy */
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #8b9bb0;
-  --text-faint: #62748b;
-  --text-inverse: #070b12;
+  /* Glacier Ink Hierarchy */
+  --text-primary: oklch(95.5% 0.012 242);
+  --text-secondary: oklch(84% 0.02 243);
+  --text-muted: oklch(68% 0.026 244);
+  --text-faint: oklch(54% 0.026 245);
+  --text-inverse: oklch(14.5% 0.032 250);
 
-  /* Structural Borders */
-  --border: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(56, 189, 248, 0.28);
-  --grid-line: rgba(56, 189, 248, 0.045);
-  --contour-stroke: rgba(56, 189, 248, 0.07);
+  /* Hairlines & Atmospheric Grid */
+  --border: oklch(78% 0.035 244 / 0.13);
+  --border-strong: oklch(68% 0.15 240 / 0.34);
+  --grid-line: oklch(68% 0.14 240 / 0.045);
 
-  /* Telemetry Accent */
-  --accent: #38bdf8;
-  --accent-bright: #22d3ee;
-  --accent-muted: rgba(56, 189, 248, 0.14);
+  /* Oceanic Azure Accent */
+  --accent: oklch(69% 0.155 240);
+  --accent-bright: oklch(75% 0.145 232);
+  --accent-ink: oklch(14% 0.032 250);
+  --accent-muted: oklch(68% 0.15 240 / 0.14);
 
   /* Semantic Risk Severity Scale */
-  --risk-low: #2dd4bf;
-  --risk-low-bg: rgba(45, 212, 191, 0.14);
-  --risk-low-border: rgba(45, 212, 191, 0.36);
+  --risk-low: oklch(74% 0.13 178);
+  --risk-low-bg: oklch(74% 0.13 178 / 0.14);
+  --risk-low-border: oklch(74% 0.13 178 / 0.38);
 
-  --risk-moderate: #fbbf24;
-  --risk-moderate-bg: rgba(251, 191, 36, 0.14);
-  --risk-moderate-border: rgba(251, 191, 36, 0.38);
+  --risk-moderate: oklch(80% 0.155 78);
+  --risk-moderate-bg: oklch(80% 0.155 78 / 0.14);
+  --risk-moderate-border: oklch(80% 0.155 78 / 0.38);
 
-  --risk-high: #fb923c;
-  --risk-high-bg: rgba(251, 146, 60, 0.15);
-  --risk-high-border: rgba(251, 146, 60, 0.4);
+  --risk-high: oklch(72% 0.175 44);
+  --risk-high-bg: oklch(72% 0.175 44 / 0.15);
+  --risk-high-border: oklch(72% 0.175 44 / 0.42);
 
-  --risk-critical: #f87171;
-  --risk-critical-bg: rgba(248, 113, 113, 0.16);
-  --risk-critical-border: rgba(248, 113, 113, 0.45);
+  --risk-critical: oklch(67% 0.2 24);
+  --risk-critical-bg: oklch(67% 0.2 24 / 0.16);
+  --risk-critical-border: oklch(67% 0.2 24 / 0.45);
 
-  --risk-nodata: #94a3b8;
-  --risk-nodata-bg: rgba(148, 163, 184, 0.14);
-  --risk-nodata-border: rgba(148, 163, 184, 0.34);
+  --risk-nodata: oklch(66% 0.025 244);
+  --risk-nodata-bg: oklch(66% 0.025 244 / 0.14);
+  --risk-nodata-border: oklch(66% 0.025 244 / 0.34);
 
-  /* Elevation Shadows */
-  --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.4);
-  --shadow-md: 0 14px 36px -18px rgba(2, 6, 23, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-lg: 0 24px 56px -20px rgba(2, 6, 23, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-sm: 0 2px 6px oklch(8% 0.03 252 / 0.45);
+  --shadow-md: 0 16px 36px -16px oklch(6% 0.03 252 / 0.72);
+  --shadow-lg: 0 26px 56px -18px oklch(5% 0.03 252 / 0.85);
 
-  /* Alias bridge */
   --fg-bg: var(--background);
   --fg-surface: var(--surface);
   --fg-surface-raised: var(--surface-elevated);
@@ -151,20 +151,30 @@
 }
 
 html,
-body,
-#root {
+body {
   width: 100%;
-  max-width: 100vw;
-  overflow-x: hidden;
-  position: relative;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--background);
   color: var(--text-primary);
+  caret-color: var(--accent);
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+#root {
+  width: 100%;
+  min-height: 100dvh;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+::selection {
+  background-color: oklch(62% 0.16 242 / 0.24);
+  color: var(--text-primary);
 }
 
 button,
@@ -174,61 +184,175 @@ select {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Instant high-contrast focus ring */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
+/* Typographic Polish */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ============================================================================
-   Earth Observation Canvas & Surface Primitives (Zero Backdrop-Blur Bloat)
+   Oceanic Atmospheric Background & Surface Ladder
    ============================================================================ */
 .fg-telemetry-bg {
   background-color: var(--background);
   background-image:
-    radial-gradient(ellipse 75% 44% at 50% -12%, rgba(3, 105, 161, 0.085), transparent 68%),
-    radial-gradient(ellipse 46% 32% at 92% 4%, rgba(13, 148, 136, 0.06), transparent 64%),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    radial-gradient(ellipse 85% 48% at 50% -12%, oklch(56% 0.16 242 / 0.12), transparent 68%),
+    radial-gradient(ellipse 46% 34% at 88% 8%, oklch(58% 0.13 210 / 0.08), transparent 65%);
+}
+
+/* Home hero: a restrained blue instrument panel, not a decorative gradient wall. */
+.fg-home-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.fg-home-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1.5rem 0 auto;
+  height: 23rem;
+  pointer-events: none;
+  border-radius: 2rem;
+  background:
+    linear-gradient(90deg, var(--accent-muted), transparent 46%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, 34px 34px, 34px 34px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+  opacity: 0.8;
+  animation: fg-survey-drift 22s linear infinite;
+}
+
+.dark .fg-home-hero::before {
+  opacity: 0.55;
+}
+
+@keyframes fg-survey-drift {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 0 0, 34px 34px, -34px 34px; }
+}
+
+.fg-terrain-shell {
+  position: relative;
+  isolation: isolate;
+  box-shadow: inset 0 1px 0 oklch(80% 0.08 240 / 0.12), var(--shadow-md);
+}
+
+.fg-terrain-shell::before,
+.fg-terrain-shell::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 999px;
+  filter: blur(1px);
+}
+
+.fg-terrain-shell::before {
+  width: 42%;
+  height: 1px;
+  left: 8%;
+  top: 27%;
+  background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+  opacity: 0.72;
+  animation: fg-scanline 5.5s var(--ease-out-expo) infinite;
+}
+
+.fg-terrain-shell::after {
+  width: 9px;
+  height: 9px;
+  right: 14%;
+  top: 18%;
+  background: var(--accent-bright);
+  box-shadow: 0 0 0 5px var(--accent-muted), 0 0 22px var(--accent-bright);
+  animation: fg-beacon 2.8s ease-in-out infinite;
+}
+
+@keyframes fg-scanline {
+  0%, 100% { transform: translateX(-8%); opacity: 0.25; }
+  50% { transform: translateX(115%); opacity: 0.85; }
+}
+
+@keyframes fg-beacon {
+  0%, 100% { transform: scale(0.8); opacity: 0.55; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+
+.fg-contour-flow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fg-contour-breathe 7s ease-in-out infinite;
+}
+
+@keyframes fg-contour-breathe {
+  0%, 100% { opacity: 0.5; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(5px); }
+}
+
+.fg-river-flow {
+  stroke-dasharray: 9 12;
+  animation: fg-river-dash 5s linear infinite;
+}
+
+@keyframes fg-river-dash {
+  to { stroke-dashoffset: -42; }
+}
+
+@media (max-width: 1023px) {
+  .fg-home-hero::before {
+    inset-inline: 0.75rem;
+    height: 30rem;
+  }
 }
 
 .dark .fg-telemetry-bg {
   background-image:
-    radial-gradient(ellipse 78% 44% at 50% -10%, rgba(56, 189, 248, 0.12), transparent 70%),
-    radial-gradient(ellipse 46% 34% at 88% 8%, rgba(45, 212, 191, 0.07), transparent 66%),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    radial-gradient(ellipse 85% 50% at 55% -12%, oklch(60% 0.17 240 / 0.18), transparent 70%),
+    radial-gradient(ellipse 46% 34% at 86% 10%, oklch(62% 0.14 210 / 0.1), transparent 66%);
 }
 
+/* Clean Surface Rungs: Declare elevation cleanly without heavy border+shadow stacking */
 .fg-surface {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
 }
 
 .fg-bento-card {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .dark .fg-bento-card {
-  background: linear-gradient(180deg, rgba(16, 25, 40, 0.96) 0%, rgba(11, 18, 30, 0.98) 100%);
+  background-color: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-md);
 }
 
 .fg-surface-recessed {
   background-color: var(--surface-recessed);
-  border: 1px solid var(--border);
 }
 
 .fg-bento-interactive {
   transition:
     transform var(--motion-fast),
     border-color var(--motion-fast),
-    box-shadow var(--motion-fast),
     background-color var(--motion-fast);
 }
 
@@ -237,17 +361,10 @@ select {
   border-color: var(--border-strong);
 }
 
-.dark .fg-bento-interactive:hover {
-  border-color: rgba(56, 189, 248, 0.34);
-  box-shadow:
-    inset 0 1px 0 rgba(56, 189, 248, 0.12),
-    0 18px 42px -20px rgba(14, 165, 233, 0.24);
-}
-
-/* Search Input Shell */
+/* Primary Search Shell */
 .fg-search-shell {
   background-color: var(--surface);
-  border: 1px solid rgba(11, 23, 39, 0.16);
+  border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-sm);
   transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
@@ -257,69 +374,21 @@ select {
   box-shadow: 0 0 0 3px var(--accent-muted), var(--shadow-md);
 }
 
-.dark .fg-search-shell {
-  background-color: #0b1322;
-  border: 1px solid rgba(56, 189, 248, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--shadow-md);
-}
-
-.dark .fg-search-shell:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), var(--shadow-lg);
-}
-
-/* Pseudo-3D Depth Card (CSS-only perspective tilt container) */
+/* Pseudo-3D Depth Stage */
 .fg-pseudo3d-stage {
   perspective: 1100px;
 }
 
 .fg-pseudo3d-plane {
   transform-style: preserve-3d;
-  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 280ms var(--ease-out-expo);
 }
 
-/* Signature Hydro-Radar Sweep (single GPU transform) */
-@keyframes fg-radar-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.fg-radar-sweep {
-  animation: fg-radar-spin 10s linear infinite;
-  transform-origin: center;
-  will-change: transform;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Single-shot entrance */
-.fg-page-enter > * {
-  animation: fg-rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.fg-page-enter > *:nth-child(2) {
-  animation-delay: 40ms;
-}
-.fg-page-enter > *:nth-child(3) {
-  animation-delay: 80ms;
-}
-.fg-page-enter > *:nth-child(4) {
-  animation-delay: 120ms;
-}
-
-.fg-details-enter {
-  animation: fg-rise 180ms ease-out both;
-}
-
+/* Authored Single-Shot Entrances (Never hidden at rest if CSS fails) */
 @keyframes fg-rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -327,37 +396,53 @@ select {
   }
 }
 
+.fg-page-enter > * {
+  animation: fg-rise 320ms var(--ease-out-expo) both;
+}
+
+.fg-page-enter > *:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.fg-page-enter > *:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.fg-details-enter {
+  animation: fg-rise 200ms var(--ease-out-expo) both;
+}
+
 /* ============================================================================
    Leaflet GIS Telemetry Map Overrides
    ============================================================================ */
 .assam-overview-map .leaflet-container {
-  background: #dfe7ef;
+  background: oklch(91% 0.018 242);
   font-family: var(--font-sans);
 }
 
 .dark .assam-overview-map .leaflet-container {
-  background: #060b14;
+  background: oklch(13% 0.032 250);
 }
 
 .dark .fg-osm-dark .leaflet-tile-pane {
-  filter: invert(95%) hue-rotate(188deg) brightness(90%) contrast(94%) saturate(60%);
+  filter: invert(95%) hue-rotate(192deg) brightness(88%) contrast(94%) saturate(65%);
 }
 
 .assam-overview-map .leaflet-control-attribution {
   font-size: 10px;
-  background: rgba(255, 255, 255, 0.9) !important;
-  color: #334155 !important;
+  background: oklch(99% 0.004 242 / 0.92) !important;
+  color: var(--text-muted) !important;
   padding: 2px 7px !important;
   border-top-left-radius: 6px;
 }
 
 .dark .assam-overview-map .leaflet-control-attribution {
-  background: rgba(13, 20, 33, 0.92) !important;
-  color: #8b9bb0 !important;
+  background: oklch(19% 0.038 248 / 0.92) !important;
+  color: var(--text-muted) !important;
 }
 
 .dark .assam-overview-map .leaflet-control-attribution a {
-  color: #38bdf8 !important;
+  color: var(--accent) !important;
 }
 
 .assam-overview-map .leaflet-control-zoom {
@@ -423,10 +508,8 @@ select {
   padding: 2px 9px;
   border: 1px solid;
   border-radius: 9999px;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
 }
 
 .fg-leaflet-risk span {
@@ -446,8 +529,7 @@ select {
 .fg-leaflet-sub {
   display: block;
   margin-bottom: 8px;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -469,10 +551,10 @@ select {
 
 .fg-leaflet-time {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
-/* Centralized Semantic SVG Marker Classes (Leaflet SVG Renderer) */
+/* Centralized Semantic SVG Marker Classes */
 .fg-map-marker {
   transition: fill-opacity 150ms ease, stroke-width 150ms ease;
   cursor: pointer;
@@ -490,10 +572,7 @@ select {
   filter: drop-shadow(0 0 2px rgba(217, 119, 6, 0.3));
 }
 
-.fg-marker-low {
-  filter: none;
-}
-
+.fg-marker-low,
 .fg-marker-nodata {
   filter: none;
 }
@@ -518,7 +597,7 @@ select {
 }
 
 /* ============================================================================
-   Risk Status Micro-Texture System (Compositor-Safe Transform/Opacity)
+   Risk Status Micro-Texture System
    ============================================================================ */
 @keyframes risk-glow-pulse {
   0%,
@@ -533,7 +612,7 @@ select {
 @keyframes risk-badge-pop {
   0% {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(0.94);
   }
   100% {
     opacity: 1;
@@ -562,7 +641,7 @@ select {
 @keyframes risk-ripple-expand {
   0% {
     transform: scale(0.65);
-    opacity: 0.28;
+    opacity: 0.25;
   }
   100% {
     transform: scale(1.65);
@@ -571,16 +650,16 @@ select {
 }
 
 .risk-glow-alert {
-  box-shadow: inset 0 0 0 1.5px rgba(220, 38, 38, 0.42);
-  animation: risk-glow-pulse 2.8s ease-in-out infinite;
+  box-shadow: inset 0 0 0 1.5px oklch(55% 0.21 25 / 0.42);
+  animation: risk-glow-pulse 3.2s ease-in-out infinite;
 }
 
 .risk-glow-moderate {
-  box-shadow: inset 0 0 0 1.5px rgba(217, 119, 6, 0.32);
+  box-shadow: inset 0 0 0 1.5px oklch(65% 0.165 72 / 0.32);
 }
 
 .risk-glow-low {
-  box-shadow: inset 0 0 0 1.5px rgba(13, 148, 136, 0.28);
+  box-shadow: inset 0 0 0 1.5px oklch(54% 0.125 178 / 0.28);
 }
 
 .risk-water-line {
@@ -589,8 +668,7 @@ select {
   bottom: 0;
   width: 200%;
   height: 20px;
-  animation: risk-water-drift 11s linear infinite;
-  will-change: transform;
+  animation: risk-water-drift 12s linear infinite;
 }
 
 .risk-contour-line {
@@ -599,8 +677,7 @@ select {
   bottom: 0;
   width: 200%;
   height: 15px;
-  animation: risk-contour-drift 15s linear infinite;
-  will-change: transform;
+  animation: risk-contour-drift 16s linear infinite;
 }
 
 .risk-ripple-ring {
@@ -611,21 +688,20 @@ select {
   height: 56px;
   margin-left: -28px;
   border-radius: 9999px;
-  border: 1px solid rgba(13, 148, 136, 0.3);
-  animation: risk-ripple-expand 6.5s ease-out infinite;
-  will-change: transform, opacity;
+  border: 1px solid oklch(54% 0.125 178 / 0.28);
+  animation: risk-ripple-expand 7s ease-out infinite;
 }
 
 .risk-ripple-ring-2 {
-  animation-delay: 3.25s;
+  animation-delay: 3.5s;
 }
 
 .risk-badge-entrance {
-  animation: risk-badge-pop 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: risk-badge-pop 260ms var(--ease-out-expo) both;
 }
 
 .risk-card-enter {
-  animation: fg-rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: fg-rise 280ms var(--ease-out-expo) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -642,6 +718,13 @@ select {
   }
   .risk-ripple-ring {
     opacity: 0;
+  }
+  .fg-home-hero::before,
+  .fg-terrain-shell::before,
+  .fg-terrain-shell::after,
+  .fg-contour-flow,
+  .fg-river-flow {
+    animation: none !important;
   }
 }
 
@@ -683,81 +766,37 @@ select {
 
 /* Brand Reveal Animations */
 @keyframes fg-brand-logo-in {
-  0% {
+  from {
     opacity: 0;
     transform: scale(0.94);
   }
-  100% {
+  to {
     opacity: 1;
     transform: scale(1);
   }
 }
 
 @keyframes fg-brand-wordmark-in {
-  0% {
+  from {
     opacity: 0;
     transform: translateY(2px);
   }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fg-brand-sweep-drift {
-  0% {
-    background-position: -120% 0;
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.85;
-  }
-  75% {
-    opacity: 0.75;
-  }
-  100% {
-    background-position: 220% 0;
-    opacity: 0;
-  }
-}
-
-@keyframes fg-brand-subtitle-in {
-  0% {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  100% {
+  to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
 .fg-brand-logo {
-  animation: fg-brand-logo-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both;
+  animation: fg-brand-logo-in 320ms var(--ease-out-expo) both;
 }
 
 .fg-brand-wordmark {
-  animation: fg-brand-wordmark-in 340ms cubic-bezier(0.16, 1, 0.3, 1) 20ms both;
-}
-
-.fg-brand-sweep {
-  background: linear-gradient(
-    110deg,
-    transparent 15%,
-    rgba(56, 189, 248, 0.65) 44%,
-    rgba(186, 230, 253, 0.9) 50%,
-    rgba(14, 165, 233, 0.7) 56%,
-    transparent 85%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-size: 200% 100%;
-  animation: fg-brand-sweep-drift 420ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+  animation: fg-brand-wordmark-in 340ms var(--ease-out-expo) 25ms both;
 }
 
 .fg-brand-subtitle {
-  animation: fg-brand-subtitle-in 280ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+  animation: fg-brand-wordmark-in 300ms var(--ease-out-expo) 70ms both;
 }
 
 /* Data-State Shimmer */
@@ -773,9 +812,9 @@ select {
 .fg-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(215, 223, 235, 0.55) 0%,
-    rgba(241, 245, 249, 0.95) 50%,
-    rgba(215, 223, 235, 0.55) 100%
+    oklch(89% 0.015 242 / 0.6) 0%,
+    oklch(96% 0.008 242 / 0.95) 50%,
+    oklch(89% 0.015 242 / 0.6) 100%
   );
   background-size: 200% 100%;
   animation: fg-skeleton-shimmer 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -784,9 +823,9 @@ select {
 .dark .fg-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(18, 28, 46, 0.65) 0%,
-    rgba(28, 43, 69, 0.95) 50%,
-    rgba(18, 28, 46, 0.65) 100%
+    oklch(22% 0.04 248 / 0.7) 0%,
+    oklch(29% 0.048 246 / 0.95) 50%,
+    oklch(22% 0.04 248 / 0.7) 100%
   );
   background-size: 200% 100%;
   animation: fg-skeleton-shimmer 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;

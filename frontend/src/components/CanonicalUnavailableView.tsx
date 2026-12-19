@@ -20,7 +20,7 @@ export const CanonicalUnavailableView: React.FC<CanonicalUnavailableViewProps> =
   expectedEndpoint,
   onGoToMap,
 }) => (
-  <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 fg-page-enter">
+  <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 fg-page-enter">
     <section
       role="status"
       aria-live="polite"
@@ -28,7 +28,7 @@ export const CanonicalUnavailableView: React.FC<CanonicalUnavailableViewProps> =
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-500/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
             <Radio className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{moduleTag}</span>
           </div>
@@ -44,10 +44,10 @@ export const CanonicalUnavailableView: React.FC<CanonicalUnavailableViewProps> =
               <button
                 type="button"
                 onClick={onGoToMap}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0b1727] dark:bg-sky-600 hover:bg-[#152944] dark:hover:bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-bright)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors cursor-pointer"
               >
                 <Map className="w-4 h-4" aria-hidden="true" />
-                <span>Open Live Risk Map</span>
+                <span>Open live risk map</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             )}

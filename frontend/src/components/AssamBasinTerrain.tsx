@@ -1,4 +1,5 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
+import { Pause, Play } from 'lucide-react';
 import type { CanonicalMapPrediction } from '../api/canonical';
 import { useDeviceCapability } from '../hooks/useDeviceCapability';
 import { useTheme } from '../context/ThemeContext';
@@ -30,8 +31,8 @@ function toSvgPoint(lon: number, lat: number): { x: number; y: number } {
 }
 
 /**
- * Capability-adaptive Assam Basin Visual:
- * - HIGH: Lazy-loaded projected 3D wireframe terrain + river flow + live nodes
+ * Capability-adaptive Assam Basin Showcase:
+ * - HIGH: Lazy-loaded projected 3D wireframe terrain + river flow + interactive tooltips
  * - STANDARD: Pseudo-3D perspective CSS plane + SVG topographic contours + live nodes
  * - LOW / Reduced Motion: Crisp static SVG topographic basin + live nodes
  */
@@ -43,6 +44,10 @@ export const AssamBasinTerrain: React.FC<AssamBasinTerrainProps> = ({
   const { tier, isPageVisible } = useDeviceCapability();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
+  const [motionPaused, setMotionPaused] = useState(false);
+
+  const predictedCount = predictions.filter((p) => p.has_prediction).length;
+  const noDataCount = predictions.length - predictedCount;
 
   const svgFallback = (
     <div
@@ -60,8 +65,9 @@ export const AssamBasinTerrain: React.FC<AssamBasinTerrainProps> = ({
       >
         {/* Topographic basin elevation contours */}
         <g
+          className="fg-contour-flow"
           fill="none"
-          stroke={isDark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(3, 105, 161, 0.13)'}
+          stroke={isDark ? 'rgba(96, 165, 250, 0.16)' : 'rgba(29, 78, 216, 0.14)'}
           strokeWidth="1"
         >
           <path d="M18 46 Q 130 22, 245 36 T 386 24" />
@@ -73,17 +79,19 @@ export const AssamBasinTerrain: React.FC<AssamBasinTerrainProps> = ({
 
         {/* Brahmaputra & Barak hydrological axes */}
         <path
+          className="fg-river-flow"
           d="M 372 44 C 310 62, 240 76, 168 94 C 110 108, 66 116, 28 134"
           fill="none"
-          stroke={isDark ? 'rgba(34, 211, 238, 0.55)' : 'rgba(2, 132, 199, 0.5)'}
-          strokeWidth="2.5"
+          stroke={isDark ? 'rgba(56, 189, 248, 0.62)' : 'rgba(2, 132, 199, 0.55)'}
+          strokeWidth="2.75"
           strokeLinecap="round"
         />
         <path
+          className="fg-river-flow"
           d="M 318 164 C 280 154, 246 162, 206 176"
           fill="none"
-          stroke={isDark ? 'rgba(45, 212, 191, 0.4)' : 'rgba(13, 148, 136, 0.4)'}
-          strokeWidth="1.75"
+          stroke={isDark ? 'rgba(45, 212, 191, 0.45)' : 'rgba(13, 148, 136, 0.45)'}
+          strokeWidth="1.8"
           strokeLinecap="round"
         />
 
@@ -113,14 +121,14 @@ export const AssamBasinTerrain: React.FC<AssamBasinTerrainProps> = ({
                     cy={y}
                     r="9"
                     fill="none"
-                    stroke={isDark ? '#38bdf8' : '#0369a1'}
+                    stroke={isDark ? '#60a5fa' : '#1d4ed8'}
                     strokeWidth="1.5"
                   />
                 )}
                 <circle
                   cx={x}
                   cy={y}
-                  r={isSelected ? 4.8 : isElevated ? 3.5 : pred.has_prediction ? 2.4 : 2.0}
+                  r={isSelected ? 5 : isElevated ? 3.8 : pred.has_prediction ? 2.6 : 2.1}
                   fill={pres.color}
                   fillOpacity={isSelected ? 1 : pres.fillOpacity}
                   stroke={pres.strokeColor}
@@ -135,14 +143,32 @@ export const AssamBasinTerrain: React.FC<AssamBasinTerrainProps> = ({
   );
 
   return (
-    <div className="relative w-full h-[215px] sm:h-[240px] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface-recessed)]">
-      {/* Subtle coordinate corner markers */}
-      <div className="pointer-events-none absolute top-2.5 left-3 z-10 flex items-center gap-2 font-mono text-[10px] text-[var(--text-muted)]">
-        <span className="uppercase tracking-wider font-semibold">Brahmaputra · Barak Relief</span>
+    <div className="fg-terrain-shell relative w-full h-[270px] sm:h-[330px] lg:h-[370px] rounded-2xl overflow-hidden bg-[var(--surface-recessed)] border border-[var(--border)]">
+      <div className="pointer-events-none absolute top-3 left-3.5 z-10 text-xs font-medium text-[var(--text-secondary)]">
+        Brahmaputra &amp; Barak basin relief
       </div>
-      <div className="pointer-events-none absolute top-2.5 right-3 z-10 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-        {tier === 'high' ? '3D Mesh' : tier === 'standard' ? '2.5D Contour' : 'Static Vector'}
-      </div>
+
+      {tier === 'high' && (
+        <button
+          type="button"
+          onClick={() => setMotionPaused((prev) => !prev)}
+          aria-pressed={motionPaused}
+          aria-label={motionPaused ? 'Resume 3D terrain motion' : 'Pause 3D terrain motion'}
+          className="absolute top-2.5 right-3 z-20 inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface)]/90 border border-[var(--border)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+        >
+          {motionPaused ? (
+            <>
+              <Play className="w-3 h-3" aria-hidden="true" />
+              <span>Resume</span>
+            </>
+          ) : (
+            <>
+              <Pause className="w-3 h-3" aria-hidden="true" />
+              <span>Pause</span>
+            </>
+          )}
+        </button>
+      )}
 
       {tier === 'high' ? (
         <Suspense fallback={svgFallback}>
@@ -151,22 +177,21 @@ export const AssamBasinTerrain: React.FC<AssamBasinTerrainProps> = ({
             selectedRegionId={selectedRegionId}
             onSelectRegion={onSelectRegion}
             isDark={isDark}
-            active={isPageVisible}
+            active={isPageVisible && !motionPaused}
           />
         </Suspense>
       ) : (
         svgFallback
       )}
 
-      <div className="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
-        <span>24.1°–28.0°N · 89.7°–96.0°E</span>
+      <div className="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+        <span className="font-mono tabular-nums">24.1°–28.0°N, 89.7°–96.0°E</span>
         <span>
           {predictions.length > 0
-            ? `${predictions.filter((p) => p.has_prediction).length} predicted · ${predictions.filter((p) => !p.has_prediction).length} no data`
-            : 'Awaiting feed'}
+            ? `${predictedCount} predicted, ${noDataCount} awaiting data`
+            : 'Click any circle after sync'}
         </span>
       </div>
     </div>
   );
 };
-

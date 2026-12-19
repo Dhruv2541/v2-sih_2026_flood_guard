@@ -62,19 +62,19 @@ export const FloodGuardBrandReveal: React.FC<FloodGuardBrandRevealProps> = ({
           {shouldAnimate && !isSettled && (
             <span
               aria-hidden="true"
-              className="fg-brand-sweep absolute inset-0 font-heading font-bold text-base sm:text-lg tracking-tight leading-none pointer-events-none"
+              className="sr-only"
             >
-              FLOODGUARD
+              FloodGuard
             </span>
           )}
         </div>
 
         <span
-          className={`mt-0.5 text-[10px] sm:text-[11px] font-medium tracking-[0.02em] text-[var(--text-muted)] truncate max-w-[155px] min-[380px]:max-w-[205px] sm:max-w-none leading-none ${
+          className={`mt-0.5 text-[11px] font-medium text-[var(--text-muted)] truncate max-w-[165px] min-[380px]:max-w-[215px] sm:max-w-none leading-none ${
             shouldAnimate && !isSettled ? 'fg-brand-subtitle' : ''
           }`}
         >
-          Flood Intelligence &amp; Early Warning
+          Assam Flood Intelligence
         </span>
       </div>
     </div>

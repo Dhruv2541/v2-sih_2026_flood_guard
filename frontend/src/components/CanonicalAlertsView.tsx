@@ -44,18 +44,14 @@ export const CanonicalAlertsView: React.FC<CanonicalAlertsViewProps> = ({
     .sort((a, b) => (b.flood_probability ?? 0) - (a.flood_probability ?? 0));
 
   return (
-    <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-6 fg-page-enter">
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-6 fg-page-enter">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-            <Bell className="w-4 h-4" aria-hidden="true" />
-            <span>Alert &amp; Advisory Telemetry</span>
-          </div>
-          <h1 className="mt-2 font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
             Flood advisories &amp; alert feed
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+          <p className="mt-2 max-w-[60ch] text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
             Official ASDMA emergency broadcast and SMS dispatch feeds are not connected yet. Elevated circles from the live prediction model are listed below for situational awareness.
           </p>
         </div>
@@ -64,10 +60,10 @@ export const CanonicalAlertsView: React.FC<CanonicalAlertsViewProps> = ({
           <button
             type="button"
             onClick={onGoToMap}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0b1727] dark:bg-sky-600 hover:bg-[#152944] dark:hover:bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition-colors cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-bright)] px-4 py-2 text-sm font-semibold text-[var(--accent-ink)] transition-colors cursor-pointer"
           >
             <Map className="w-4 h-4" aria-hidden="true" />
-            <span>Open Live Risk Map</span>
+            <span>Open live risk map</span>
           </button>
           <a
             href="tel:1070"
@@ -90,10 +86,7 @@ export const CanonicalAlertsView: React.FC<CanonicalAlertsViewProps> = ({
             <Radio className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-              Official Broadcast Feed Not Connected
-            </span>
-            <h2 className="mt-1 font-heading text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+            <h2 className="font-heading text-lg sm:text-xl font-bold text-[var(--text-primary)]">
               No external ASDMA directive or SMS dispatch feed is wired yet
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">

@@ -11,10 +11,10 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenSafetyGuide,
 }) => {
   return (
-    <footer className="mt-14 border-t border-[var(--border)] bg-[var(--surface)] transition-colors w-full max-w-full overflow-hidden min-w-0">
+    <footer className="mt-16 border-t border-[var(--border)] bg-[var(--surface)] transition-colors w-full max-w-full overflow-hidden min-w-0">
       {/* Operational Notice Strip */}
-      <div className="bg-[var(--accent-muted)] border-b border-[var(--border)] py-3.5 px-3 sm:px-6 lg:px-8 min-w-0">
-        <div className="max-w-[1536px] mx-auto flex items-start gap-3 text-xs text-[var(--text-secondary)] leading-relaxed min-w-0">
+      <div className="bg-[var(--accent-muted)] border-b border-[var(--border)] py-3.5 px-4 sm:px-6 lg:px-10 min-w-0">
+        <div className="max-w-[1440px] mx-auto flex items-start gap-3 text-xs text-[var(--text-secondary)] leading-relaxed min-w-0">
           <Info className="w-4 h-4 text-[var(--accent)] flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="min-w-0">
             <strong className="font-semibold text-[var(--text-primary)]">Operational Notice:</strong>{' '}
@@ -24,12 +24,12 @@ export const Footer: React.FC<FooterProps> = ({
       </div>
 
       {/* Main Footer Columns */}
-      <div className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 min-w-0">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 min-w-0">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs min-w-0">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-2.5 font-mono font-bold tracking-wider text-[var(--text-primary)] uppercase">
+            <div className="flex items-center gap-2 mb-2.5 font-semibold text-[var(--text-primary)] text-sm">
               <ShieldCheck className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden="true" />
-              <span>Hydrological Intelligence Mandate</span>
+              <span>Hydrological intelligence mandate</span>
             </div>
             <p className="text-[var(--text-muted)] leading-relaxed">
               Canonical risk assessments are served from persisted backend predictions across 180 Assam revenue circles and 35 districts, paired with Open-Meteo precipitation telemetry.
@@ -37,8 +37,8 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div className="min-w-0">
-            <div className="font-mono font-bold tracking-wider text-[var(--text-primary)] uppercase mb-3">
-              Emergency Support Matrix
+            <div className="font-semibold text-[var(--text-primary)] text-sm mb-3">
+              Emergency support lines
             </div>
             <ul className="space-y-2 text-[var(--text-secondary)]">
               <li className="flex items-center justify-between border-b border-[var(--border)] pb-1.5 gap-2">
@@ -73,8 +73,8 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div className="min-w-0">
-            <div className="font-mono font-bold tracking-wider text-[var(--text-primary)] uppercase mb-3">
-              Operational Links
+            <div className="font-semibold text-[var(--text-primary)] text-sm mb-3">
+              Operational resources
             </div>
             <ul className="space-y-1.5 text-[var(--text-muted)] font-medium">
               <li>
@@ -109,7 +109,6 @@ export const Footer: React.FC<FooterProps> = ({
             © {new Date().getFullYear()} FloodGuard Assam Hydrological Intelligence Platform.
           </div>
           <div className="flex items-center gap-2 font-mono">
-            <span className="w-2 h-2 rounded-full bg-teal-500" aria-hidden="true" />
             <span>WGS 84 · 180 Canonical Assam Revenue Circles</span>
           </div>
         </div>

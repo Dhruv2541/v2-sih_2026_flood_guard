@@ -132,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header className="sticky top-0 z-50 w-full bg-[var(--surface)]/95 border-b border-[var(--border)] transition-colors">
-        <div className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-14 md:h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Identity */}
           <button
             type="button"
@@ -220,8 +220,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   id="analytics-dropdown-menu"
                   role="menu"
                 >
-                  <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] px-2.5 py-1.5">
-                    Intelligence Modules
+                  <div className="text-xs font-semibold text-[var(--text-muted)] px-2.5 py-1.5">
+                    Intelligence modules
                   </div>
                   <div className="space-y-1">
                     {secondaryNavItems.map((item) => {
@@ -349,9 +349,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onCheckMyRisk}
               id="nav-check-risk-btn"
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl bg-[#0b1727] dark:bg-sky-600 hover:bg-[#152944] dark:hover:bg-sky-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold tracking-tight transition-colors shadow-xs whitespace-nowrap cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-bright)] text-[var(--accent-ink)] text-xs sm:text-sm font-semibold tracking-tight transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Radio className="w-3.5 h-3.5 text-sky-300 dark:text-white flex-shrink-0" aria-hidden="true" />
+              <Radio className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               <span>Check My Risk</span>
             </button>
 
@@ -437,8 +437,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               <div className="mt-4 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase px-3 py-1 font-mono">
-                  Primary Views
+                <div className="text-xs font-semibold text-[var(--text-muted)] px-3 py-1">
+                  Primary views
                 </div>
                 {primaryNavItems.map((item) => {
                   const Icon = item.icon;
@@ -465,8 +465,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               <div className="mt-5 space-y-1.5">
-                <div className="text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase px-3 py-1 font-mono">
-                  Analytics &amp; Tools
+                <div className="text-xs font-semibold text-[var(--text-muted)] px-3 py-1">
+                  Analytics &amp; tools
                 </div>
                 {secondaryNavItems.map((item) => {
                   const Icon = item.icon;

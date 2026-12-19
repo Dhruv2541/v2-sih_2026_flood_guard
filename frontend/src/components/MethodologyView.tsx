@@ -56,19 +56,15 @@ export const MethodologyView: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 fg-page-enter min-w-0">
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-6 fg-page-enter min-w-0">
       {/* ── Page Header & Architecture Introduction ── */}
       <div className="fg-bento-card p-5 sm:p-7 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors min-w-0">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold tracking-wider text-sky-700 dark:text-sky-400 uppercase mb-1.5">
-            <Cpu className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
-            <span className="truncate">SYSTEM ARCHITECTURE &amp; OPERATIONAL PIPELINE</span>
-          </div>
-          <h1 className="font-heading font-extrabold text-xl sm:text-2xl sm:text-3xl text-[#0b1c30] dark:text-slate-100 tracking-tight">
-            How FloodGuard Works: Architecture &amp; System Flow
+          <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-[var(--text-primary)] tracking-tight">
+            How FloodGuard works: architecture &amp; system flow
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">
-            FloodGuard is an early-warning flood intelligence platform built for Assam. The system combines open weather telemetry with river gauge monitoring, orchestrating data through server-side machine learning inference and clear risk classifications for citizen safety.
+          <p className="text-sm text-[var(--text-secondary)] mt-1.5 max-w-[65ch] leading-relaxed">
+            FloodGuard combines open weather telemetry with river gauge monitoring, routing data through server-side machine learning inference and clear risk classifications.
           </p>
         </div>
 

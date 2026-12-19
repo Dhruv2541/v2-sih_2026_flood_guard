@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-export type Theme = 'light' | 'dark';
+export type Theme = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
 interface ThemeContextType {
@@ -17,43 +17,49 @@ function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'light';
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
-    if (saved === 'light' || saved === 'dark') {
+    if (saved === 'system' || saved === 'light' || saved === 'dark') {
       return saved;
-    }
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
     }
   } catch {
     // Fallback safely if storage or matchMedia is blocked
   }
-  return 'light';
+  return 'system';
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(getInitialTheme);
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(theme);
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => {
+    if (theme !== 'system') return theme;
+    return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  });
 
   const applyTheme = (currentTheme: Theme) => {
     if (typeof window === 'undefined') return;
 
     const root = document.documentElement;
-    const isDark = currentTheme === 'dark';
+    const isDark =
+      currentTheme === 'dark' ||
+      (currentTheme === 'system' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+    const nextResolvedTheme: ResolvedTheme = isDark ? 'dark' : 'light';
 
     if (isDark) {
       root.classList.add('dark');
       root.style.colorScheme = 'dark';
-      setResolvedTheme('dark');
     } else {
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
-      setResolvedTheme('light');
     }
+    root.dataset.theme = nextResolvedTheme;
+    setResolvedTheme(nextResolvedTheme);
   };
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+      if (newTheme === 'system') localStorage.removeItem(THEME_STORAGE_KEY);
+      else localStorage.setItem(THEME_STORAGE_KEY, newTheme);
     } catch {
       // Ignore storage write failures in restricted browsing contexts
     }
@@ -72,10 +78,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       try {
         const saved = localStorage.getItem(THEME_STORAGE_KEY);
         if (!saved) {
-          setThemeState(event.matches ? 'dark' : 'light');
+          setThemeState('system');
+          applyTheme('system');
         }
       } catch {
-        setThemeState(event.matches ? 'dark' : 'light');
+        const nextTheme = event.matches ? 'dark' : 'light';
+        setThemeState(nextTheme);
+        applyTheme(nextTheme);
       }
     };
 
