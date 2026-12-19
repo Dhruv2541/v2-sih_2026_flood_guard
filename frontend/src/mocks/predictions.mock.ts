@@ -5,7 +5,7 @@
  *
  * CAUTION: DEVELOPMENT MOCK DATA ONLY.
  *
- * This dataset provides simulated machine-learning flood probability curves,
+ * This dataset provides simulated rule-based flood probability curves,
  * 48-hour hydrograph forecasts, and SHAP explainability attributions.
  * It is STRICTLY for local UI testing and graph rendering while the
  * FastAPI prediction model endpoints are under development.
