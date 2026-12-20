@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveFreshness } from './canonical';
+import { deriveFreshness, forecastValidityProgress } from './canonical';
 
 const SERVER = Date.parse('2026-12-20T00:00:00.000Z');
 
@@ -35,5 +35,20 @@ describe('deriveFreshness', () => {
     const result = deriveFreshness(prediction.forecast_valid_until, SERVER);
     expect(result.freshness).toBe('expired');
     expect(prediction.risk_level).toBe('HIGH');
+  });
+});
+
+describe('forecastValidityProgress', () => {
+  const start = '2026-12-20T00:00:00.000Z';
+  const end = '2026-12-20T06:00:00.000Z';
+  it('returns zero at the forecast start', () => expect(forecastValidityProgress(start, end, Date.parse(start))).toBe(0));
+  it('returns one half in the middle', () => expect(forecastValidityProgress(start, end, Date.parse('2026-12-20T03:00:00.000Z'))).toBe(0.5));
+  it('returns one exactly at the end and remains clamped after it', () => {
+    expect(forecastValidityProgress(start, end, Date.parse(end))).toBe(1);
+    expect(forecastValidityProgress(start, end, Date.parse('2026-12-20T07:00:00.000Z'))).toBe(1);
+  });
+  it('returns null for missing or invalid timestamps', () => {
+    expect(forecastValidityProgress(null, end, SERVER)).toBeNull();
+    expect(forecastValidityProgress(start, 'invalid', SERVER)).toBeNull();
   });
 });

@@ -480,6 +480,10 @@ p {
 .assam-map__list em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-size: 12px; font-weight: 700; }
 .assam-map__inspector { position: absolute; z-index: 4; right: 12px; bottom: 12px; display: grid; gap: 4px; max-width: 310px; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface-elevated); box-shadow: var(--shadow-lg); }
 .assam-map__inspector span { color: var(--text-muted); font-size: 12px; }
+.assam-map__validity { position: absolute; z-index: 5; right: 18px; bottom: 92px; display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 11px; pointer-events: none; }
+.assam-map__validity svg { width: 26px; height: 26px; transform: rotate(-90deg); }
+.assam-map__validity circle { fill: none; stroke: var(--border-strong); stroke-width: 3; }
+.assam-map__validity .assam-map__validity-progress { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 1; transition: stroke-dashoffset var(--motion-normal) linear; }
 .assam-map__inspector p { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; }
 .assam-map__close { position: absolute; top: 6px; right: 8px; border: 0; background: transparent; color: var(--text-muted); font-size: 20px; cursor: pointer; }
 @media (max-width: 640px) { .assam-map__inspector { position: sticky; bottom: 0; right: auto; max-width: none; } }

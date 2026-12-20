@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import { type Map as MapLibreMap, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { LocateFixed, RotateCcw, Search, List, Map as MapIcon, AlertTriangle } from 'lucide-react';
-import { CanonicalMapPrediction } from '../api/canonical';
+import { CanonicalMapPrediction, forecastValidityProgress } from '../api/canonical';
 import { CANONICAL_RISK_TIERS, CanonicalRiskTier } from '../lib/riskLevelConfig';
 import { copy } from '../copy/en';
 import { useTheme } from '../context/ThemeContext';
@@ -88,9 +88,20 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
   const [query, setQuery] = useState('');
   const [activeTiers, setActiveTiers] = useState<Set<string>>(new Set(tiers));
   const [selected, setSelected] = useState<CanonicalMapPrediction | null>(null);
+  const [validityNow, setValidityNow] = useState(Date.now());
   const visiblePredictions = useMemo<DisplayPrediction[]>(() => predictions.map((p) => ({ ...p, risk_level: effectiveTier(p) as DisplayTier })), [predictions]);
   const filtered = useMemo(() => visiblePredictions.filter((p) => activeTiers.has(p.risk_level) && (!query || `${p.region_name} ${p.district} ${p.region_id}`.toLowerCase().includes(query.toLowerCase()))), [visiblePredictions, activeTiers, query]);
   const clockSkewed = predictions.some((p) => (p.device_clock_skew_minutes ?? 0) > 5);
+
+  useEffect(() => {
+    if (!selected || selected.server_now_ms === null || selected.server_now_ms === undefined) return;
+    const update = () => {
+      if (!document.hidden) setValidityNow((selected.server_now_ms ?? Date.now()) + Math.max(0, Date.now() - (selected.server_received_at_ms ?? Date.now())));
+    };
+    update();
+    const interval = window.setInterval(update, 60_000);
+    return () => window.clearInterval(interval);
+  }, [selected]);
 
   useEffect(() => {
     if (!mapNode.current || typeof IntersectionObserver === 'undefined') return;
@@ -209,7 +220,9 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
   const locate = () => navigator.geolocation?.getCurrentPosition(({ coords }) => mapRef.current?.flyTo({ center: [coords.longitude, coords.latitude], zoom: 8, duration: 700 }));
   const toggle = (tier: string) => setActiveTiers((current) => { const next = new Set(current); if (next.has(tier)) next.delete(tier); else next.add(tier); return next; });
 
+  const validityProgress = selected ? forecastValidityProgress(selected.timestamp, selected.forecast_valid_until, validityNow) : null;
   return <section className={`assam-map assam-map--${variant}`} aria-label="Assam circle risk map">
+    {selected && validityProgress !== null && <div className="assam-map__validity" aria-label={`Forecast validity ${Math.round(validityProgress * 100)} percent`}><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" /><circle className="assam-map__validity-progress" cx="18" cy="18" r="15" pathLength="1" style={{ strokeDashoffset: 1 - validityProgress }} /></svg><span>{validityProgress >= 1 ? 'Out of date' : 'Forecast validity'}</span></div>}
     <div className="assam-map__toolbar"><div className="assam-map__search"><Search size={16} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search circle, district or ID" aria-label="Search circles" /></div><button type="button" onClick={locate}><LocateFixed size={16} /> Use my location</button><button type="button" onClick={reset} aria-label="Reset map view"><RotateCcw size={16} /></button><button type="button" onClick={() => setListMode((v) => !v)}>{listMode ? <MapIcon size={16} /> : <List size={16} />} {listMode ? 'Map' : 'List'}</button></div>
     {clockSkewed && <p className="assam-map__clock-note">{copy.notices.deviceClock}</p>}
     <div className="assam-map__filters">{tiers.map((tier) => <button key={tier} type="button" className={activeTiers.has(tier) ? 'is-active' : ''} onClick={() => toggle(tier)}><i style={{ background: colors[tier] }} />{tier === 'NO_DATA' ? 'No data' : tier[0] + tier.slice(1).toLowerCase()}</button>)}</div>

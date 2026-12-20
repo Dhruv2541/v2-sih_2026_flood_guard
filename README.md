@@ -163,6 +163,8 @@ npm run dev
 
 `npm run dev` binds to localhost. Use `npm run dev:lan` only on a trusted network when another device must connect; for phone testing, prefer the Vercel Preview deployment.
 
+Frontend verification currently includes 15 Vitest tests covering freshness, server-clock skew, validity progress, and nearest-marker selection. The production map uses MapLibre centroid markers; no Mapbox or Leaflet environment variable is required. In development, `?state=all` is available only with `npm run dev` and renders the labelled state fixtures; it is compiled out of production builds.
+
 Open `http://localhost:3000` to interact with the Assam Flood Guard Command Dashboard.
 
 ---

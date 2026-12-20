@@ -61,6 +61,8 @@ export interface CanonicalMapPrediction {
   unavailable_reason: string | null;
   freshness: 'current' | 'expired';
   device_clock_skew_minutes: number | null;
+  server_now_ms?: number | null;
+  server_received_at_ms?: number | null;
   is_mock: false;
 }
 
@@ -81,6 +83,18 @@ export function deriveFreshness(
     device_clock_skew_minutes:
       deviceNowMs === null ? null : Math.abs(deviceNowMs - serverNowMs) / 60_000,
   };
+}
+
+/** Returns the forecast validity fraction using a server-time reference. */
+export function forecastValidityProgress(
+  generatedAt: string | null | undefined,
+  validUntil: string | null | undefined,
+  serverNowMs: number,
+): number | null {
+  const start = generatedAt ? Date.parse(generatedAt) : Number.NaN;
+  const end = validUntil ? Date.parse(validUntil) : Number.NaN;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+  return Math.max(0, Math.min(1, (serverNowMs - start) / (end - start)));
 }
 
 export async function getCanonicalRegions(signal?: AbortSignal) {
@@ -132,6 +146,7 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
   ]);
   const referenceNow = serverDateMs ?? Date.now();
   const deviceNowMs = Date.now();
+  const serverReceivedAtMs = serverDateMs === null ? null : deviceNowMs;
 
   const predictionsById = new Map<string, CanonicalPrediction>();
   for (const prediction of predictionResponse.predictions) {
@@ -171,6 +186,8 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
         unavailable_reason: hasPrediction ? null : 'Invalid backend risk level',
         freshness: freshness.freshness,
         device_clock_skew_minutes: freshness.device_clock_skew_minutes,
+        server_now_ms: serverDateMs,
+        server_received_at_ms: serverReceivedAtMs,
         is_mock: false as const,
       };
     }
@@ -191,6 +208,8 @@ export async function getCanonicalMapPredictions(signal?: AbortSignal): Promise<
         unavailable?.message || 'No persisted prediction available for this region',
       freshness: 'current',
       device_clock_skew_minutes: serverDateMs === null ? null : Math.abs(deviceNowMs - serverDateMs) / 60_000,
+      server_now_ms: serverDateMs,
+      server_received_at_ms: serverReceivedAtMs,
       is_mock: false as const,
     };
   });
