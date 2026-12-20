@@ -437,6 +437,13 @@ p {
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: fg-theme-reveal 420ms ease both; clip-path: circle(0 at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%)); }
 @keyframes fg-theme-reveal { to { clip-path: circle(150% at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%)); } }
+/* Decorative aurora is opt-in by capability and can be killed with data-aurora="off". */
+.fg-aurora { display: none; }
+@media (pointer: fine) and (min-width: 1024px) {
+  [data-motion-tier="high"][data-motion-paused="false"] .fg-aurora { display: block; position: fixed; z-index: 0; pointer-events: none; inset: 8% 18% auto; height: 22rem; opacity: .18; filter: blur(42px); background: radial-gradient(ellipse at 30% 40%, var(--accent), transparent 58%), radial-gradient(ellipse at 70% 55%, #14b8a6, transparent 55%); animation: fg-aurora-drift 14s ease-in-out infinite alternate; }
+  @keyframes fg-aurora-drift { from { transform: translate3d(-2%, -2%, 0) scale(.96); opacity: .12; } to { transform: translate3d(2%, 2%, 0) scale(1.04); opacity: .2; } }
+  [data-aurora="off"] .fg-aurora { display: none !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-new(root) { animation: none; clip-path: none; }
 }

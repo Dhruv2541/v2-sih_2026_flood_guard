@@ -16,6 +16,7 @@ import { LoadingState } from './components/data-state';
 import { CanonicalUnavailableView } from './components/CanonicalUnavailableView';
 import { copy } from './copy/en';
 import { LazyMotion } from 'motion/react';
+import { useDeviceCapability } from './hooks/useDeviceCapability';
 const loadMotionFeatures = () => import('motion/react').then(({ domAnimation }) => domAnimation);
 
 const MethodologyView = lazy(() =>
@@ -59,6 +60,7 @@ function getTabFromLocation(): string {
 }
 
 export default function App() {
+  const { tier: appCapabilityTier, prefersReducedMotion: appReducedMotion, isPageVisible: appPageVisible } = useDeviceCapability();
   const [activeTab, setActiveTabState] = useState<string>(getTabFromLocation);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [mapPredictions, setMapPredictions] = useState<CanonicalMapPrediction[]>([]);
@@ -197,7 +199,7 @@ export default function App() {
 
   return (
     <LazyMotion features={loadMotionFeatures} strict>
-    <div className="min-h-screen bg-[var(--background)] fg-telemetry-bg text-[var(--text-primary)] flex flex-col font-sans transition-colors duration-200 w-full max-w-full overflow-x-hidden min-w-0 pb-16 md:pb-0">
+    <div data-motion-tier={appCapabilityTier} data-motion-paused={!appPageVisible || appReducedMotion ? 'true' : 'false'} className="min-h-screen bg-[var(--background)] fg-telemetry-bg text-[var(--text-primary)] flex flex-col font-sans transition-colors duration-200 w-full max-w-full overflow-x-hidden min-w-0 pb-16 md:pb-0">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -222,6 +224,7 @@ export default function App() {
       )}
 
       <main className="flex-1 w-full min-w-0">
+        <div className="fg-aurora" aria-hidden="true" />
         {activeTab === 'overview' && (
           <div className="pb-10 w-full min-w-0 fg-page-enter">
             {/* Elevated Risk Advisory Banner — strictly for selected HIGH/CRITICAL canonical prediction */}
