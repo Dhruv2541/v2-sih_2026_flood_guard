@@ -279,6 +279,12 @@ export default function App() {
                 onOpenPredictionRecord={(regionId) => {
                   setSelectedBackendRegionId(regionId);
                   setActiveTab('predictions');
+                  window.setTimeout(() => {
+                    const briefing = document.getElementById('prediction-briefing');
+                    briefing?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    briefing?.classList.add('fg-briefing-highlight');
+                    window.setTimeout(() => briefing?.classList.remove('fg-briefing-highlight'), 1400);
+                  }, 80);
                 }}
                 selectedRegionId={selectedBackendRegionId ?? undefined}
                 isDevelopmentMock={false}
@@ -315,6 +321,12 @@ export default function App() {
               onOpenPredictionRecord={(regionId) => {
                 setSelectedBackendRegionId(regionId);
                 setActiveTab('predictions');
+                window.setTimeout(() => {
+                  const briefing = document.getElementById('prediction-briefing');
+                  briefing?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  briefing?.classList.add('fg-briefing-highlight');
+                  window.setTimeout(() => briefing?.classList.remove('fg-briefing-highlight'), 1400);
+                }, 80);
               }}
               selectedRegionId={selectedBackendRegionId ?? undefined}
               isDevelopmentMock={false}

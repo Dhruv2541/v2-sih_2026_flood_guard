@@ -80,7 +80,7 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
       </div>
 
       {/* Primary Prediction Command Card */}
-      <section className={`mt-6 rounded-3xl border ${risk.borderClass} ${risk.cardBg} ${risk.glowClass} p-5 sm:p-8`}>
+      <section id="prediction-briefing" className={`mt-6 rounded-3xl border ${risk.borderClass} ${risk.cardBg} ${risk.glowClass} p-5 sm:p-8`}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <div className="text-xs font-semibold text-[var(--text-muted)]">

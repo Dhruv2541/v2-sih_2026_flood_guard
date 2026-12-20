@@ -194,7 +194,7 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
         }), point);
         const id = nearest?.region_id ?? event.features?.[0]?.properties?.region_id;
         const found = visiblePredictions.find((p) => p.region_id === id);
-        if (found) { setSelected(found); onSelectRegion?.(found); onOpenPredictionRecord?.(found.region_id); }
+        if (found) { setSelected(found); onSelectRegion?.(found); }
       });
     });
     map.on('error', () => setFailed(true));
@@ -226,8 +226,9 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
     <div className="assam-map__toolbar"><div className="assam-map__search"><Search size={16} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search circle, district or ID" aria-label="Search circles" /></div><button type="button" onClick={locate}><LocateFixed size={16} /> Use my location</button><button type="button" onClick={reset} aria-label="Reset map view"><RotateCcw size={16} /></button><button type="button" onClick={() => setListMode((v) => !v)}>{listMode ? <MapIcon size={16} /> : <List size={16} />} {listMode ? 'Map' : 'List'}</button></div>
     {clockSkewed && <p className="assam-map__clock-note">{copy.notices.deviceClock}</p>}
     <div className="assam-map__filters">{tiers.map((tier) => <button key={tier} type="button" className={activeTiers.has(tier) ? 'is-active' : ''} onClick={() => toggle(tier)}><i style={{ background: colors[tier] }} />{tier === 'NO_DATA' ? 'No data' : tier[0] + tier.slice(1).toLowerCase()}</button>)}</div>
-    {failed || listMode ? <div className="assam-map__list" role="region" aria-label="Circle risk list">{failed && <p><AlertTriangle size={16} /> Interactive map unavailable. Showing the circle list instead.</p>}{filtered.map((p) => <button key={p.region_id} type="button" onClick={() => { setSelected(p); onSelectRegion?.(p); onOpenPredictionRecord?.(p.region_id); }}><strong>{p.region_name}</strong><span>{p.district} · {p.region_id}</span><em style={{ color: colors[p.risk_level] }}>{p.risk_level === 'EXPIRED' ? 'Out of date' : p.risk_level}</em></button>)}</div> : <div ref={mapNode} className="assam-map__canvas" style={{ height }} />}
+    {failed || listMode ? <div className="assam-map__list" role="region" aria-label="Circle risk list">{failed && <p><AlertTriangle size={16} /> Interactive map unavailable. Showing the circle list instead.</p>}{filtered.map((p) => <button key={p.region_id} type="button" onClick={() => { setSelected(p); onSelectRegion?.(p); }}><strong>{p.region_name}</strong><span>{p.district} · {p.region_id}</span><em style={{ color: colors[p.risk_level] }}>{p.risk_level === 'EXPIRED' ? 'Out of date' : p.risk_level}</em></button>)}</div> : <div ref={mapNode} className="assam-map__canvas" style={{ height }} />}
     {selected && <aside className="assam-map__inspector"><button type="button" className="assam-map__close" onClick={() => setSelected(null)}>×</button><strong>{selected.region_name}</strong><span>{selected.district} · {selected.region_id}</span><b style={{ color: colors[selected.risk_level] }}>{selected.risk_level === 'EXPIRED' ? 'Out of date' : selected.risk_level}</b>{selected.risk_level === 'EXPIRED' ? <p>{copy.notices.expired}</p> : <p>{selected.has_prediction ? `${(selected.flood_probability ?? 0).toFixed(3)} probability · ${selected.model_version ?? 'baseline-v1'}` : 'No prediction is available for this circle.'}</p>}</aside>}
+    {selected && <button type="button" className="assam-map__briefing-button" onClick={() => onOpenPredictionRecord?.(selected.region_id)}>View full briefing</button>}
   </section>;
 }
 
