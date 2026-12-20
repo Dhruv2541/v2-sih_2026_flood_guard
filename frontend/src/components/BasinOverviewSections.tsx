@@ -64,6 +64,7 @@ export const BasinOverviewSections: React.FC<BasinOverviewSectionsProps> = ({
       </div>
 
       {/* Hairline-Separated 4-Stage Sequence (Zero Nested Card Grid) */}
+      <div className="fg-pipeline-line" aria-hidden="true" />
       <ol ref={pipelineReveal.ref} className={`${pipelineReveal.revealClassName} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] border-b border-[var(--border)]`}>
         {PIPELINE_STEPS.map((item) => (
           <li key={item.step} className="py-6 sm:px-6 first:sm:pl-0 last:sm:pr-0 space-y-2">
