@@ -1,191 +1,69 @@
 <div align="center">
-
-<img src="assets/readme/hero-banner.svg" alt="Assam Flood Guard — Live Flood Risk Prediction Platform" width="100%" />
-
-<br />
-
-[![Test Suite](https://img.shields.io/badge/pytest-332%20passed%20%2B%2027%20skipped-10b981?style=for-the-badge&logo=pytest&logoColor=white)](backend/tests/)
-[![Python](https://img.shields.io/badge/python-3.11-38bdf8?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-19.0-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![MapLibre](https://img.shields.io/badge/MapLibre-centroid%20mapping-396cb2?style=for-the-badge)](https://maplibre.org/)
-[![Database](https://img.shields.io/badge/PostgreSQL-Supabase-3ecf8e?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
-
-<p align="center">
-  <strong>An autonomous early-warning intelligence platform delivering continuous ~6-hour flood probability assessments across 180 micro-regions in Assam's Brahmaputra and Barak river basins.</strong>
-</p>
-
+  <img src="frontend/public/logo.png" alt="FloodGuard logo" width="64" height="64" />
+  <h1>Assam Flood Guard</h1>
+  <p>
+    <strong>Six-hour flood probability intelligence across 180 revenue circles in Assam's Brahmaputra and Barak river basins.</strong>
+  </p>
+  <p>
+    <a href="backend/tests/"><img src="https://img.shields.io/badge/pytest-332%20passed%2C%2027%20skipped-0d9488?style=flat-square" alt="Backend pytest: 332 passed, 27 skipped" /></a>
+    <a href="frontend/src/"><img src="https://img.shields.io/badge/vitest-16%20passed-0284c7?style=flat-square" alt="Frontend vitest: 16 passed" /></a>
+    <a href="backend/requirements.txt"><img src="https://img.shields.io/badge/python-3.11-2563eb?style=flat-square" alt="Python 3.11" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" alt="MIT License" /></a>
+  </p>
 </div>
 
----
-
-## 🌊 The Problem & Mission
-
-Every monsoon, the **Brahmaputra** and **Barak** river basins experience catastrophic inundation, affecting over 30 million residents across 35 Assam districts. Conventional flood warnings suffer from:
-
-1. **Coarse spatial granularity** (district-wide alerts rather than revenue-circle micro-sectors).
-2. **Lagging latency** (24h to 48h static advisories that miss sudden flash surges).
-3. **Disconnected data silos** (isolated rainfall radar, river gauges, and emergency logistics).
-
-**Assam Flood Guard** solves this through an end-to-end autonomous pipeline:
-- Ingests hyper-local rainfall and river telemetry on automated 60-minute operational cycles.
-- Computes calibrated ~6-hour flood probabilities across **180 canonical micro-regions**.
-- Classifies risk deterministically from **LOW** to **CRITICAL**.
-- Visualizes real-time geospatial risk, demographic exposure, and shelter evacuation routes on a live command dashboard.
+> [!NOTE]
+> **Project Status:** Smart India Hackathon (SIH) 2026 prototype, actively developed on `ui-redesign`. The backend runs `HydrologicalBaselineModel` (`baseline-v1` / `PREDICTION_MODE=baseline`) with PostgreSQL persistence and Open-Meteo ingestion; the frontend runs a MapLibre GL + React 19 interface with strict zero-fabrication boundaries. Licensed under the [MIT License](LICENSE).
 
 ---
 
-## ⚡ Core Capabilities
+## Why Flood Guard
 
-<div align="center">
-  <img src="assets/readme/feature-grid.svg" alt="Assam Flood Guard — Core Capabilities" width="100%" />
-</div>
+Conventional monsoon advisories in Assam typically arrive at district scale on 24–48 hour cycles. Flood Guard narrows that window and footprint without inventing missing telemetry:
 
-<br />
-
-| Capability | Technical Mechanism | Operational Benefit |
-| :--- | :--- | :--- |
-| **Geospatial HUD** | MapLibre map covering 180 canonical Assam revenue-circle centroid markers | Command teams identify vulnerable circles with search, filters, and selected-region inspection |
-| **Multi-Horizon Forecasting** | ~6-hour inference engine paired with 12h, 24h, 48h, and 72h precipitation outlooks | Disaster management transitions from reactive rescue to pre-emptive positioning |
-| **Vulnerability & Relief** | Demographic exposure indexes overlaid with geo-coded relief shelters and hospitals | Automates emergency route planning and logistics staging before embankments breach |
-| **Scenario Simulator** | Real-time what-if parameter modification (cloudbursts, upstream dam discharges) | Civil engineers stress-test flood defenses against historical 100-year deluge events |
+- **Revenue-circle granularity:** Tracks **180 canonical micro-regions** across 35 Assam districts rather than coarse district-wide averages.
+- **Zero browser-side risk fabrication:** Only the FastAPI backend classifies `risk_level` and computes `flood_probability`. Circles lacking a persisted forecast render as neutral `NO_DATA` (never coerced to `LOW`), and stale predictions mark `EXPIRED` against server `Date` headers.
+- **Self-contained geospatial map:** Uses MapLibre GL with a custom no-tile themed canvas, tier-distinct marker shapes (`LOW`, `MODERATE`, `HIGH`, `CRITICAL`, `NO_DATA`, `EXPIRED`), and an accessible list fallback—requiring no Mapbox, Leaflet, or external tile API keys.
+- **Graceful degradation:** The backend boots even without `DATABASE_URL` (`/api/v1/health` stays `200 OK`), isolates per-region provider failures, and the frontend retains the last valid snapshot if a background refresh fails.
 
 ---
 
-## 🎯 Multi-Tier Risk Classification
-
-Probabilities generated by the inference engine are evaluated using deterministic, non-overlapping threshold boundaries to provide unequivocal operational directives:
-
-<div align="center">
-  <img src="assets/readme/risk-matrix.svg" alt="Multi-Tier Risk Classification Matrix" width="100%" />
-</div>
-
-<br />
-
-| Tier | Probability Range | System State | Operational Protocol |
-| :---: | :---: | :--- | :--- |
-| <img src="https://img.shields.io/badge/LOW-10b981?style=flat-square" alt="Low" /> | `0.00 ≤ P < 0.25` | **Routine Telemetry** | Normal baseline flow; standard 60-min data sync; river remains within safe embankment limits. |
-| <img src="https://img.shields.io/badge/MODERATE-f59e0b?style=flat-square" alt="Moderate" /> | `0.25 ≤ P < 0.50` | **Advisory Watch** | Elevated precipitation accumulation; field inspection teams dispatched to inspect drainage sluices. |
-| <img src="https://img.shields.io/badge/HIGH-f97316?style=flat-square" alt="High" /> | `0.50 ≤ P < 0.75` | **Warning Triggered** | Water level breaches danger gauge mark; emergency shelters prepped; evacuation notices broadcast. |
-| <img src="https://img.shields.io/badge/CRITICAL-ef4444?style=flat-square" alt="Critical" /> | `0.75 ≤ P ≤ 1.00` | **Evacuation Directive** | Severe flash flood or river breach imminent within &lt;6 hrs; automated sirens triggered; NDRF mobilized. |
-
----
-
-## 🏗️ System Architecture & Data Flow
-
-<div align="center">
-  <img src="assets/readme/architecture-pipeline.svg" alt="End-to-End Hydrological Data Pipeline" width="100%" />
-</div>
-
-<br />
-
-The platform follows a decoupled, resilient 5-tier architecture:
-
-1. **Sensor Ingestion Layer (`app/data/providers/`)**:
-   - Fetches live weather telemetry from **Open-Meteo API** (hourly precipitation: 1h, 3h, 6h, 24h, temperature, humidity).
-   - Ingests water discharge and gauge height from **Central Water Commission (CWC)** river stations.
-2. **Orchestration & Jobs (`app/jobs/` & `app/services/live_cycle.py`)**:
-   - `LivePredictionCycleService` orchestrates automated scheduled cycles via **APScheduler**.
-   - Handles partial upstream failures gracefully: failed regions are isolated without interrupting successful forecasts.
-3. **Resilient Persistence Layer (`app/database/`)**:
-   - Backed by **PostgreSQL** (hosted on Supabase) via **SQLAlchemy 2.0** and high-performance `psycopg` (v3).
-   - Atomic `UPSERT` transactions guarantee zero duplicate records and persistent historical telemetry.
-   - Non-blocking connection pooling with `pool_pre_ping=True`: system boots and operates in offline/mock mode even if external DB credentials are unset.
-4. **Hydrological Inference Core (`app/ml/`)**:
-   - Current deployment runs `HydrologicalBaselineModel` (`baseline-v1`): pure Python, zero-dependency deterministic hydrological formulation calibrated against regional elevation and runoff.
-   - Built on a strict Dependency Injection (DI) contract (`FloodPredictionModel` interface), allowing drop-in upgrades to trained ONNX/XGBoost models without touching API code.
-5. **Command Interfaces & Telemetry (`frontend/` & `app/api/`)**:
-   - **Backend API**: High-throughput FastAPI service with strict Pydantic schemas and auto-generated OpenAPI documentation.
-   - **Frontend HUD**: React 19 SPA powered by Vite, Tailwind CSS v4, MapLibre with a no-tile themed background and centroid markers, responsive public-first navigation, and canonical prediction records.
-
----
-
-## 🚀 Quickstart Guide
+## Quickstart
 
 ### Prerequisites
-- **Python**: 3.11.x
-- **Node.js**: 18+ (or Bun)
-- **Git**
 
----
+- **Python:** `3.11.x`
+- **Node.js:** `18+`
+- **Database (optional for liveness; required for persisted regions/predictions):** PostgreSQL (e.g., Supabase)
 
-### 1. Backend Setup
+### 1. Start the Backend (`http://127.0.0.1:8000`)
 
 ```powershell
-# Clone the repository
 git clone https://github.com/Dhruv2541/v2-sih_2026_flood_guard.git
 cd v2-sih_2026_flood_guard
 
-# Create and activate Python virtual environment
 py -3.11 -m venv backend/.venv
-.\backend\.venv\Scripts\Activate.ps1    # On Linux/macOS: source backend/.venv/bin/activate
-
-# Install backend dependencies
+.\backend\.venv\Scripts\Activate.ps1      # Linux/macOS: source backend/.venv/bin/activate
 pip install --upgrade pip
 pip install -r backend/requirements.txt
 
-# Configure environment variables
-copy backend\.env.example backend\.env   # On Linux/macOS: cp backend/.env.example backend/.env
-```
-
-> [!NOTE]
-> The backend can start without `DATABASE_URL`, but database-backed regions, observations and predictions remain unavailable until PostgreSQL is configured. The canonical API does not fabricate replacement telemetry.
-
-Start the FastAPI backend server:
-```powershell
+copy backend\.env.example backend\.env    # Linux/macOS: cp backend/.env.example backend/.env
 uvicorn app.main:app --app-dir backend --reload --port 8000
 ```
 
-- API Base: `http://127.0.0.1:8000`
-- Swagger UI Documentation: `http://127.0.0.1:8000/docs`
-- ReDoc Documentation: `http://127.0.0.1:8000/redoc`
+Verify the API is live (works independently of database configuration):
 
----
-
-### 2. Frontend Setup
-
-In a new terminal window:
-
-```powershell
-cd frontend
-
-# Install node dependencies
-npm install
-
-# Configure the backend used by the browser (do not commit .env)
-copy .env.example .env   # On Linux/macOS: cp .env.example .env
-# Set VITE_API_BASE_URL to the local FastAPI URL or deployed Render URL
-
-# Start Vite development server
-npm run dev
+```bash
+curl http://127.0.0.1:8000/api/v1/health
+# {"status":"ok"}
 ```
 
-`npm run dev` binds to localhost. Use `npm run dev:lan` only on a trusted network when another device must connect; for phone testing, prefer the Vercel Preview deployment.
+When `DATABASE_URL` is configured, initialize the schema and inspect a region prediction:
 
-Frontend verification currently includes 15 Vitest tests covering freshness, server-clock skew, validity progress, and nearest-marker selection. The production map uses MapLibre centroid markers; no Mapbox or Leaflet environment variable is required. In development, `?state=all` is available only with `npm run dev` and renders the labelled state fixtures; it is compiled out of production builds.
-
-Open `http://localhost:3000` to interact with the Assam Flood Guard Command Dashboard.
-
----
-
-## 📡 API Reference
-
-All backend endpoints are prefixed with `/api/v1` and return standardized JSON responses.
-
-### Key Endpoints
-
-| Method | Endpoint | Description | Sample Status |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Liveness probe (does not require database or external APIs) | `200 OK` |
-| `GET` | `/health/db` | Database connectivity & connection pool diagnostic | `200 OK` / `503 Unavailable` |
-| `GET` | `/predict/model/info` | Currently active model metadata (mode, type, version, status) | `200 OK` |
-| `GET` | `/regions` | Authoritative canonical list of all 180 monitored revenue circles | `200 OK` |
-| `GET` | `/predictions` | Region-wide ~6-hour flood risk predictions with isolated failure reporting | `200 OK` |
-| `GET` | `/predictions/{region_id}` | Micro-regional flood risk assessment for a specific sector | `200 OK` / `404 Not Found` |
-| `GET` | `/regions/{region_id}/observations` | Chronological weather and water level observation history | `200 OK` |
-
-### Sample Response: `/api/v1/predictions/18-300-00101`
+```powershell
+python -m app.database.init_db            # Run inside backend/ with .venv active
+curl http://127.0.0.1:8000/api/v1/predictions/18-300-00101
+```
 
 ```json
 {
@@ -198,114 +76,169 @@ All backend endpoints are prefixed with `/api/v1` and return standardized JSON r
 }
 ```
 
----
+Interactive API docs are available at `http://127.0.0.1:8000/docs` and `http://127.0.0.1:8000/redoc`.
 
-## 🧪 Automated Testing & Verification
+### 2. Start the Frontend (`http://localhost:3000`)
 
-The backend includes a comprehensive test suite covering API routing, risk classification boundaries, database connection resilience, and live cycle scheduler orchestration.
+In a second terminal:
 
 ```powershell
-# Run the complete test suite
+cd frontend
+npm install
+copy .env.example .env                    # Linux/macOS: cp .env.example .env
+# Set VITE_API_BASE_URL=http://localhost:8000 (or your deployed Render API URL)
+npm run dev
+```
+
+- `npm run dev` binds to `localhost` on port `3000`. Use `npm run dev:lan` only on trusted networks for device testing.
+- In development (`npm run dev`), append `?state=all` to preview labelled UI state fixtures (`StatePreview.tsx`); this debug route is compiled out of production builds.
+
+---
+
+## Latest UI & Platform Architecture
+
+### Frontend (`frontend/`)
+
+Built with **React 19**, **Vite 6**, **Tailwind CSS v4**, **MapLibre GL 6.23**, **Motion** (`LazyMotion`), and self-hosted `@fontsource-variable` fonts (`Inter`, `Space Grotesk`, `JetBrains Mono`):
+
+- **Public-first operational layout:** Combines a capability-gated hero and instant circle search (`Ctrl K` / geolocation) with a compact and full-screen Risk Map (`/map`), Circle Briefing (`/predictions`), System Architecture (`/methodology`), and Safety Guide modal.
+- **MapLibre centroid visualization (`AssamMap.tsx`):** Plots 180 revenue-circle centroids with distinct geometric marker icons and rings per state (`LOW`, `MODERATE`, `HIGH`, `CRITICAL`, `EXPIRED`, `NO_DATA`), pitched camera entrance, nearest-marker tap selection (`pickNearestFeature`), hover tooltips, search/tier filters, and a searchable list fallback.
+- **Freshness & polling resilience:** Derives forecast `current` vs `expired` state and the validity progress ring from server `Date` headers (`deriveFreshness`, `estimateServerNow`), refreshes visible tabs every 5 minutes with exponential backoff (up to 30 min) on failures, and surfaces database health status (`GET /api/v1/health/db`).
+- **Capability-adaptive motion & themes:** Respects `prefers-reduced-motion`, hardware capability tiers (`useDeviceCapability`), and system light/dark preferences with a zero-flash theme bootstrap and View Transitions.
+
+### Current Module Availability
+
+| Surface | Status | Source / Behavior |
+| :--- | :--- | :--- |
+| **Overview & Search** (`/`) | Live | Joined `/api/v1/regions` + `/api/v1/predictions` |
+| **Risk Map** (`/map`) | Live | MapLibre GL centroid map + searchable list fallback |
+| **Prediction Briefing** (`/predictions`) | Live | Persisted probability, validity window, elevation & district peers |
+| **How It Works** (`/methodology`) | Live | Pipeline documentation and data contracts |
+| **Safety Guide** (Modal) | Live | Multilingual offline preparedness guidance & emergency contacts (`1070`) |
+| **History, Impact, Simulation** | Pending backend | Explicitly rendered via `CanonicalUnavailableView` (no fabricated data) |
+| **Alerts** (`/alerts`) | Dev-only preview | Guarded behind `import.meta.env.DEV` until a broadcast API exists |
+
+### Backend (`backend/`)
+
+5-tier decoupled FastAPI service (`backend/app/main.py`):
+
+1. **Sensor Ingestion (`app/data/providers/`):** Queries Open-Meteo rainfall, temperature, and humidity telemetry via `open_meteo.py`.
+2. **Orchestration (`app/jobs/` & `app/services/live_cycle.py`):** Runs scheduled `APScheduler` cycles (`SCHEDULER_ENABLED`), isolating single-region provider failures.
+3. **Persistence (`app/database/`):** PostgreSQL (Supabase) via SQLAlchemy 2.0 + `psycopg` (v3) with atomic `UPSERT`s on `regions`, `observations`, and `predictions`.
+4. **Inference Core (`app/ml/`):** Serves `HydrologicalBaselineModel` (`baseline-v1`) behind the `FloodPredictionModel` dependency-injection contract (`PREDICTION_MODE=baseline|ml`), ready for trained ML artifacts (`models/`).
+5. **REST API (`app/api/router.py`):** Canonical `/api/v1` endpoints with strict Pydantic v2 validation.
+
+---
+
+## Risk Classification & States
+
+The backend classifies `flood_probability` deterministically (`app/services/risk.py`, currently using prototype placeholder cutoffs rather than official IMD/ASDMA thresholds), while the frontend adds explicit `NO_DATA` and `EXPIRED` presentation states without altering risk logic:
+
+| State | Backend Threshold / Condition | Operational Meaning |
+| :--- | :--- | :--- |
+| **LOW** | `0.00 <= P < 0.25` | Routine baseline telemetry; within normal limits. |
+| **MODERATE** | `0.25 <= P < 0.50` | Elevated rainfall/runoff watch; monitor local updates. |
+| **HIGH** | `0.50 <= P < 0.75` | Elevated flood risk; prepare to move early and follow guidance. |
+| **CRITICAL** | `0.75 <= P <= 1.00` | Severe flood probability; prioritize evacuation readiness and SEOC `1070`. |
+| **NO DATA** | Region lacks a persisted prediction | Neutral marker; never coerced to `LOW`. |
+| **EXPIRED** | `forecast_valid_until <= server_now` | Forecast out of date based on server `Date` header. |
+
+---
+
+## API Reference (`/api/v1`)
+
+| Method | Endpoint | Description | Status Codes |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Liveness probe (independent of DB or upstream APIs) | `200` |
+| `GET` | `/health/db` | PostgreSQL / Supabase connectivity check | `200`, `503` |
+| `GET` | `/predict/model/info` | Active `prediction_mode`, `model_type`, `model_version`, `status` | `200`, `503` |
+| `GET` | `/regions` | Canonical list of monitored Assam revenue circles | `200`, `503` |
+| `GET` | `/predictions` | Latest persisted predictions plus `unavailable_regions` details | `200`, `503` |
+| `GET` | `/predictions/{region_id}` | Latest persisted prediction for a single region | `200`, `404`, `503` |
+| `GET` | `/regions/{region_id}/observations` | Chronological weather & water-level observations | `200`, `404`, `503` |
+
+---
+
+## Environment Configuration
+
+| Side | Variable | Default / Example | Purpose |
+| :--- | :--- | :--- | :--- |
+| Backend | `DATABASE_URL` | `""` | PostgreSQL connection string (`psycopg` v3) |
+| Backend | `ENVIRONMENT` | `development` | `development` or `production` |
+| Backend | `API_PREFIX` | `/api/v1` | FastAPI route prefix |
+| Backend | `PREDICTION_MODE` | `baseline` | `baseline` (`HydrologicalBaselineModel`) or `ml` |
+| Backend | `SCHEDULER_ENABLED` | `false` | Enables background APScheduler cycle |
+| Backend | `INGESTION_INTERVAL_MINUTES` | `60` | Cycle interval (> 0) |
+| Backend | `CORS_ORIGINS` | `["http://localhost:3000", ...]` | Allowed frontend origins |
+| Backend | `OPEN_METEO_BASE_URL` | `https://api.open-meteo.com/v1/forecast` | Weather provider endpoint |
+| Backend | `OPEN_METEO_TIMEOUT_SECONDS` | `10.0` | HTTP timeout for Open-Meteo |
+| Frontend | `VITE_API_BASE_URL` | `http://localhost:8000` | Primary FastAPI base URL (`VITE_API_URL` supported as fallback) |
+
+---
+
+## Testing & Verification
+
+### Backend (`pytest`)
+
+```powershell
 pytest backend/tests/ -v
 ```
 
-```text
-============================== test session starts ==============================
-collected 385 items
-backend/tests/test_health.py ..................... [  5%]
-backend/tests/test_prediction_api.py ............. [ 10%]
-backend/tests/test_regions_api.py ................ [ 15%]
-backend/tests/test_risk_classification.py ........ [ 20%]
-backend/tests/test_scheduler.py .................. [ 35%]
-backend/tests/test_live_cycle.py ................. [ 55%]
-backend/tests/test_observations_api.py ........... [ 75%]
-backend/tests/test_database_resilience.py ........ [100%]
+Verified suite across `backend/tests/` (`332 passed, 27 skipped` covering health, regions, predictions, observations, risk classification, scheduler, live cycle, ML contracts, and database resilience).
 
-====================== 397 passed, 27 skipped =======================
+### Frontend (`Vitest`, TypeScript & Production Guards)
+
+```powershell
+cd frontend
+npm run check
 ```
+
+`npm run check` runs all verification steps in sequence:
+1. `npm run lint` — verifies zero legacy mock imports in production entry points (`scripts/check-production-map-imports.mjs`) and runs `tsc --noEmit`.
+2. `npm run check:copy` — enforces clean public-facing copy rules (`scripts/check-user-facing-copy.mjs`).
+3. `npm run test` — runs **16 Vitest tests** (`src/api/canonical.test.ts` and `src/components/AssamMap.test.ts`).
+4. `npm run build` — builds the production bundle into `frontend/dist/`.
+5. `npm run check:mock-bundle` — confirms mock-data sentinels are absent from `dist/assets/*.js`.
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 v2-sih_2026_flood_guard/
-│
-├── assets/
-│   └── readme/
-│       ├── hero-banner.svg              # 1200x420 hydro-telemetry command banner
-│       ├── architecture-pipeline.svg    # 1200x360 4-stage data pipeline diagram
-│       ├── feature-grid.svg             # 1200x220 core capability pillars
-│       └── risk-matrix.svg              # 1200x180 4-tier risk classification cards
-│
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                      # FastAPI lifespan, CORS, error handlers
-│   │   ├── config.py                    # Pydantic Settings & environment validation
-│   │   ├── api/
-│   │   │   ├── router.py                # Centralized route aggregator
-│   │   │   └── endpoints/               # health, predictions, regions, observations
-│   │   ├── database/                    # SQLAlchemy engine & session dependency
-│   │   ├── models/                      # Region, Observation, Prediction ORM entities
-│   │   ├── schemas/                     # Pydantic request & response contracts
-│   │   ├── services/                    # LiveCycle, Prediction, Ingestion, Risk
-│   │   ├── ml/                          # Hydrological baseline & DI interface
-│   │   └── jobs/                        # APScheduler background workers
-│   ├── tests/                           # Pytest comprehensive test suite (358 tests)
-│   └── requirements.txt                 # Backend Python dependencies
-│
+│   │   ├── api/endpoints/      # health, predictions, regions, observations
+│   │   ├── database/           # SQLAlchemy 2.0 engine, init_db, seed scripts
+│   │   ├── data/providers/     # Open-Meteo and weather provider adapters
+│   │   ├── jobs/               # APScheduler ingestion & live cycle workers
+│   │   ├── ml/                 # HydrologicalBaselineModel & FloodPredictionModel interface
+│   │   ├── models/             # Region, Observation, Prediction ORM models
+│   │   ├── schemas/            # Pydantic v2 response schemas
+│   │   └── services/           # Prediction, ingestion, derived features, risk
+│   ├── tests/                  # Pytest suite (332 passed, 27 skipped)
+│   └── requirements.txt
 ├── frontend/
+│   ├── scripts/                # Production mock-import & copy guards
 │   ├── src/
-│   │   ├── App.tsx                      # Command dashboard master view
-│   │   ├── components/                  # Mapbox GIS, telemetry HUD, alerts, simulator
-│   │   ├── api/                         # Backend client integration hooks
-│   │   ├── types.ts                     # TypeScript domain models
-│   │   └── index.css                    # Tailwind CSS v4 styles
-│   ├── package.json
-│   └── vite.config.ts
-│
-├── data/                                # Spatial boundary GeoJSONs & sector datasets
-├── docs/                                # Architecture & ML data contracts
-└── README.md
+│   │   ├── api/                # Canonical /api/v1 client, freshness & clock skew helpers
+│   │   ├── components/         # MapLibre AssamMap, PublicRiskHero, views, data-state boundaries
+│   │   ├── copy/               # Single source of truth for public copy & helplines
+│   │   ├── hooks/              # Device capability, reduced motion, scroll reveal hooks
+│   │   └── lib/                # Centralized risk-tier tokens & region adapters
+│   └── package.json
+├── data/                       # Assam spatial coordinates and reference datasets
+├── docs/                       # Architecture and ML contract notes
+├── models/                     # Model artifacts & metadata
+├── assets/readme/              # README vector graphics
+└── render.yaml                 # Render deployment blueprint for backend API
 ```
 
 ---
 
-## 🔮 ML Integration Roadmap
+## Roadmap & Contributors
 
-| Milestone | Status | Description |
-| :--- | :---: | :--- |
-| **Foundation & Architecture** | ✅ | FastAPI core, resilient PostgreSQL persistence, health probes, test suite |
-| **Canonical Assam Sectors** | ✅ | 180 Revenue Circles mapped across 35 districts with GeoJSON coordinates |
-| **Automated Live Ingestion** | ✅ | Open-Meteo & river gauge integration with atomic database UPSERTs |
-| **Operational Orchestration** | ✅ | Periodic 60-min ingestion and region-wide prediction cycle worker |
-| **Interactive Geospatial HUD**| ✅ | React 19 + Leaflet command center with canonical prediction inspectors |
-| **Production ML Model** | 🔄 | Swappable interface ready (`FloodPredictionModel`); awaiting ONNX artifact export |
+- **Completed:** FastAPI canonical `/api/v1` surface, 180-circle Assam geography, Open-Meteo ingestion + APScheduler cycle, MapLibre GL dashboard with server-time freshness and explicit `NO_DATA`/`EXPIRED` states.
+- **In Progress:** Integrating trained ML model artifacts (`models/`) behind `PREDICTION_MODE=ml`, plus verified longitudinal observation, impact/shelter GIS, and official alert broadcast contracts.
 
-> [!NOTE]
-> The current production deployment uses `HydrologicalBaselineModel` (`baseline-v1`). The backend architecture is fully equipped with dependency injection: when the ML engineering team completes training on satellite precipitation radar and hydrological time-series datasets, the model can be hot-swapped into `get_prediction_service()` with zero downtime.
-
----
-
-## 👥 Team Structure (Smart India Hackathon 2026)
-
-- **ML & Hydrology Engineers**: Environmental feature engineering, river gauge modeling, inference contract validation.
-- **Backend Engineer**: FastAPI architecture, external provider pipelines, atomic persistence, and REST endpoints.
-- **Frontend & GIS Engineer**: Geospatial dashboard, MapLibre centroid markers, live telemetry visualization, and public-facing risk UX.
-
----
-
-## 👨‍💻 Created by
-
-- Archana Leua
-- Dhruti Solanki
-- Dhruv Padiya
-- Digpalsinh Solanki
-- Divy Kachhiya
-- Himay Dave
-
-## 📄 License
-
-The dashboard uses MapLibre with a custom no-tile themed background and 180 real Assam revenue-circle centroid markers from GeoJSON coordinates. It does not claim polygon micro-sectors, Mapbox, or external map tiles. A future vetted boundary file can be added to `frontend/public/data/assam-boundary.geojson` with its source and license documented as an indicative boundary.
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Built for **Smart India Hackathon 2026** by Archana Leua, Dhruti Solanki, Dhruv Padiya, Digpalsinh Solanki, Divy Kachhiya, and Himay Dave.
