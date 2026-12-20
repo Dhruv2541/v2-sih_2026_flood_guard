@@ -434,6 +434,12 @@ p {
 .assam-map__briefing-button { min-height: 44px; margin: .75rem; padding: .65rem 1rem; border: 1px solid var(--border-strong); border-radius: .75rem; background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer; }
 .fg-briefing-highlight { animation: fg-briefing-highlight 1.4s ease both; }
 @keyframes fg-briefing-highlight { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); } 25% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: fg-theme-reveal 420ms ease both; clip-path: circle(0 at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%)); }
+@keyframes fg-theme-reveal { to { clip-path: circle(150% at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%)); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) { animation: none; clip-path: none; }
+}
 @supports (animation-timeline: view()) {
   .fg-pipeline-line { transform: scaleX(0); animation: fg-pipeline-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
   @keyframes fg-pipeline-draw { to { transform: scaleX(1); } }

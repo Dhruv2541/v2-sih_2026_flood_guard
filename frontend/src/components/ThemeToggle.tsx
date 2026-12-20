@@ -7,7 +7,14 @@ export const ThemeToggle: React.FC<{ compact?: boolean }> = ({ compact = false }
   const isDark = resolvedTheme === 'dark';
 
   const handleToggle = () => {
-    setTheme(isDark ? 'light' : 'dark');
+    const nextTheme = isDark ? 'light' : 'dark';
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const transitionDocument = document as Document & { startViewTransition?: (update: () => void) => unknown };
+    if (!reduced && transitionDocument.startViewTransition) {
+      transitionDocument.startViewTransition(() => setTheme(nextTheme));
+    } else {
+      setTheme(nextTheme);
+    }
   };
 
   return (

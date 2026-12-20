@@ -199,7 +199,22 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
     });
     map.on('error', () => setFailed(true));
     return () => { window.cancelAnimationFrame(revealFrame); window.cancelAnimationFrame(pulseFrame); window.clearTimeout(revealFrame); window.clearTimeout(pulseFrame); window.clearTimeout(revealFallback); map.remove(); mapRef.current = null; };
-  }, [theme, variant, listMode, prefersReducedMotion, tier, isPageVisible]);
+  }, [variant, listMode, prefersReducedMotion, tier, isPageVisible]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    const background = map.getLayer('background');
+    if (background) map.setPaintProperty('background', 'background-color', theme === 'dark' ? '#081a2b' : '#e7eef5');
+    if (map.getLayer('regions-selected-ring')) map.setPaintProperty('regions-selected-ring', 'circle-stroke-color', theme === 'dark' ? '#7dd3fc' : '#0369a1');
+    if (map.getLayer('regions-pulse')) map.setPaintProperty('regions-pulse', 'circle-stroke-color', colors.CRITICAL);
+    if (map.getLayer('regions-no-data-ring')) map.setPaintProperty('regions-no-data-ring', 'circle-stroke-color', colors.NO_DATA);
+    if (map.getLayer('regions-expired-ring')) map.setPaintProperty('regions-expired-ring', 'circle-stroke-color', colors.EXPIRED);
+    (Object.entries(colors) as Array<[DisplayTier, string]>).forEach(([markerTier, color]) => {
+      const id = `marker-${markerTier.toLowerCase()}`;
+      if (map.hasImage(id)) map.updateImage(id, markerImage(markerTier, color));
+    });
+  }, [theme, colors]);
 
   useEffect(() => { const source = mapRef.current?.getSource('assam-centroids') as GeoJSONSource | undefined; if (source) source.setData(featureCollection(filtered, activeTiers)); }, [filtered, activeTiers]);
   useEffect(() => {
