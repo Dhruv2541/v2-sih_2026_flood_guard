@@ -19,7 +19,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 
 interface FloodGuardBrandTextProps {
   className?: string;
@@ -73,7 +73,7 @@ export const FloodGuardBrandText: React.FC<FloodGuardBrandTextProps> = ({
       style={{ verticalAlign: 'baseline' }}
     >
       {/* ── Primary text — carries the reveal animation ────────────────────── */}
-      <motion.span
+      <m.span
         className="font-heading font-extrabold text-lg sm:text-xl text-[#0b1c30] dark:text-slate-100 group-hover:text-[#006398] dark:group-hover:text-sky-400 transition-colors select-none"
         style={{
           // letterSpacing is animated via style, not a Tailwind class, so Framer
@@ -112,11 +112,11 @@ export const FloodGuardBrandText: React.FC<FloodGuardBrandTextProps> = ({
         }
       >
         FLOODGUARD
-      </motion.span>
+      </m.span>
 
       {/* ── Shimmer sweep — cyan→blue gradient that slides across the letters ── */}
       {showShimmer && (
-        <motion.span
+        <m.span
           aria-hidden="true"
           className="absolute inset-0 inline-block font-heading font-extrabold text-lg sm:text-xl select-none pointer-events-none"
           style={{
@@ -140,7 +140,7 @@ export const FloodGuardBrandText: React.FC<FloodGuardBrandTextProps> = ({
           }}
         >
           FLOODGUARD
-        </motion.span>
+        </m.span>
       )}
     </span>
   );

@@ -3,11 +3,9 @@ import {
   Home,
   Map,
   Bell,
-  History,
   Menu,
   X,
   Activity,
-  BarChart3,
   Info,
   PhoneCall,
   ChevronRight,
@@ -25,6 +23,7 @@ interface NavbarProps {
   onCheckMyRisk: () => void;
   onSearchSelect?: (sectorId: string) => void;
   databaseOffline?: boolean;
+  onOpenSafetyGuide: () => void;
 }
 
 interface PrimaryNavItem {
@@ -38,6 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   onCheckMyRisk,
   databaseOffline = false,
+  onOpenSafetyGuide,
 }) => {
   const [isAlertDrawerOpen, setIsAlertDrawerOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -86,7 +86,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const primaryNavItems: PrimaryNavItem[] = [
     { id: 'overview', label: 'Home', icon: Home },
     { id: 'map', label: 'Risk Map', icon: Map },
-    { id: 'historical', label: 'History', icon: History },
   ];
 
   const secondaryNavItems = [
@@ -103,20 +102,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       icon: Info,
       desc: 'Open-Meteo pipeline & risk thresholds',
       live: true,
-    },
-    {
-      id: 'impact',
-      label: 'Impact & Exposure',
-      icon: BarChart3,
-      desc: 'Pending verified GIS & shelter dataset',
-      live: false,
-    },
-    {
-      id: 'simulation',
-      label: 'Scenario Simulation',
-      icon: Sliders,
-      desc: 'Pending backend simulation endpoint',
-      live: false,
     },
   ];
 
@@ -350,14 +335,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--surface)]/95 border-t border-[var(--border)] safe-area-bottom shadow-[0_-6px_24px_-12px_rgba(2,6,23,0.28)]"
       >
         <div className="grid grid-cols-4 gap-1 px-2 py-1">
-          {primaryNavItems.map((item) => {
+          {[
+            ...primaryNavItems,
+            { id: 'safety', label: 'Safety', icon: ShieldAlert },
+            { id: 'methodology', label: 'How it works', icon: Info },
+          ].map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNavClick(item.id)}
+                onClick={() => item.id === 'safety' ? onOpenSafetyGuide() : handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative min-h-[48px] py-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors cursor-pointer ${
                   isActive

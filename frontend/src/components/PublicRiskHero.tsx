@@ -16,7 +16,7 @@ import { getRiskLevelConfig } from '../lib/riskLevelConfig';
 import { RiskStatusAnimation } from './RiskStatusAnimation';
 import { RiskThresholdMeter } from './RiskThresholdMeter';
 import { copy } from '../copy/en';
-import { m } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useDeviceCapability } from '../hooks/useDeviceCapability';
 
 const AssamMap = lazy(() => import('./AssamMap').then((m) => ({ default: m.AssamMap })));
@@ -201,8 +201,8 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
           {/* Left Thesis & Direct Entry (Columns 1–5) */}
           <m.div
             className="lg:col-span-5 space-y-5"
-            initial={motionEnabled ? { opacity: 0, y: 18 } : false}
-            animate={{ opacity: 1, y: 0 }}
+            initial={motionEnabled ? { y: 18 } : false}
+            animate={{ y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           >
             <div
@@ -233,8 +233,8 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                 <m.span
                   key={word}
                   className="mr-[0.22em] inline-block"
-                  initial={motionEnabled ? { opacity: 0, y: 18 } : false}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={motionEnabled ? { y: 18 } : false}
+                  animate={{ y: 0 }}
                   transition={{ duration: 0.45, delay: motionEnabled ? 0.16 + index * 0.055 : 0, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {word}
@@ -312,8 +312,8 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
           {/* Right Signature Visual Showcase (Columns 6–12) */}
           <m.div
             className="lg:col-span-7 space-y-4"
-            initial={motionEnabled ? { opacity: 0 } : false}
-            animate={{ opacity: 1 }}
+            initial={motionEnabled ? { y: 12 } : false}
+            animate={{ y: 0 }}
             transition={{ duration: 0.8, delay: 0.18, ease: 'easeOut' }}
           >
             <Suspense fallback={<div className="assam-map__placeholder" role="status">{copy.notices.mapLoading}</div>}>

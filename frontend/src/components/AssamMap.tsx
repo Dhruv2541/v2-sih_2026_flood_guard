@@ -58,6 +58,21 @@ function effectiveTier(p: CanonicalMapPrediction): DisplayTier {
 type DisplayTier = CanonicalRiskTier | 'EXPIRED';
 type DisplayPrediction = CanonicalMapPrediction & { risk_level: DisplayTier };
 
+export type ScreenPoint = { x: number; y: number };
+export type ScreenFeature<T extends { region_id?: string }> = { feature: T; point: ScreenPoint };
+
+/** Pick the closest rendered feature inside the forgiving touch target. */
+export function pickNearestFeature<T extends { region_id?: string }>(
+  features: ScreenFeature<T>[],
+  pointer: ScreenPoint,
+  maxDistance = 22,
+): T | null {
+  return features
+    .map(({ feature, point }) => ({ feature, distance: Math.hypot(point.x - pointer.x, point.y - pointer.y) }))
+    .filter(({ distance }) => distance <= maxDistance)
+    .sort((a, b) => a.distance - b.distance || (a.feature.region_id ?? '').localeCompare(b.feature.region_id ?? ''))[0]?.feature ?? null;
+}
+
 export function AssamMap({ predictions, variant: variantProp = 'full', compact, selectedRegionId, onSelectRegion, onOpenPredictionRecord, height }: AssamMapProps) {
   const variant = compact ? 'compact' : variantProp;
   const { theme } = useTheme();
@@ -122,12 +137,12 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
           [[point.x - 22, point.y - 22], [point.x + 22, point.y + 22]],
           { layers: ['regions-hit'] },
         );
-        const nearest = nearby.map((feature) => {
+        const nearest = pickNearestFeature(nearby.map((feature) => {
           const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
           const projected = map.project(coordinates);
-          return { feature, distance: Math.hypot(projected.x - point.x, projected.y - point.y) };
-        }).sort((a, b) => a.distance - b.distance)[0];
-        const id = nearest?.feature.properties?.region_id ?? event.features?.[0]?.properties?.region_id;
+          return { feature: feature.properties as { region_id?: string }, point: projected };
+        }), point);
+        const id = nearest?.region_id ?? event.features?.[0]?.properties?.region_id;
         const found = visiblePredictions.find((p) => p.region_id === id);
         if (found) { setSelected(found); onSelectRegion?.(found); onOpenPredictionRecord?.(found.region_id); }
       });

@@ -15,7 +15,8 @@ import { DataState } from './components/data-state/types';
 import { LoadingState } from './components/data-state';
 import { CanonicalUnavailableView } from './components/CanonicalUnavailableView';
 import { copy } from './copy/en';
-import { LazyMotion, domAnimation } from 'motion/react';
+import { LazyMotion } from 'motion/react';
+const loadMotionFeatures = () => import('motion/react').then(({ domAnimation }) => domAnimation);
 
 const MethodologyView = lazy(() =>
   import('./components/MethodologyView').then((m) => ({ default: m.MethodologyView })),
@@ -170,7 +171,7 @@ export default function App() {
   }, [setActiveTab]);
 
   return (
-    <LazyMotion features={domAnimation}>
+    <LazyMotion features={loadMotionFeatures} strict>
     <div className="min-h-screen bg-[var(--background)] fg-telemetry-bg text-[var(--text-primary)] flex flex-col font-sans transition-colors duration-200 w-full max-w-full overflow-x-hidden min-w-0 pb-16 md:pb-0">
       <Navbar
         activeTab={activeTab}
@@ -178,6 +179,7 @@ export default function App() {
         onCheckMyRisk={handleCheckMyRisk}
         onSearchSelect={(regionId) => setSelectedBackendRegionId(regionId)}
         databaseOffline={databaseOffline}
+        onOpenSafetyGuide={() => setIsGuideOpen(true)}
       />
 
       {databaseOffline && (

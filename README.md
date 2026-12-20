@@ -161,6 +161,8 @@ copy .env.example .env   # On Linux/macOS: cp .env.example .env
 npm run dev
 ```
 
+`npm run dev` binds to localhost. Use `npm run dev:lan` only on a trusted network when another device must connect; for phone testing, prefer the Vercel Preview deployment.
+
 Open `http://localhost:3000` to interact with the Assam Flood Guard Command Dashboard.
 
 ---
