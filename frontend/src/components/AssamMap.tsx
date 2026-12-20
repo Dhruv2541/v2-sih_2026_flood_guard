@@ -33,9 +33,11 @@ const markerPalettes: Record<'dark' | 'light', Record<CanonicalRiskTier | 'EXPIR
 };
 
 function featureCollection(predictions: CanonicalMapPrediction[], visible: Set<string>) {
-  return { type: 'FeatureCollection' as const, features: predictions.filter((p) => visible.has(p.risk_level)).map((p) => ({
+  const visiblePredictions = predictions.filter((p) => visible.has(p.risk_level));
+  const maxDistance = Math.max(0.001, ...visiblePredictions.map((p) => Math.hypot(p.coordinates[0] - CENTER[0], p.coordinates[1] - CENTER[1])));
+  return { type: 'FeatureCollection' as const, features: visiblePredictions.map((p) => ({
     type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: p.coordinates },
-    properties: { ...p, freshness: p.freshness, marker_icon: p.risk_level === 'NO_DATA' ? 'marker-no-data' : p.freshness === 'expired' ? 'marker-expired' : `marker-${p.risk_level.toLowerCase()}`, label: p.risk_level === 'NO_DATA' ? 'No data' : p.freshness === 'expired' ? 'Expired' : p.risk_level },
+    properties: { ...p, freshness: p.freshness, reveal_ratio: Math.hypot(p.coordinates[0] - CENTER[0], p.coordinates[1] - CENTER[1]) / maxDistance, marker_icon: p.risk_level === 'NO_DATA' ? 'marker-no-data' : p.freshness === 'expired' ? 'marker-expired' : `marker-${p.risk_level.toLowerCase()}`, label: p.risk_level === 'NO_DATA' ? 'No data' : p.freshness === 'expired' ? 'Expired' : p.risk_level },
   })) };
 }
 
@@ -80,6 +82,7 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
   const colors = markerPalettes[theme === 'dark' ? 'dark' : 'light'];
   const mapNode = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const mapInViewRef = useRef(true);
   const [failed, setFailed] = useState(false);
   const [listMode, setListMode] = useState(false);
   const [query, setQuery] = useState('');
@@ -88,6 +91,13 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
   const visiblePredictions = useMemo<DisplayPrediction[]>(() => predictions.map((p) => ({ ...p, risk_level: effectiveTier(p) as DisplayTier })), [predictions]);
   const filtered = useMemo(() => visiblePredictions.filter((p) => activeTiers.has(p.risk_level) && (!query || `${p.region_name} ${p.district} ${p.region_id}`.toLowerCase().includes(query.toLowerCase()))), [visiblePredictions, activeTiers, query]);
   const clockSkewed = predictions.some((p) => (p.device_clock_skew_minutes ?? 0) > 5);
+
+  useEffect(() => {
+    if (!mapNode.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => { mapInViewRef.current = entry.isIntersecting; }, { threshold: 0.05 });
+    observer.observe(mapNode.current);
+    return () => observer.disconnect();
+  }, [listMode]);
 
   useEffect(() => {
     if (!mapNode.current || mapRef.current || listMode) return;
@@ -106,17 +116,46 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
       return;
     }
     mapRef.current = map;
+    let revealFrame = 0;
+    let pulseFrame = 0;
+    let revealFallback = 0;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('load', () => {
       map.addSource('assam-centroids', { type: 'geojson', data: featureCollection(filtered, activeTiers) });
       (Object.entries(colors) as Array<[DisplayTier, string]>).forEach(([tier, color]) => { const id = `marker-${tier.toLowerCase()}`; if (!map.hasImage(id)) map.addImage(id, markerImage(tier, color)); });
       map.addLayer({ id: 'regions-hit', type: 'circle', source: 'assam-centroids', paint: { 'circle-radius': variant === 'compact' ? 13 : 16, 'circle-color': '#000000', 'circle-opacity': 0 } });
-      map.addLayer({ id: 'regions-shapes', type: 'symbol', source: 'assam-centroids', layout: { 'icon-image': ['get', 'marker_icon'], 'icon-size': variant === 'compact' ? 0.72 : 0.9, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-pitch-alignment': 'viewport' }, paint: { 'icon-opacity': 0, 'icon-opacity-transition': { duration: 700 } } });
+      map.addLayer({ id: 'regions-shapes', type: 'symbol', source: 'assam-centroids', layout: { 'icon-image': ['get', 'marker_icon'], 'icon-size': variant === 'compact' ? 0.72 : 0.9, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-pitch-alignment': 'viewport' }, paint: { 'icon-opacity': ['case', ['<=', ['get', 'reveal_ratio'], 0], 1, 0] } });
+      map.addLayer({ id: 'regions-pulse', type: 'circle', source: 'assam-centroids', filter: ['any', ['==', ['get', 'risk_level'], 'HIGH'], ['==', ['get', 'risk_level'], 'CRITICAL']], paint: { 'circle-radius': 15, 'circle-color': 'transparent', 'circle-stroke-color': colors.CRITICAL, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 } });
       map.addLayer({ id: 'regions-no-data-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'risk_level'], 'NO_DATA'], paint: { 'circle-radius': 11, 'circle-color': 'transparent', 'circle-stroke-color': colors.NO_DATA, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0.9 } });
       map.addLayer({ id: 'regions-expired-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'risk_level'], 'EXPIRED'], paint: { 'circle-radius': 12, 'circle-color': 'transparent', 'circle-stroke-color': colors.EXPIRED, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0.9 } });
       map.addLayer({ id: 'regions-selected-ring', type: 'circle', source: 'assam-centroids', filter: ['==', ['get', 'region_id'], selectedRegionId ?? ''], paint: { 'circle-radius': 15, 'circle-color': 'transparent', 'circle-stroke-color': theme === 'dark' ? '#7dd3fc' : '#0369a1', 'circle-stroke-width': 3, 'circle-stroke-opacity': 1 } });
       if (!prefersReducedMotion && tier !== 'low' && isPageVisible) map.easeTo({ pitch: 25, bearing: 2, duration: 1200 });
-      window.setTimeout(() => { if (map.getLayer('regions-shapes')) map.setPaintProperty('regions-shapes', 'icon-opacity', 1); }, 40);
+      const revealStart = performance.now();
+      const revealMarkers = (now: number) => {
+        if (!map.getLayer('regions-shapes')) return;
+        const progress = Math.min(1, (now - revealStart) / 700);
+        map.setPaintProperty('regions-shapes', 'icon-opacity', ['case', ['<=', ['get', 'reveal_ratio'], progress], 1, 0]);
+        if (progress < 1 && !prefersReducedMotion && tier !== 'low' && isPageVisible && mapInViewRef.current) revealFrame = window.setTimeout(() => requestAnimationFrame(revealMarkers), 33) as unknown as number;
+      };
+      if (prefersReducedMotion || tier === 'low' || !isPageVisible) {
+        map.setPaintProperty('regions-shapes', 'icon-opacity', 1);
+      } else {
+        revealFrame = requestAnimationFrame(revealMarkers);
+        revealFallback = window.setTimeout(() => { if (map.getLayer('regions-shapes')) map.setPaintProperty('regions-shapes', 'icon-opacity', 1); }, 1500);
+      }
+      const pulseStart = performance.now();
+      const pulse = (now: number) => {
+        if (!map.getLayer('regions-pulse')) return;
+        if (!document.hidden && isPageVisible && tier !== 'low' && !prefersReducedMotion && mapInViewRef.current) {
+          const phase = ((now - pulseStart) % 2400) / 2400;
+          map.setPaintProperty('regions-pulse', 'circle-radius', 12 + phase * 16);
+          map.setPaintProperty('regions-pulse', 'circle-stroke-opacity', 0.42 * (1 - phase));
+        } else {
+          map.setPaintProperty('regions-pulse', 'circle-stroke-opacity', 0);
+        }
+        pulseFrame = window.setTimeout(() => requestAnimationFrame(pulse), 33) as unknown as number;
+      };
+      if (!prefersReducedMotion && tier !== 'low' && isPageVisible) pulseFrame = requestAnimationFrame(pulse);
       let tooltip: maplibregl.Popup | null = null;
       map.on('mouseenter', 'regions-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', 'regions-hit', () => { map.getCanvas().style.cursor = ''; });
@@ -148,7 +187,7 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
       });
     });
     map.on('error', () => setFailed(true));
-    return () => { map.remove(); mapRef.current = null; };
+    return () => { window.cancelAnimationFrame(revealFrame); window.cancelAnimationFrame(pulseFrame); window.clearTimeout(revealFrame); window.clearTimeout(pulseFrame); window.clearTimeout(revealFallback); map.remove(); mapRef.current = null; };
   }, [theme, variant, listMode, prefersReducedMotion, tier, isPageVisible]);
 
   useEffect(() => { const source = mapRef.current?.getSource('assam-centroids') as GeoJSONSource | undefined; if (source) source.setData(featureCollection(filtered, activeTiers)); }, [filtered, activeTiers]);
