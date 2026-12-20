@@ -14,7 +14,7 @@ import { getCanonicalMapPredictions, getDatabaseHealth, CanonicalMapPrediction }
 import { DataState } from './components/data-state/types';
 import { LoadingState } from './components/data-state';
 import { CanonicalUnavailableView } from './components/CanonicalUnavailableView';
-import { copy } from './copy/en';
+import { copy, EMERGENCY_TEL } from './copy/en';
 import { LazyMotion } from 'motion/react';
 import { useDeviceCapability } from './hooks/useDeviceCapability';
 const loadMotionFeatures = () => import('motion/react').then(({ domAnimation }) => domAnimation);
@@ -104,6 +104,7 @@ export default function App() {
   const selectedBackendPrediction = selectedBackendRegionId
     ? mapPredictions.find((prediction) => prediction.region_id === selectedBackendRegionId) ?? null
     : null;
+  const districtCount = new Set(mapPredictions.map((prediction) => prediction.district).filter(Boolean)).size;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -171,7 +172,7 @@ export default function App() {
   }, []);
 
   const handleCallSeoc = () => {
-    window.location.href = 'tel:1070';
+    window.location.href = EMERGENCY_TEL;
   };
 
   const handleCallNumber = (num: string) => {
@@ -241,6 +242,8 @@ export default function App() {
             {/* Hybrid 3D Basin Hero, Live Search & Selected Circle Command Briefing */}
             <PublicRiskHero
               predictions={mapPredictions}
+              totalCircleCount={mapPredictions.length}
+              districtCount={districtCount}
               selectedRegionId={selectedBackendRegionId}
               onSelectRegion={setSelectedBackendRegionId}
               onViewRiskMap={() => setActiveTab('map')}
@@ -300,6 +303,8 @@ export default function App() {
             <BasinOverviewSections
               onOpenMethodology={() => setActiveTab('methodology')}
               activeCircleCount={mapPredictions.filter((item) => item.has_prediction).length}
+              totalCircleCount={mapPredictions.length}
+              districtCount={districtCount}
             />
 
             {/* Preparedness Protocols & SEOC Emergency Action */}

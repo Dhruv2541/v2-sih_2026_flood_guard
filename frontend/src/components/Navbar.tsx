@@ -16,6 +16,7 @@ import {
 import { ThemeToggle } from './ThemeToggle';
 import { Logo } from './Logo';
 import { FloodGuardBrandReveal } from './FloodGuardBrandReveal';
+import { EMERGENCY_NUMBER, EMERGENCY_TEL } from '../copy/en';
 
 interface NavbarProps {
   activeTab: string;
@@ -489,11 +490,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               <a
-                href="tel:1070"
+                href={EMERGENCY_TEL}
                 className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-colors"
               >
                 <PhoneCall className="w-4 h-4" aria-hidden="true" />
-                <span>Call State Emergency: 1070</span>
+                <span>Call State Emergency: {EMERGENCY_NUMBER}</span>
               </a>
             </div>
           </div>

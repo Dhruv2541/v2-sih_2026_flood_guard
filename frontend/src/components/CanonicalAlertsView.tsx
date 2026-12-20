@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CanonicalMapPrediction } from '../api/canonical';
 import { getRiskLevelConfig } from '../lib/riskLevelConfig';
+import { EMERGENCY_NUMBER, EMERGENCY_TEL } from '../copy/en';
 
 interface CanonicalAlertsViewProps {
   predictions: CanonicalMapPrediction[];
@@ -66,11 +67,11 @@ export const CanonicalAlertsView: React.FC<CanonicalAlertsViewProps> = ({
             <span>Open live risk map</span>
           </button>
           <a
-            href="tel:1070"
+            href={EMERGENCY_TEL}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-red-300/80 dark:border-red-500/35 bg-red-50/80 dark:bg-red-950/30 px-4 py-2 text-sm font-semibold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/50 transition-colors"
           >
             <PhoneCall className="w-4 h-4" aria-hidden="true" />
-            <span>SEOC Helpline: 1070</span>
+            <span>SEOC Helpline: {EMERGENCY_NUMBER}</span>
           </a>
         </div>
       </div>

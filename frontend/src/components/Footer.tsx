@@ -1,5 +1,6 @@
 import React from 'react';
 import { Info, PhoneCall, ShieldCheck } from 'lucide-react';
+import { EMERGENCY_NUMBER, EMERGENCY_TEL, EMERGENCY_LABEL } from '../copy/en';
 
 interface FooterProps {
   onOpenMethodology: () => void;
@@ -42,13 +43,13 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
             <ul className="space-y-2 text-[var(--text-secondary)]">
               <li className="flex items-center justify-between border-b border-[var(--border)] pb-1.5 gap-2">
-                <span className="truncate">State EOC Assam (SEOC):</span>
+                <span className="truncate">{EMERGENCY_LABEL}:</span>
                 <a
-                  href="tel:1070"
+                  href={EMERGENCY_TEL}
                   className="inline-flex items-center gap-1 font-mono font-bold text-red-600 dark:text-red-400 hover:underline flex-shrink-0 tabular-nums"
                 >
                   <PhoneCall className="w-3 h-3" aria-hidden="true" />
-                  1070 / 1079
+                  {EMERGENCY_NUMBER}
                 </a>
               </li>
               <li className="flex items-center justify-between border-b border-[var(--border)] pb-1.5 gap-2">

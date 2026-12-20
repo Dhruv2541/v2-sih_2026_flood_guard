@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertOctagon, BookOpen, PhoneCall, TriangleAlert } from 'lucide-react';
 import { CanonicalMapPrediction } from '../api/canonical';
+import { EMERGENCY_NUMBER } from '../copy/en';
 
 interface AlertDirectiveBannerProps {
   prediction: CanonicalMapPrediction;
@@ -76,7 +77,7 @@ export const AlertDirectiveBanner: React.FC<AlertDirectiveBannerProps> = ({
             </h2>
 
             <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-3xl">
-              Based on the latest persisted backend model estimate. Automated SMS or official alert dispatch is not connected — verify local ASDMA advisories and contact State EOC (1070) if assistance is needed.
+              Based on the latest backend model estimate. Automated SMS or official alert dispatch is not connected - verify local ASDMA advisories and contact State EOC ({EMERGENCY_NUMBER}) if assistance is needed.
             </p>
           </div>
         </div>
@@ -91,7 +92,7 @@ export const AlertDirectiveBanner: React.FC<AlertDirectiveBannerProps> = ({
             }`}
           >
             <PhoneCall aria-hidden="true" className="w-4 h-4" />
-            <span>Call SEOC 1070</span>
+            <span>Call SEOC {EMERGENCY_NUMBER}</span>
           </button>
 
           <button

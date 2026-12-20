@@ -1,4 +1,7 @@
 /** Single source of truth for static public-facing copy. */
+export const EMERGENCY_NUMBER = '1070';
+export const EMERGENCY_TEL = `tel:${EMERGENCY_NUMBER}`;
+export const EMERGENCY_LABEL = 'State Emergency Operations Centre';
 export const copy = {
   risk: {
     low: 'Conditions are currently calm. Continue normal preparation and check again before heavy rain.',
@@ -11,12 +14,12 @@ export const copy = {
     title: 'What to do now',
     moveEarly: 'Prepare to move early if water levels rise or officials issue instructions.',
     avoidWater: 'Never walk or drive through moving floodwater.',
-    emergency: 'For emergency support, contact your local authorities or call 1070.',
+    emergency: `For emergency support, contact your local authorities or call ${EMERGENCY_NUMBER}.`,
   },
   notices: {
     sampleData: 'Sample data — for interface demonstration only.',
     backendUnavailable: 'Live flood intelligence is temporarily unavailable. Try again shortly.',
-    expired: 'This forecast is out of date. Check official sources or call 1070.',
+    expired: `This forecast is out of date. Check official sources or call ${EMERGENCY_NUMBER}.`,
     deviceClock: 'Your device clock looks wrong. FloodGuard is using server time.',
     noData: 'This circle has no usable persisted prediction yet.',
     modelEstimate: 'Model estimate, not an official government warning.',

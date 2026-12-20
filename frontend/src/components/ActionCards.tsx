@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Droplets, Phone, ShieldAlert } from 'lucide-react';
 import { EMERGENCY_CONTACTS } from '../data/emergencyGuides';
+import { EMERGENCY_NUMBER } from '../copy/en';
 import { useProgressiveReveal } from '../hooks/useProgressiveReveal';
 
 interface ActionCardsProps {
@@ -81,11 +82,11 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
           </div>
           <button
             type="button"
-            onClick={() => onCallNumber('1070')}
+            onClick={() => onCallNumber(EMERGENCY_NUMBER)}
             className="mt-6 flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-semibold text-white transition-colors cursor-pointer"
           >
             <Phone className="w-4 h-4" aria-hidden="true" />
-            <span>Call SEOC 1070</span>
+            <span>Call SEOC {EMERGENCY_NUMBER}</span>
           </button>
         </aside>
       </div>

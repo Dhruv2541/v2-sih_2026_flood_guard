@@ -5,6 +5,8 @@ import { useProgressiveReveal } from '../hooks/useProgressiveReveal';
 interface BasinOverviewSectionsProps {
   onOpenMethodology: () => void;
   activeCircleCount: number;
+  totalCircleCount: number;
+  districtCount: number;
 }
 
 const PIPELINE_STEPS = [
@@ -33,6 +35,8 @@ detail: 'The FastAPI rule-based hydrological baseline computes flood probability
 export const BasinOverviewSections: React.FC<BasinOverviewSectionsProps> = ({
   onOpenMethodology,
   activeCircleCount,
+  totalCircleCount,
+  districtCount,
 }) => {
   const pipelineReveal = useProgressiveReveal<HTMLElement>();
   return (
@@ -86,13 +90,13 @@ export const BasinOverviewSections: React.FC<BasinOverviewSectionsProps> = ({
         <div>
           <dt className="text-xs font-medium text-[var(--text-muted)]">Predicted circles live</dt>
           <dd className="mt-1 font-heading text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tabular-nums">
-            {activeCircleCount > 0 ? `${activeCircleCount} / 180` : '180'}
+            {activeCircleCount > 0 ? `${activeCircleCount} / ${totalCircleCount || '—'}` : (totalCircleCount || '—')}
           </dd>
         </div>
         <div>
           <dt className="text-xs font-medium text-[var(--text-muted)]">Districts covered</dt>
           <dd className="mt-1 font-heading text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tabular-nums">
-            35
+            {districtCount || '—'}
           </dd>
         </div>
         <div>

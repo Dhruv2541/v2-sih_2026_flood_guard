@@ -28,6 +28,8 @@ interface PublicRiskHeroProps {
   onViewRiskMap: () => void;
   onViewPredictions: () => void;
   onRetry?: () => void;
+  totalCircleCount: number;
+  districtCount: number;
   dataState: 'LOADING' | 'SUCCESS' | 'EMPTY' | 'ERROR' | 'BACKEND_UNAVAILABLE';
 }
 
@@ -78,6 +80,8 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
   onViewRiskMap,
   onViewPredictions,
   onRetry,
+  totalCircleCount,
+  districtCount,
   dataState,
 }) => {
   const [query, setQuery] = useState('');
@@ -286,7 +290,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
             </h1>
 
             <p className="max-w-[44ch] text-base sm:text-[1.0625rem] leading-relaxed text-[var(--text-secondary)]">
-              Check risk across 180 Assam circles before water rises.
+              Check risk across {totalCircleCount || 'available'} Assam circles before water rises.
             </p>
 
             <div id="circle-lookup-band" className="relative rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-2 shadow-[var(--shadow-md)]">
@@ -349,8 +353,8 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
             </div>
 
             <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[var(--text-muted)]">
-              <span>180 Assam revenue circles</span>
-              <span>35 monitored districts</span>
+                <span>{totalCircleCount || '—'} Assam revenue circles</span>
+                <span>{districtCount || '—'} monitored districts</span>
               <span>Backend-verified risk tiers</span>
             </div>
           </m.div>

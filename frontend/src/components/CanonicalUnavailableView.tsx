@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Database, Map, PhoneCall, Radio, ShieldCheck } from 'lucide-react';
+import { EMERGENCY_NUMBER, EMERGENCY_TEL } from '../copy/en';
 
 interface CanonicalUnavailableViewProps {
   title: string;
@@ -52,11 +53,11 @@ export const CanonicalUnavailableView: React.FC<CanonicalUnavailableViewProps> =
               </button>
             )}
             <a
-              href="tel:1070"
+              href={EMERGENCY_TEL}
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-hover)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors"
             >
               <PhoneCall className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
-              <span>Emergency Helpline: 1070</span>
+              <span>Emergency Helpline: {EMERGENCY_NUMBER}</span>
             </a>
           </div>
         </div>
