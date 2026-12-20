@@ -387,7 +387,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Slide-Over Menu Drawer (Secondary Analytics, Display Theme & Emergency) */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 md:hidden bg-slate-950/65 flex justify-end"
+          className="fixed inset-0 z-50 md:hidden bg-[var(--background)]/80 flex justify-end"
           onClick={() => setIsMobileMenuOpen(false)}
           role="dialog"
           aria-modal="true"
@@ -491,7 +491,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <a
                 href={EMERGENCY_TEL}
-                className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-colors"
+                className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[var(--risk-critical)] hover:opacity-90 text-[var(--text-inverse)] font-semibold text-xs transition-colors"
               >
                 <PhoneCall className="w-4 h-4" aria-hidden="true" />
                 <span>Call State Emergency: {EMERGENCY_NUMBER}</span>

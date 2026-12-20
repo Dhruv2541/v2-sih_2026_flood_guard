@@ -46,7 +46,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <span className="truncate">{EMERGENCY_LABEL}:</span>
                 <a
                   href={EMERGENCY_TEL}
-                  className="inline-flex items-center gap-1 font-mono font-bold text-red-600 dark:text-red-400 hover:underline flex-shrink-0 tabular-nums"
+                  className="inline-flex items-center gap-1 font-mono font-bold text-[var(--risk-critical)] hover:underline flex-shrink-0 tabular-nums"
                 >
                   <PhoneCall className="w-3 h-3" aria-hidden="true" />
                   {EMERGENCY_NUMBER}

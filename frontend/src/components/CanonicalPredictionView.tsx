@@ -248,7 +248,7 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
 
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-recessed)] p-5">
             <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-              <Clock3 className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <Clock3 className="h-4 w-4 text-[var(--risk-moderate)]" aria-hidden="true" />
               <span>Hydrograph &amp; SHAP Attribution Pending</span>
             </div>
             <p className="mt-2.5 text-sm leading-6 text-[var(--text-secondary)]">
@@ -257,7 +257,7 @@ export const CanonicalPredictionView: React.FC<CanonicalPredictionViewProps> = (
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)] px-1">
-            <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-[var(--risk-low)]" aria-hidden="true" />
             <span>Backend risk classification is authoritative.</span>
           </div>
         </div>

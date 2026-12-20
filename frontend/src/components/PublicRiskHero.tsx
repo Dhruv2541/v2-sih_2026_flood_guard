@@ -259,10 +259,10 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
               <span
                 className={`w-2 h-2 rounded-full flex-shrink-0 ${
                   telemetryStatus === 'online'
-                    ? 'bg-teal-500'
+                    ? 'bg-[var(--risk-low)]'
                     : telemetryStatus === 'loading'
-                    ? 'bg-sky-500 motion-safe:animate-pulse'
-                    : 'bg-amber-500'
+                    ? 'bg-[var(--accent)] motion-safe:animate-pulse'
+                    : 'bg-[var(--risk-moderate)]'
                 }`}
                 aria-hidden="true"
               />
@@ -385,9 +385,9 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] py-3">
                 {(
                   [
-                    ['Predicted', animatedPredicted, 'text-sky-700 dark:text-sky-300'],
-                    ['Elevated', animatedElevated, 'text-orange-600 dark:text-orange-400'],
-                    ['No data', animatedNoData, 'text-slate-600 dark:text-slate-300'],
+                    ['Predicted', animatedPredicted, 'text-[var(--accent)]'],
+                    ['Elevated', animatedElevated, 'text-[var(--risk-high)]'],
+                    ['No data', animatedNoData, 'text-[var(--text-secondary)]'],
                     ['Expired', animatedExpired, 'text-violet-700 dark:text-violet-300'],
                   ] as const
                 ).map(([label, count, colorClass]) => (
@@ -423,7 +423,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                   )}
                   <a
                     href="tel:1070"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-3.5 text-xs font-semibold text-white transition-colors"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--risk-critical)] hover:opacity-90 px-3.5 text-xs font-semibold text-[var(--text-inverse)] transition-colors"
                   >
                     <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Call 1070</span>

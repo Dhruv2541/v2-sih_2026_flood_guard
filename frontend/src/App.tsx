@@ -213,13 +213,13 @@ export default function App() {
       {databaseOffline && (
         <div
           role="status"
-          className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-sm text-amber-900 dark:text-amber-200"
+          className="border-b border-[var(--risk-moderate-border)] bg-[var(--risk-moderate-bg)] px-4 py-2 text-center text-sm text-[var(--text-primary)]"
         >
           {copy.notices.databaseOffline}
         </div>
       )}
       {refreshFailure && lastSuccessfulRefresh && (
-        <div role="status" className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-sm text-amber-900 dark:text-amber-200">
+        <div role="status" className="border-b border-[var(--risk-moderate-border)] bg-[var(--risk-moderate-bg)] px-4 py-2 text-center text-sm text-[var(--text-primary)]">
           Couldn't refresh. Showing data from {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(lastSuccessfulRefresh)}.
         </div>
       )}

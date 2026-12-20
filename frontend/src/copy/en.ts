@@ -2,6 +2,14 @@
 export const EMERGENCY_NUMBER = '1070';
 export const EMERGENCY_TEL = `tel:${EMERGENCY_NUMBER}`;
 export const EMERGENCY_LABEL = 'State Emergency Operations Centre';
+export const EMERGENCY_ALTERNATE_NUMBER = '1079';
+export const EMERGENCY_ALTERNATE_TEL = `tel:${EMERGENCY_ALTERNATE_NUMBER}`;
+export const EMERGENCY_DISTRICT_NUMBER = '1077';
+export const EMERGENCY_DISTRICT_TEL = `tel:${EMERGENCY_DISTRICT_NUMBER}`;
+export const EMERGENCY_DISTRICT_LABEL = 'District control room';
+export const EMERGENCY_NATIONAL_NUMBER = '112';
+export const EMERGENCY_NATIONAL_TEL = `tel:${EMERGENCY_NATIONAL_NUMBER}`;
+export const EMERGENCY_NATIONAL_LABEL = 'National emergency';
 export const copy = {
   risk: {
     low: 'Conditions are currently calm. Continue normal preparation and check again before heavy rain.',

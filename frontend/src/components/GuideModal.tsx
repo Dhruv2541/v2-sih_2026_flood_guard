@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Copy, Printer, Languages, Check, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { REGIONAL_GUIDES } from '../data/emergencyGuides';
+import { EMERGENCY_ALTERNATE_NUMBER, EMERGENCY_ALTERNATE_TEL, EMERGENCY_DISTRICT_LABEL, EMERGENCY_DISTRICT_NUMBER, EMERGENCY_DISTRICT_TEL, EMERGENCY_NATIONAL_LABEL, EMERGENCY_NATIONAL_NUMBER, EMERGENCY_NATIONAL_TEL, EMERGENCY_NUMBER, EMERGENCY_TEL } from '../copy/en';
 
 interface GuideModalProps {
   isOpen: boolean;
@@ -41,7 +42,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
       'DURING FLOOD:',
       ...currentGuide.during.map((item, idx) => `${idx + 1}. ${item}`),
       '',
-      'Assam SEOC 24/7 Helpline: 1070 / 1079',
+      `Assam SEOC 24/7 Helpline: ${EMERGENCY_NUMBER} / ${EMERGENCY_ALTERNATE_NUMBER}`,
     ].join('\n');
 
     try {
@@ -55,7 +56,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/70"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[var(--background)]/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby="guide-modal-title"
@@ -68,7 +69,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-[var(--border)] bg-[var(--surface-elevated)] gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#0b1727] dark:bg-sky-600 text-white flex items-center justify-center flex-shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] flex items-center justify-center flex-shrink-0">
               <Languages className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -105,7 +106,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
               aria-pressed={lang === l}
               className={`px-3.5 py-2 min-h-[44px] text-xs font-semibold rounded-xl transition-colors flex items-center justify-center cursor-pointer ${
                 lang === l
-                  ? 'bg-[#0b1727] dark:bg-sky-600 text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] border border-[var(--border)]'
               }`}
             >
@@ -123,7 +124,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
             <p className="text-xs text-[var(--text-muted)] mt-1 font-medium">{currentGuide.sub}</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-sky-500/8 border border-sky-500/25 space-y-3">
+          <div className="p-4 rounded-2xl bg-[var(--accent-muted)] border border-[var(--border-strong)] space-y-3">
             <div className="flex items-center gap-2 text-[var(--accent)] font-bold text-xs sm:text-sm uppercase tracking-wide">
               <ShieldAlert className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>
@@ -144,8 +145,8 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
             </ul>
           </div>
 
-          <div className="p-4 rounded-2xl bg-red-500/8 border border-red-500/25 space-y-3">
-            <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-bold text-xs sm:text-sm uppercase tracking-wide">
+          <div className="p-4 rounded-2xl bg-[var(--risk-critical-bg)] border border-[var(--risk-critical-border)] space-y-3">
+            <div className="flex items-center gap-2 text-[var(--risk-critical)] font-bold text-xs sm:text-sm uppercase tracking-wide">
               <AlertTriangle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>
                 {lang === 'assamese'
@@ -158,7 +159,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
             <ul className="space-y-2 text-xs sm:text-sm text-[var(--text-primary)]">
               {currentGuide.during.map((point, i) => (
                 <li key={i} className="flex items-start gap-2.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0 mt-2" aria-hidden="true" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--risk-critical)] flex-shrink-0 mt-2" aria-hidden="true" />
                   <span>{point}</span>
                 </li>
               ))}
@@ -167,9 +168,14 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
 
           <div className="p-3.5 bg-[var(--surface-recessed)] rounded-xl border border-[var(--border)] text-xs flex flex-wrap items-center justify-between font-mono gap-2">
             <span className="font-bold text-[var(--text-primary)]">Assam SEOC 24/7 Helpline:</span>
-            <a href="tel:1070" className="font-extrabold text-red-600 dark:text-red-400 text-sm hover:underline">
-              1070 / 1079
-            </a>
+            <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
+              <a href={EMERGENCY_TEL} className="min-h-[44px] inline-flex items-center font-extrabold text-[var(--risk-critical)] hover:underline">{EMERGENCY_NUMBER}</a>
+              <a href={EMERGENCY_ALTERNATE_TEL} className="min-h-[44px] inline-flex items-center font-semibold text-[var(--text-secondary)] hover:underline">Alternate state line {EMERGENCY_ALTERNATE_NUMBER}</a>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <a href={EMERGENCY_DISTRICT_TEL} className="min-h-[44px] inline-flex items-center rounded-lg border border-[var(--border)] px-3 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]">{EMERGENCY_DISTRICT_LABEL}: {EMERGENCY_DISTRICT_NUMBER}</a>
+            <a href={EMERGENCY_NATIONAL_TEL} className="min-h-[44px] inline-flex items-center rounded-lg border border-[var(--border)] px-3 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]">{EMERGENCY_NATIONAL_LABEL}: {EMERGENCY_NATIONAL_NUMBER}</a>
           </div>
         </div>
 
@@ -190,7 +196,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={handleCopyChecklist}
-              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[#0b1727] dark:bg-sky-600 text-white font-semibold hover:bg-[#152944] dark:hover:bg-sky-500 transition-colors cursor-pointer"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] font-semibold hover:bg-[var(--accent-bright)] transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
