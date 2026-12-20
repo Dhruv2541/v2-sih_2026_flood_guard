@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useProgressiveReveal } from '../hooks/useProgressiveReveal';
 
 interface BasinOverviewSectionsProps {
   onOpenMethodology: () => void;
@@ -33,6 +34,7 @@ export const BasinOverviewSections: React.FC<BasinOverviewSectionsProps> = ({
   onOpenMethodology,
   activeCircleCount,
 }) => {
+  const pipelineReveal = useProgressiveReveal<HTMLElement>();
   return (
     <section
       className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-16 sm:mt-24 w-full min-w-0"
@@ -62,7 +64,7 @@ export const BasinOverviewSections: React.FC<BasinOverviewSectionsProps> = ({
       </div>
 
       {/* Hairline-Separated 4-Stage Sequence (Zero Nested Card Grid) */}
-      <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] border-b border-[var(--border)]">
+      <ol ref={pipelineReveal.ref} className={`${pipelineReveal.revealClassName} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] border-b border-[var(--border)]`}>
         {PIPELINE_STEPS.map((item) => (
           <li key={item.step} className="py-6 sm:px-6 first:sm:pl-0 last:sm:pr-0 space-y-2">
             <div className="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Droplets, Phone, ShieldAlert } from 'lucide-react';
 import { EMERGENCY_CONTACTS } from '../data/emergencyGuides';
+import { useProgressiveReveal } from '../hooks/useProgressiveReveal';
 
 interface ActionCardsProps {
   onOpenGuideModal: () => void;
@@ -9,10 +10,12 @@ interface ActionCardsProps {
 
 export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCallNumber }) => {
   const emergency = EMERGENCY_CONTACTS[0];
+  const actionsReveal = useProgressiveReveal<HTMLElement>();
 
   return (
     <section
-      className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-16 sm:mt-24 w-full min-w-0"
+      ref={actionsReveal.ref}
+      className={`${actionsReveal.revealClassName} max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 mt-16 sm:mt-24 w-full min-w-0`}
       aria-labelledby="actions-heading"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">

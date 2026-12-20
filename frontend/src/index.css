@@ -426,6 +426,14 @@ p {
 .fg-data-state button[class*="bg-[#0b1727]"],
 .fg-data-state button[class*="bg-[#0b1c30]"] { background-color: var(--accent) !important; color: var(--accent-ink) !important; }
 
+/* Scroll reveals are progressive only; the default and reduced-motion states stay visible. */
+.fg-reveal { opacity: 1; transform: none; }
+.fg-reveal--hidden { opacity: 0; transform: translateY(16px); }
+.fg-reveal--revealed { opacity: 1; transform: translateY(0); transition: opacity 420ms ease, transform 420ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .fg-reveal, .fg-reveal--hidden, .fg-reveal--revealed { opacity: 1; transform: none; transition: none; }
+}
+
 .fg-interactive {
   transition: transform var(--motion-fast), box-shadow var(--motion-fast), border-color var(--motion-fast);
 }
