@@ -38,6 +38,39 @@ const formatTime = (value?: string | null) => {
   return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 };
 
+function useCountUp(value: number, enabled: boolean) {
+  const [display, setDisplay] = useState(value);
+  useEffect(() => {
+    if (!enabled) {
+      setDisplay(value);
+      return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / 650);
+      setDisplay(Math.round(value * (1 - Math.cos(progress * Math.PI)) / 2));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, enabled]);
+  return display;
+}
+
+function useMagneticButton(enabled: boolean) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const onPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!enabled || event.pointerType !== 'mouse' || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const x = Math.max(-4, Math.min(4, (event.clientX - (rect.left + rect.width / 2)) * 0.08));
+    const y = Math.max(-4, Math.min(4, (event.clientY - (rect.top + rect.height / 2)) * 0.08));
+    ref.current.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  const onPointerLeave = () => { if (ref.current) ref.current.style.transform = ''; };
+  return { ref, onPointerMove, onPointerLeave };
+}
+
 export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
   predictions,
   selectedRegionId,
@@ -52,9 +85,12 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
   const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [geoBusy, setGeoBusy] = useState(false);
+  const [shortcutPressed, setShortcutPressed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { tier, prefersReducedMotion, isPageVisible } = useDeviceCapability();
   const motionEnabled = !prefersReducedMotion && isPageVisible && tier !== 'low';
+  const locationMagnet = useMagneticButton(motionEnabled);
+  const mapMagnet = useMagneticButton(motionEnabled);
 
   const selected = predictions.find((item) => item.region_id === selectedRegionId) ?? null;
 
@@ -86,6 +122,8 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
     return {
       counts,
       predictedCount: predictions.length - counts.NO_DATA,
+      elevatedCount: counts.HIGH + counts.CRITICAL,
+      expiredCount: predictions.filter((item) => item.freshness === 'expired').length,
       latestTimestamp,
       modelVersion,
       watchlist,
@@ -104,18 +142,23 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
 
   const risk = selected ? getRiskLevelConfig(selected.risk_level, selected.has_prediction) : null;
   const RiskIcon = risk?.icon;
+  const isOffline = dataState === 'BACKEND_UNAVAILABLE' || dataState === 'ERROR';
+  const telemetryStatus =
+    dataState === 'LOADING' ? 'loading' : isOffline || dataState === 'EMPTY' ? 'offline' : 'online';
+  const animatedPredicted = useCountUp(summary.predictedCount, motionEnabled && telemetryStatus === 'online');
+  const animatedElevated = useCountUp(summary.elevatedCount, motionEnabled && telemetryStatus === 'online');
+  const animatedNoData = useCountUp(summary.counts.NO_DATA, motionEnabled && telemetryStatus === 'online');
+  const animatedExpired = useCountUp(summary.expiredCount, motionEnabled && telemetryStatus === 'online');
   const probability =
     selected && selected.has_prediction && selected.flood_probability !== null
       ? `${(selected.flood_probability * 100).toFixed(1)}%`
       : 'Unavailable';
-  const isOffline = dataState === 'BACKEND_UNAVAILABLE' || dataState === 'ERROR';
-  const telemetryStatus =
-    dataState === 'LOADING' ? 'loading' : isOffline || dataState === 'EMPTY' ? 'offline' : 'online';
-
   useEffect(() => {
     const onShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        setShortcutPressed(true);
+        window.setTimeout(() => setShortcutPressed(false), 180);
         setSearchOverlayOpen(true);
         inputRef.current?.focus();
         inputRef.current?.select();
@@ -266,16 +309,16 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                       <X className="h-4 w-4" />
                     </button>
                   )}
-                  <kbd className="hidden rounded border border-[var(--border)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)] sm:block">Ctrl K</kbd>
+                  <kbd className={`hidden rounded border border-[var(--border)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)] transition-transform sm:block ${shortcutPressed ? 'scale-95' : ''}`}>Ctrl K</kbd>
                 </div>
-                <button type="button" onClick={handleFindNearestCircle} className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-bright)] cursor-pointer whitespace-nowrap">
+                <button ref={locationMagnet.ref} onPointerMove={locationMagnet.onPointerMove} onPointerLeave={locationMagnet.onPointerLeave} type="button" onClick={handleFindNearestCircle} className="fg-interactive inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-bright)] cursor-pointer whitespace-nowrap">
                   <LocateFixed className={`h-4 w-4 ${geoBusy ? 'animate-spin' : ''}`} aria-hidden="true" />
                   <span>{geoBusy ? 'Locating…' : 'Use my location'}</span>
                 </button>
               </div>
               {geoMessage && <p className="px-2 pt-2 text-xs font-medium text-[var(--accent)]" role="status">{geoMessage}</p>}
               {(query || isFocused) && matches.length > 0 && (
-                <div className="absolute left-2 right-2 top-[calc(100%+8px)] z-40 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-2xl">
+                <m.div initial={motionEnabled ? { opacity: 0, y: -4 } : false} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }} className="absolute left-2 right-2 top-[calc(100%+8px)] z-40 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-2xl">
                   <div className="px-3 py-1.5 text-xs font-medium text-[var(--text-muted)]">Matching revenue circles</div>
                   {matches.map((item) => {
                     const itemRisk = getRiskLevelConfig(item.risk_level, item.has_prediction);
@@ -287,15 +330,18 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
                       </button>
                     );
                   })}
-                </div>
+                </m.div>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
+                ref={mapMagnet.ref}
+                onPointerMove={mapMagnet.onPointerMove}
+                onPointerLeave={mapMagnet.onPointerLeave}
                 type="button"
                 onClick={onViewRiskMap}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-elevated)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="fg-interactive inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-elevated)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <span>Explore risk map</span>
                 <ArrowRight className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
@@ -335,15 +381,15 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] py-3">
                 {(
                   [
-                    ['Critical', summary.counts.CRITICAL, 'text-red-600 dark:text-red-400'],
-                    ['High', summary.counts.HIGH, 'text-orange-600 dark:text-orange-400'],
-                    ['Moderate', summary.counts.MODERATE, 'text-amber-700 dark:text-amber-400'],
-                    ['Low', summary.counts.LOW, 'text-teal-700 dark:text-teal-400'],
+                    ['Predicted', animatedPredicted, 'text-sky-700 dark:text-sky-300'],
+                    ['Elevated', animatedElevated, 'text-orange-600 dark:text-orange-400'],
+                    ['No data', animatedNoData, 'text-slate-600 dark:text-slate-300'],
+                    ['Expired', animatedExpired, 'text-violet-700 dark:text-violet-300'],
                   ] as const
                 ).map(([label, count, colorClass]) => (
-                  <div key={label} className="px-4 py-1 flex items-baseline justify-between sm:block">
+                  <div key={label} aria-label={`${label}: ${count}`} className="px-4 py-1 flex items-baseline justify-between sm:block">
                     <div className="text-xs font-medium text-[var(--text-muted)]">{label}</div>
-                    <div className={`font-heading text-2xl font-bold tabular-nums mt-0.5 ${colorClass}`}>
+                    <div aria-hidden="true" className={`font-heading text-2xl font-bold tabular-nums mt-0.5 ${colorClass}`}>
                       {count}
                     </div>
                   </div>

@@ -42,9 +42,27 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isAlertDrawerOpen, setIsAlertDrawerOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAnalyticsDropdownOpen, setIsAnalyticsDropdownOpen] = useState(false);
+  const [isHeaderCompact, setIsHeaderCompact] = useState(false);
+  const [mobileIndicator, setMobileIndicator] = useState({ x: 0, width: 0 });
 
   const analyticsDropdownRef = useRef<HTMLDivElement>(null);
   const alertDrawerRef = useRef<HTMLDivElement>(null);
+  const headerSentinelRef = useRef<HTMLDivElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!headerSentinelRef.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setIsHeaderCompact(!entry.isIntersecting));
+    observer.observe(headerSentinelRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const nav = mobileNavRef.current;
+    if (!nav) return;
+    const active = nav.querySelector<HTMLElement>(`[data-nav-id="${activeTab}"]`);
+    if (active) setMobileIndicator({ x: active.offsetLeft, width: active.offsetWidth });
+  }, [activeTab]);
 
   useEffect(() => {
     if (!isAlertDrawerOpen && !isAnalyticsDropdownOpen && !isMobileMenuOpen) return;
@@ -115,7 +133,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-[var(--surface)]/95 border-b border-[var(--border)] transition-colors">
+      <div ref={headerSentinelRef} className="h-px w-full" aria-hidden="true" />
+      <header className={`fg-header sticky top-0 z-50 w-full bg-[var(--surface)]/95 border-b border-[var(--border)] transition-colors ${isHeaderCompact ? 'is-compact' : ''}`}>
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-14 md:h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Identity */}
           <button
@@ -308,7 +327,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onCheckMyRisk}
               id="nav-check-risk-btn"
-              className="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-bright)] text-[var(--accent-ink)] text-xs sm:text-sm font-semibold tracking-tight transition-colors whitespace-nowrap cursor-pointer"
+              className="fg-interactive flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-bright)] text-[var(--accent-ink)] text-xs sm:text-sm font-semibold tracking-tight transition-colors whitespace-nowrap cursor-pointer"
             >
               <Radio className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               <span>Check My Risk</span>
@@ -334,7 +353,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         aria-label="Mobile Primary"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--surface)]/95 border-t border-[var(--border)] safe-area-bottom shadow-[0_-6px_24px_-12px_rgba(2,6,23,0.28)]"
       >
-        <div className="grid grid-cols-4 gap-1 px-2 py-1">
+        <div ref={mobileNavRef} className="relative grid grid-cols-4 gap-1 px-2 py-1">
+          <span className="fg-mobile-nav-indicator" style={{ transform: `translateX(${mobileIndicator.x}px)`, width: `${mobileIndicator.width}px` }} aria-hidden="true" />
           {[
             ...primaryNavItems,
             { id: 'safety', label: 'Safety', icon: ShieldAlert },
@@ -345,6 +365,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             return (
               <button
                 key={item.id}
+                data-nav-id={item.id}
                 type="button"
                 onClick={() => item.id === 'safety' ? onOpenSafetyGuide() : handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}

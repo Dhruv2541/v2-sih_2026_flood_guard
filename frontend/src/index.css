@@ -402,7 +402,20 @@ p {
 .fg-search-shell:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-muted), var(--shadow-md);
+  transform: scale(1.01);
 }
+
+.fg-interactive {
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast), border-color var(--motion-fast);
+}
+.fg-interactive:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .fg-interactive:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+}
+
+.fg-header { transition: transform var(--motion-normal), background-color var(--motion-normal), backdrop-filter var(--motion-normal); transform-origin: top center; }
+.fg-header.is-compact { transform: scaleY(0.96); background-color: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px); }
+.fg-mobile-nav-indicator { position: absolute; bottom: 3px; left: 0; height: 3px; border-radius: 999px; background: var(--accent); transition: transform var(--motion-normal), width var(--motion-normal); pointer-events: none; }
 
 /* Pseudo-3D Depth Stage */
 .fg-pseudo3d-stage {
