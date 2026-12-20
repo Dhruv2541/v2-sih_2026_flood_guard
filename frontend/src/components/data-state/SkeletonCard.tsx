@@ -23,7 +23,7 @@ export const SkeletonCard: React.FC<SkeletonCardProps> = ({
 
   if (variant === 'metric') {
     return (
-      <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full ${className}`} aria-hidden="true">
+      <div className={`fg-data-state grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full ${className}`} aria-hidden="true">
         {items.map((key) => (
           <div
             key={key}
@@ -49,7 +49,7 @@ export const SkeletonCard: React.FC<SkeletonCardProps> = ({
 
   if (variant === 'alert') {
     return (
-      <div className={`space-y-4 w-full ${className}`} aria-hidden="true">
+      <div className={`fg-data-state space-y-4 w-full ${className}`} aria-hidden="true">
         {items.map((key) => (
           <div
             key={key}
@@ -83,7 +83,7 @@ export const SkeletonCard: React.FC<SkeletonCardProps> = ({
 
   if (variant === 'table-row') {
     return (
-      <tbody className={className} aria-hidden="true">
+      <tbody className={`fg-data-state ${className}`} aria-hidden="true">
         {items.map((key) => (
           <tr key={key} className="border-b border-slate-100 dark:border-slate-800">
             <td className="py-3 px-4">
@@ -118,7 +118,7 @@ export const SkeletonCard: React.FC<SkeletonCardProps> = ({
 
   if (variant === 'list') {
     return (
-      <div className={`space-y-3 w-full ${className}`} aria-hidden="true">
+      <div className={`fg-data-state space-y-3 w-full ${className}`} aria-hidden="true">
         {items.map((key) => (
           <div
             key={key}
@@ -141,7 +141,7 @@ export const SkeletonCard: React.FC<SkeletonCardProps> = ({
   // Detail card variant
   return (
     <div
-      className={`bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 w-full ${className}`}
+      className={`fg-data-state bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 w-full ${className}`}
       aria-hidden="true"
     >
       <div className="flex items-center justify-between">

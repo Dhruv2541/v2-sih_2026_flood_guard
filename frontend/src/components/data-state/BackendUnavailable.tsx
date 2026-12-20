@@ -57,7 +57,7 @@ export const BackendUnavailable: React.FC<BackendUnavailableProps> = ({
       <div
         role="alert"
         aria-live="assertive"
-        className={`flex items-center justify-between gap-3 p-3 bg-amber-500/10 border border-amber-500/35 rounded-xl text-xs w-full ${className}`}
+        className={`fg-data-state flex items-center justify-between gap-3 p-3 bg-amber-500/10 border border-amber-500/35 rounded-xl text-xs w-full ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
           <ServerCrash className="w-4 h-4 text-amber-700 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />
@@ -84,7 +84,7 @@ export const BackendUnavailable: React.FC<BackendUnavailableProps> = ({
     <div
       role="alert"
       aria-live="assertive"
-      className={`relative overflow-hidden fg-bento-card border-amber-400/70 dark:border-amber-500/45 rounded-3xl p-5 sm:p-7 text-left w-full ${className}`}
+      className={`fg-data-state relative overflow-hidden fg-bento-card border-amber-400/70 dark:border-amber-500/45 rounded-3xl p-5 sm:p-7 text-left w-full ${className}`}
     >
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500" />
 

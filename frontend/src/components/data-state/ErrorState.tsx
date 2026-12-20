@@ -59,7 +59,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       <div
         role="alert"
         aria-live="assertive"
-        className={`flex items-center justify-between gap-3 p-3 bg-red-500/10 border border-red-500/35 rounded-xl text-xs w-full ${className}`}
+        className={`fg-data-state flex items-center justify-between gap-3 p-3 bg-red-500/10 border border-red-500/35 rounded-xl text-xs w-full ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
           <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
@@ -85,7 +85,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
     <div
       role="alert"
       aria-live="assertive"
-      className={`fg-bento-card border-red-400/60 dark:border-red-500/45 rounded-3xl p-5 sm:p-7 text-left w-full ${className}`}
+      className={`fg-data-state fg-bento-card border-red-400/60 dark:border-red-500/45 rounded-3xl p-5 sm:p-7 text-left w-full ${className}`}
     >
       <div className="flex flex-col sm:flex-row items-start gap-4">
         <div

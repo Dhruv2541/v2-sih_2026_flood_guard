@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useCallback, useEffect, useMemo } from 'react';
+import React, { Suspense, lazy, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { PublicRiskHero } from './components/PublicRiskHero';
@@ -67,6 +67,12 @@ export default function App() {
   const [mapRefreshKey, setMapRefreshKey] = useState(0);
   const [selectedBackendRegionId, setSelectedBackendRegionId] = useState<string | null>(null);
   const [databaseOffline, setDatabaseOffline] = useState(false);
+  const [lastSuccessfulRefresh, setLastSuccessfulRefresh] = useState<number | null>(null);
+  const [refreshFailure, setRefreshFailure] = useState(false);
+  const initialDataLoadedRef = useRef(false);
+  const nextRefreshAllowedRef = useRef(0);
+  const refreshBackoffMsRef = useRef(5 * 60 * 1000);
+  const lastRefreshAttemptRef = useRef(0);
   const [devStatePreview, setDevStatePreview] = useState<React.ComponentType | null>(null);
 
   useEffect(() => {
@@ -99,30 +105,49 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setMapDataState('LOADING');
+    if (!initialDataLoadedRef.current) setMapDataState('LOADING');
     setMapError('');
+    lastRefreshAttemptRef.current = Date.now();
 
     getCanonicalMapPredictions(controller.signal)
       .then((predictions) => {
         if (controller.signal.aborted) return;
         setMapPredictions(predictions);
         setMapDataState(predictions.length > 0 ? 'SUCCESS' : 'EMPTY');
+        initialDataLoadedRef.current = true;
+        setLastSuccessfulRefresh(Date.now());
+        setRefreshFailure(false);
+        refreshBackoffMsRef.current = 5 * 60 * 1000;
+        nextRefreshAllowedRef.current = Date.now() + refreshBackoffMsRef.current;
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         const apiError = error instanceof ApiError ? error : null;
-        setMapDataState(
-          apiError?.status === 0 || apiError?.status === 503
-            ? 'BACKEND_UNAVAILABLE'
-            : 'ERROR',
-        );
-        setMapError(
-          error instanceof Error ? error.message.split('\n')[0] : 'Unable to load regional predictions.',
-        );
+        if (!initialDataLoadedRef.current) {
+          setMapDataState(apiError?.status === 0 || apiError?.status === 503 ? 'BACKEND_UNAVAILABLE' : 'ERROR');
+          setMapError(error instanceof Error ? error.message.split('\n')[0] : 'Unable to load regional predictions.');
+        } else {
+          setRefreshFailure(true);
+        }
+        refreshBackoffMsRef.current = Math.min(refreshBackoffMsRef.current * 2, 30 * 60 * 1000);
+        nextRefreshAllowedRef.current = Date.now() + refreshBackoffMsRef.current;
       });
 
     return () => controller.abort();
   }, [mapRefreshKey]);
+
+  useEffect(() => {
+    const refreshIfStale = () => {
+      if (document.hidden || !initialDataLoadedRef.current) return;
+      const last = lastSuccessfulRefresh ?? 0;
+      if (Date.now() - last < 5 * 60 * 1000 || Date.now() < nextRefreshAllowedRef.current || Date.now() - lastRefreshAttemptRef.current < 10_000) return;
+      setMapRefreshKey((value) => value + 1);
+    };
+    const interval = window.setInterval(refreshIfStale, 60_000);
+    const onVisibility = () => { if (!document.hidden) refreshIfStale(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', onVisibility); };
+  }, [lastSuccessfulRefresh]);
 
   useEffect(() => {
     let cancelled = false;
@@ -188,6 +213,11 @@ export default function App() {
           className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-sm text-amber-900 dark:text-amber-200"
         >
           {copy.notices.databaseOffline}
+        </div>
+      )}
+      {refreshFailure && lastSuccessfulRefresh && (
+        <div role="status" className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-sm text-amber-900 dark:text-amber-200">
+          Couldn't refresh. Showing data from {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(lastSuccessfulRefresh)}.
         </div>
       )}
 

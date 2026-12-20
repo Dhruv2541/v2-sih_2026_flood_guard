@@ -29,7 +29,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       <div
         role="status"
         aria-live="polite"
-        className={`flex items-center justify-between gap-3 p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs w-full ${className}`}
+        className={`fg-data-state flex items-center justify-between gap-3 p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl text-xs w-full ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
           <div className="text-slate-500 dark:text-slate-400 flex-shrink-0">
@@ -57,7 +57,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className={`fg-bento-card rounded-3xl p-6 sm:p-10 text-center flex flex-col items-center justify-center transition-colors w-full ${className}`}
+      className={`fg-data-state fg-bento-card rounded-3xl p-6 sm:p-10 text-center flex flex-col items-center justify-center transition-colors w-full ${className}`}
     >
       {/* Icon Badge */}
       <div

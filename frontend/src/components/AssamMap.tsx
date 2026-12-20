@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import { type Map as MapLibreMap, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { LocateFixed, RotateCcw, Search, List, Map as MapIcon, AlertTriangle } from 'lucide-react';
-import { CanonicalMapPrediction, forecastValidityProgress } from '../api/canonical';
+import { CanonicalMapPrediction, estimateServerNow, forecastValidityProgress } from '../api/canonical';
 import { CANONICAL_RISK_TIERS, CanonicalRiskTier } from '../lib/riskLevelConfig';
 import { copy } from '../copy/en';
 import { useTheme } from '../context/ThemeContext';
@@ -96,7 +96,7 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
   useEffect(() => {
     if (!selected || selected.server_now_ms === null || selected.server_now_ms === undefined) return;
     const update = () => {
-      if (!document.hidden) setValidityNow((selected.server_now_ms ?? Date.now()) + Math.max(0, Date.now() - (selected.server_received_at_ms ?? Date.now())));
+      if (!document.hidden) setValidityNow(estimateServerNow(selected.server_now_ms ?? Date.now(), selected.server_received_at_ms ?? Date.now(), Date.now()));
     };
     update();
     const interval = window.setInterval(update, 60_000);

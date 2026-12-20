@@ -39,7 +39,7 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className={`flex flex-col items-center justify-center text-center p-6 sm:p-8 transition-colors ${
+      className={`fg-data-state flex flex-col items-center justify-center text-center p-6 sm:p-8 transition-colors ${
         fullscreen ? 'min-h-[380px] w-full' : 'py-8 w-full'
       } ${className}`}
     >

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveFreshness, forecastValidityProgress } from './canonical';
+import { deriveFreshness, estimateServerNow, forecastValidityProgress } from './canonical';
 
 const SERVER = Date.parse('2026-12-20T00:00:00.000Z');
 
@@ -51,4 +51,9 @@ describe('forecastValidityProgress', () => {
     expect(forecastValidityProgress(null, end, SERVER)).toBeNull();
     expect(forecastValidityProgress(start, 'invalid', SERVER)).toBeNull();
   });
+});
+
+it('resyncs the server-time offset from fixed fetch timestamps', () => {
+  expect(estimateServerNow(1_000_000, 10_000, 70_000)).toBe(1_060_000);
+  expect(estimateServerNow(1_000_000, 70_000, 10_000)).toBe(1_000_000);
 });

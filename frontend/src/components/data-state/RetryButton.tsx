@@ -86,7 +86,7 @@ export const RetryButton: React.FC<RetryButtonProps> = ({
       disabled={disabled || isRetrying}
       aria-busy={isRetrying}
       aria-label={ariaLabel || (isRetrying ? `${retryingLabel} Please wait.` : `${label} flood data request`)}
-      className={`inline-flex items-center justify-center transition-all duration-150 cursor-pointer select-none
+      className={`fg-data-state inline-flex items-center justify-center transition-all duration-150 cursor-pointer select-none
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900
         disabled:opacity-60 disabled:cursor-not-allowed
         ${variantStyles[variant]}

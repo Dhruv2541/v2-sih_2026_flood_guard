@@ -25,7 +25,7 @@ export const SkeletonChart: React.FC<SkeletonChartProps> = ({
   return (
     <div
       aria-hidden="true"
-      className={`w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-xs flex flex-col justify-between overflow-hidden relative ${className}`}
+      className={`fg-data-state w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-xs flex flex-col justify-between overflow-hidden relative ${className}`}
       style={{ height: numericHeight }}
     >
       {/* Chart Header Placeholder */}

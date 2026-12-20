@@ -97,6 +97,11 @@ export function forecastValidityProgress(
   return Math.max(0, Math.min(1, (serverNowMs - start) / (end - start)));
 }
 
+/** Advances the server clock by elapsed monotonic client time; it never trusts a device clock timestamp as the server time. */
+export function estimateServerNow(serverAtFetchMs: number, clientAtFetchMs: number, clientNowMs: number): number {
+  return serverAtFetchMs + Math.max(0, clientNowMs - clientAtFetchMs);
+}
+
 export async function getCanonicalRegions(signal?: AbortSignal) {
   return request<CanonicalRegionListResponse>('/api/v1/regions', { signal });
 }
