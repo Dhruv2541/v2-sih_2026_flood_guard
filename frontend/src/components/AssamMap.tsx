@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { type Map as MapLibreMap, type GeoJSONSource } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { LocateFixed, RotateCcw, Search, List, Map as MapIcon, AlertTriangle } from 'lucide-react';
 import { CanonicalMapPrediction, estimateServerNow, forecastValidityProgress } from '../api/canonical';
@@ -9,6 +10,10 @@ import { copy } from '../copy/en';
 import { useTheme } from '../context/ThemeContext';
 import { useDeviceCapability } from '../hooks/useDeviceCapability';
 import { MapLoader } from './MapLoader';
+
+// MapLibre 6's worker is emitted as a normal Vite asset so production hosts do
+// not depend on the dev optimizer's generated worker path.
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 type AssamMapProps = {
   predictions: CanonicalMapPrediction[];
