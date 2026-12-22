@@ -126,8 +126,19 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
       center: CENTER,
       zoom: variant === 'compact' ? 5.4 : 6.1,
       maxBounds: BOUNDS,
-      style: { version: 8, sources: {}, layers: [{ id: 'background', type: 'background', paint: { 'background-color': theme === 'dark' ? '#081a2b' : '#e7eef5' } }] },
-      attributionControl: false,
+      style: {
+        version: 8,
+        sources: {
+          osm: {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            attribution: '© OpenStreetMap contributors',
+          },
+        },
+        layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-opacity': theme === 'dark' ? 0.72 : 0.9, 'raster-brightness-min': theme === 'dark' ? 0 : 0.15, 'raster-brightness-max': theme === 'dark' ? 0.68 : 1, 'raster-saturation': theme === 'dark' ? -0.25 : -0.05 } }],
+      },
+      attributionControl: { compact: true },
       });
     } catch {
       setFailed(true);
@@ -211,8 +222,12 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !map.isStyleLoaded()) return;
-    const background = map.getLayer('background');
-    if (background) map.setPaintProperty('background', 'background-color', theme === 'dark' ? '#081a2b' : '#e7eef5');
+    if (map.getLayer('osm')) {
+      map.setPaintProperty('osm', 'raster-opacity', theme === 'dark' ? 0.72 : 0.9);
+      map.setPaintProperty('osm', 'raster-brightness-min', theme === 'dark' ? 0 : 0.15);
+      map.setPaintProperty('osm', 'raster-brightness-max', theme === 'dark' ? 0.68 : 1);
+      map.setPaintProperty('osm', 'raster-saturation', theme === 'dark' ? -0.25 : -0.05);
+    }
     if (map.getLayer('regions-selected-ring')) map.setPaintProperty('regions-selected-ring', 'circle-stroke-color', theme === 'dark' ? '#7dd3fc' : '#0369a1');
     if (map.getLayer('regions-pulse')) map.setPaintProperty('regions-pulse', 'circle-stroke-color', colors.CRITICAL);
     if (map.getLayer('regions-no-data-ring')) map.setPaintProperty('regions-no-data-ring', 'circle-stroke-color', colors.NO_DATA);
