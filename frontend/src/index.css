@@ -515,6 +515,24 @@ p {
 .assam-map__search { flex: 1 1 220px; min-height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text-muted); }
 .assam-map__search input { min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: var(--text-primary); }
 .assam-map__filters button { min-height: 32px; font-size: 12px; }
+.assam-map__toolbar { position: absolute; z-index: 6; top: 14px; right: 14px; left: auto; width: min(70%, 620px); flex-wrap: nowrap; }
+.assam-map__toolbar .assam-map__search { min-width: 0; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); }
+.assam-map__toolbar button { background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); }
+.assam-map__filters { position: absolute; z-index: 6; top: 66px; left: 14px; right: 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.assam-map__filters::-webkit-scrollbar { display: none; }
+.assam-map__filters button { background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); white-space: nowrap; }
+.assam-map__filters b { font: 600 10px var(--font-mono); color: var(--text-muted); }
+.assam-map__telemetry { position: absolute; z-index: 6; top: 14px; left: 14px; display: grid; gap: 3px; pointer-events: none; }
+.assam-map__telemetry span, .assam-map__telemetry strong { width: max-content; max-width: calc(100vw - 48px); padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); color: var(--text-primary); font-size: 12px; }
+.assam-map__telemetry span { color: var(--text-secondary); font-weight: 700; }
+.assam-map__telemetry span i { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--risk-low); box-shadow: 0 0 0 4px color-mix(in srgb, var(--risk-low) 20%, transparent); }
+.assam-map__telemetry strong { font-weight: 500; color: var(--text-secondary); }
+.assam-map__legend { position: absolute; z-index: 6; right: 14px; bottom: 14px; left: 14px; display: grid; gap: 8px; padding: 12px 16px; border: 1px solid var(--border-strong); border-radius: 16px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(14px); color: var(--text-secondary); font-size: 11px; }
+.assam-map__legend strong { color: var(--text-muted); font-size: 11px; font-weight: 700; }
+.assam-map__legend > div { display: flex; flex-wrap: wrap; gap: 14px; }
+.assam-map__legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.assam-map__legend i { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent); }
+.assam-map__legend b { color: var(--text-muted); font: 500 10px var(--font-mono); }
 .assam-map__clock-note { margin: 0; color: var(--text-muted); font-size: 12px; }
 .fg-search-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: start center; padding: 12vh 16px 24px; background: color-mix(in srgb, var(--background) 78%, transparent); backdrop-filter: blur(10px); }
 .fg-search-overlay__panel { width: min(680px, 100%); padding: 20px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-lg); }
@@ -539,6 +557,7 @@ p {
 .assam-map__inspector p { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; }
 .assam-map__close { position: absolute; top: 6px; right: 8px; border: 0; background: transparent; color: var(--text-muted); font-size: 20px; cursor: pointer; }
 @media (max-width: 640px) { .assam-map__inspector { position: sticky; bottom: 0; right: auto; max-width: none; } }
+@media (max-width: 760px) { .assam-map__toolbar { width: calc(100% - 28px); } .assam-map__telemetry { top: 72px; } .assam-map__filters { top: 124px; } }
 
 /* ============================================================================
    Risk Status Micro-Texture System
