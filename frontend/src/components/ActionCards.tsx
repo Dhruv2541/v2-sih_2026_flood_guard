@@ -24,9 +24,13 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
         <div className="lg:col-span-8 flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-[var(--border)]">
             <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--text-muted)] flex items-center gap-3 mb-2.5">
+                <span aria-hidden="true" className="h-px w-6 bg-[var(--accent)]" />
+                <span>Preparedness protocols</span>
+              </p>
               <h2
                 id="actions-heading"
-                className="font-heading font-bold text-2xl sm:text-3xl text-[var(--text-primary)] tracking-tight"
+                className="font-heading font-bold text-2xl sm:text-3xl text-[var(--text-primary)] tracking-[-0.03em]"
               >
                 Preparedness and safety guidance
               </h2>
@@ -68,12 +72,12 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
         </div>
 
         {/* Right High-Contrast Emergency Dispatch Panel */}
-        <aside className="lg:col-span-4 rounded-2xl border border-red-400/45 bg-[var(--surface)] p-6 flex flex-col justify-between">
+        <aside className="lg:col-span-4 rounded-[22px] border border-[var(--risk-critical-border)] bg-[var(--surface)] p-6 flex flex-col justify-between shadow-[var(--shadow-sm)]">
           <div>
-            <div className="text-xs font-semibold text-red-600 dark:text-red-400">
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] font-semibold text-[var(--risk-critical)]">
               24/7 Assam emergency helpline
             </div>
-            <h3 className="mt-1.5 font-heading text-xl font-bold text-[var(--text-primary)]">
+            <h3 className="mt-2 font-heading text-xl font-bold tracking-tight text-[var(--text-primary)]">
               {emergency.name}
             </h3>
             <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
@@ -83,7 +87,7 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
           <button
             type="button"
             onClick={() => onCallNumber(EMERGENCY_NUMBER)}
-            className="mt-6 flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-semibold text-white transition-colors cursor-pointer"
+            className="fg-sheen mt-6 flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-[var(--risk-critical)] hover:opacity-92 text-sm font-semibold text-[var(--text-inverse)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
           >
             <Phone className="w-4 h-4" aria-hidden="true" />
             <span>Call SEOC {EMERGENCY_NUMBER}</span>

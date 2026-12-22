@@ -52,11 +52,12 @@ export const FloodGuardBrandReveal: React.FC<FloodGuardBrandRevealProps> = ({
       <div className="flex flex-col min-w-0 text-left">
         <div className="relative inline-flex items-center">
           <span
-            className={`font-heading font-bold text-base sm:text-lg tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-none ${
+            className={`fg-nav-logo-target font-heading font-extrabold text-base sm:text-lg tracking-[-0.04em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-none ${
               shouldAnimate && !isSettled ? 'fg-brand-wordmark' : ''
             }`}
           >
-            FLOODGUARD
+            FloodGuard
+            <span className="fg-beacon-dot inline-block text-[var(--accent)]">.</span>
           </span>
 
           {shouldAnimate && !isSettled && (

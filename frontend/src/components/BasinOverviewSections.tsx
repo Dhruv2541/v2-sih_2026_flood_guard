@@ -46,9 +46,13 @@ export const BasinOverviewSections: React.FC<BasinOverviewSectionsProps> = ({
     >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--border)]">
         <div className="max-w-2xl">
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--text-muted)] flex items-center gap-3 mb-3">
+            <span aria-hidden="true" className="h-px w-6 bg-[var(--accent)]" />
+            <span>Forecast pipeline</span>
+          </p>
           <h2
             id="pipeline-coverage-heading"
-            className="font-heading text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]"
+            className="font-heading text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--text-primary)]"
           >
             How every flood forecast is produced
           </h2>
@@ -60,10 +64,10 @@ export const BasinOverviewSections: React.FC<BasinOverviewSectionsProps> = ({
         <button
           type="button"
           onClick={onOpenMethodology}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer self-start sm:self-auto"
+          className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-elevated)] px-5 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer self-start sm:self-auto"
         >
           <span>Explore system architecture</span>
-          <ArrowRight className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
+          <ArrowRight className="w-4 h-4 text-[var(--accent)] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
         </button>
       </div>
 
@@ -71,11 +75,11 @@ export const BasinOverviewSections: React.FC<BasinOverviewSectionsProps> = ({
       <div className="fg-pipeline-line" aria-hidden="true" />
       <ol ref={pipelineReveal.ref} className={`${pipelineReveal.revealClassName} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] border-b border-[var(--border)]`}>
         {PIPELINE_STEPS.map((item) => (
-          <li key={item.step} className="py-6 sm:px-6 first:sm:pl-0 last:sm:pr-0 space-y-2">
-            <div className="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">
-              Step {item.step}
+          <li key={item.step} className="group py-6 sm:px-6 first:sm:pl-0 last:sm:pr-0 space-y-2 transition-colors">
+            <div className="font-mono text-[11px] uppercase tracking-[0.16em] font-semibold text-[var(--accent)] tabular-nums">
+              0{item.step} / Stage
             </div>
-            <h3 className="font-heading text-lg font-bold text-[var(--text-primary)]">
+            <h3 className="font-heading text-lg font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
               {item.title}
             </h3>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">

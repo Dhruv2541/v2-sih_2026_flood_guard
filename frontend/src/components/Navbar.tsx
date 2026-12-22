@@ -52,10 +52,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const mobileNavRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!headerSentinelRef.current || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => setIsHeaderCompact(!entry.isIntersecting));
-    observer.observe(headerSentinelRef.current);
-    return () => observer.disconnect();
+    const onScroll = () => setIsHeaderCompact(window.scrollY > 14);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
@@ -135,8 +135,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <div ref={headerSentinelRef} className="h-px w-full" aria-hidden="true" />
-      <header className={`fg-header sticky top-0 z-50 w-full bg-[var(--surface)]/95 border-b border-[var(--border)] transition-colors ${isHeaderCompact ? 'is-compact' : ''}`}>
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-14 md:h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <header
+        data-scrolled={isHeaderCompact || isMobileMenuOpen || isAnalyticsDropdownOpen ? 'true' : 'false'}
+        className="fg-nav-bar sticky top-0 z-50 w-full"
+      >
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Identity */}
           <button
             type="button"
@@ -148,10 +151,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <FloodGuardBrandReveal />
           </button>
 
-          {/* Desktop Navigation Rail */}
+          {/* Desktop Navigation Rail — clean HERO.txt underline sweep */}
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-1 bg-[var(--surface-recessed)] border border-[var(--border)] rounded-xl p-1"
+            className="hidden md:flex items-center gap-1 lg:gap-2"
           >
             {primaryNavItems.map((item) => {
               const Icon = item.icon;
@@ -163,15 +166,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={() => handleNavClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative px-3.5 py-2 min-h-[38px] text-xs lg:text-sm font-semibold transition-colors flex items-center gap-2 rounded-lg cursor-pointer ${
+                  className={`fg-nav-underline relative px-3.5 py-2 min-h-[40px] text-xs lg:text-sm font-medium transition-colors flex items-center gap-2 rounded-lg cursor-pointer ${
                     isActive
-                      ? 'text-[var(--text-primary)] bg-[var(--surface)] shadow-xs border border-[var(--border-strong)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)]/60 border border-transparent'
+                      ? 'text-[var(--text-primary)] font-semibold'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 ${
-                      isActive ? 'text-[var(--accent)]' : 'opacity-80'
+                      isActive ? 'text-[var(--accent)]' : 'opacity-75'
                     }`}
                     aria-hidden="true"
                   />
@@ -186,10 +189,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 id="nav-dropdown-analytics"
                 type="button"
                 onClick={() => setIsAnalyticsDropdownOpen(!isAnalyticsDropdownOpen)}
-                className={`relative px-3 py-2 min-h-[38px] text-xs lg:text-sm font-semibold transition-colors flex items-center gap-1.5 rounded-lg cursor-pointer ${
+                className={`fg-nav-underline relative px-3.5 py-2 min-h-[40px] text-xs lg:text-sm font-medium transition-colors flex items-center gap-1.5 rounded-lg cursor-pointer ${
                   isSecondaryActive
-                    ? 'text-[var(--text-primary)] bg-[var(--surface)] shadow-xs border border-[var(--border-strong)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)]/60 border border-transparent'
+                    ? 'text-[var(--text-primary)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
                 aria-expanded={isAnalyticsDropdownOpen}
                 aria-haspopup="true"
@@ -197,13 +200,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Sliders
                   className={`w-4 h-4 ${
-                    isSecondaryActive ? 'text-[var(--accent)]' : 'opacity-80'
+                    isSecondaryActive ? 'text-[var(--accent)]' : 'opacity-75'
                   }`}
                   aria-hidden="true"
                 />
                 <span>Analytics</span>
                 <ChevronRight
-                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
                     isAnalyticsDropdownOpen ? 'rotate-90' : ''
                   }`}
                   aria-hidden="true"
@@ -328,7 +331,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onCheckMyRisk}
               id="nav-check-risk-btn"
-              className="fg-interactive flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-bright)] text-[var(--accent-ink)] text-xs sm:text-sm font-semibold tracking-tight transition-colors whitespace-nowrap cursor-pointer"
+              className="fg-sheen group flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-bright)] text-[var(--accent-ink)] text-xs sm:text-sm font-semibold tracking-tight transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap cursor-pointer"
             >
               <Radio className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               <span>Check My Risk</span>

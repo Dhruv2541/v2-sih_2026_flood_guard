@@ -28,9 +28,11 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 min-w-0">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs min-w-0">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-2.5 font-semibold text-[var(--text-primary)] text-sm">
+            <div className="flex items-center gap-2 mb-2.5 font-heading font-extrabold tracking-[-0.03em] text-[var(--text-primary)] text-base">
               <ShieldCheck className="w-4 h-4 text-[var(--accent)] flex-shrink-0" aria-hidden="true" />
-              <span>Hydrological intelligence mandate</span>
+              <span>
+                FloodGuard<span className="text-[var(--accent)]">.</span>
+              </span>
             </div>
             <p className="text-[var(--text-muted)] leading-relaxed">
               Canonical risk assessments are served from persisted backend predictions across 180 Assam revenue circles and 35 districts, paired with Open-Meteo precipitation telemetry.
@@ -82,7 +84,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={onOpenMethodology}
-                  className="hover:text-[var(--accent)] transition-colors py-1 text-left min-h-[36px] flex items-center cursor-pointer"
+                  className="fg-nav-underline hover:text-[var(--accent)] transition-colors py-1 px-2 -ml-2 text-left min-h-[36px] flex items-center cursor-pointer"
                 >
                   How It Works (System Architecture)
                 </button>
@@ -91,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={onOpenSafetyGuide}
-                  className="hover:text-[var(--accent)] transition-colors py-1 text-left min-h-[36px] flex items-center cursor-pointer"
+                  className="fg-nav-underline hover:text-[var(--accent)] transition-colors py-1 px-2 -ml-2 text-left min-h-[36px] flex items-center cursor-pointer"
                 >
                   Offline Multilingual Safety Protocols
                 </button>

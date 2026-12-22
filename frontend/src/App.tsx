@@ -13,11 +13,13 @@ import { ApiError } from './api/client';
 import { getCanonicalMapPredictions, getDatabaseHealth, CanonicalMapPrediction } from './api/canonical';
 import { DataState } from './components/data-state/types';
 import { LoadingState } from './components/data-state';
+import { MapLoader } from './components/MapLoader';
 import { CanonicalUnavailableView } from './components/CanonicalUnavailableView';
 import { copy, EMERGENCY_TEL } from './copy/en';
 import { LazyMotion } from 'motion/react';
 import { useDeviceCapability } from './hooks/useDeviceCapability';
-const loadMotionFeatures = () => import('motion/react').then(({ domAnimation }) => domAnimation);
+import { FloodGuardSplash } from './components/FloodGuardSplash';
+const loadMotionFeatures = () => import('motion/react').then(({ domMax }) => domMax);
 
 const MethodologyView = lazy(() =>
   import('./components/MethodologyView').then((m) => ({ default: m.MethodologyView })),
@@ -63,6 +65,8 @@ export default function App() {
   const { tier: appCapabilityTier, prefersReducedMotion: appReducedMotion, isPageVisible: appPageVisible } = useDeviceCapability();
   const [activeTab, setActiveTabState] = useState<string>(getTabFromLocation);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
+  const [splashOpened, setSplashOpened] = useState<boolean>(false);
+  const handleSplashOpened = useCallback(() => setSplashOpened(true), []);
   const [mapPredictions, setMapPredictions] = useState<CanonicalMapPrediction[]>([]);
   const [mapDataState, setMapDataState] = useState<DataState>('LOADING');
   const [mapError, setMapError] = useState<string>('');
@@ -250,6 +254,7 @@ export default function App() {
               onViewPredictions={() => setActiveTab('predictions')}
               onRetry={() => setMapRefreshKey((value) => value + 1)}
               dataState={mapDataState}
+              heroOpened={splashOpened}
             />
 
             {/* Assam Geospatial Risk Map */}
@@ -273,7 +278,7 @@ export default function App() {
                 </button>
               </div>
 
-              <Suspense fallback={<div className="assam-map__placeholder" role="status">{copy.notices.mapLoading}</div>}>
+              <Suspense fallback={<MapLoader height="clamp(420px, 56vh, 580px)" label={copy.notices.mapLoading} />}>
               <AssamMap
                 predictions={mapPredictions}
                 dataState={mapDataState}
@@ -317,7 +322,7 @@ export default function App() {
 
         {activeTab === 'map' && (
           <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-5 fg-page-enter">
-            <Suspense fallback={<div className="assam-map__placeholder" role="status">{copy.notices.mapLoading}</div>}>
+            <Suspense fallback={<MapLoader height="calc(100dvh - 156px)" label={copy.notices.mapLoading} />}>
             <AssamMap
               predictions={mapPredictions}
               dataState={mapDataState}
@@ -420,6 +425,8 @@ export default function App() {
           <GuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
         </Suspense>
       )}
+
+      <FloodGuardSplash onOpened={handleSplashOpened} />
     </div>
     </LazyMotion>
   );

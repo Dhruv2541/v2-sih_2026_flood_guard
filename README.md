@@ -2,7 +2,7 @@
   <img src="frontend/public/logo.png" alt="FloodGuard logo" width="64" height="64" />
   <h1>Assam Flood Guard</h1>
   <p>
-    <strong>Six-hour flood probability intelligence across 180 revenue circles in Assam's Brahmaputra and Barak river basins.</strong>
+    <strong>Your shield against rising waters — six-hour flood probability intelligence across 180 revenue circles in Assam's Brahmaputra and Barak river basins.</strong>
   </p>
   <p>
     <a href="backend/tests/"><img src="https://img.shields.io/badge/pytest-332%20passed%2C%2027%20skipped-0d9488?style=flat-square" alt="Backend pytest: 332 passed, 27 skipped" /></a>
@@ -11,6 +11,10 @@
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" alt="MIT License" /></a>
   </p>
 </div>
+
+<p align="center">
+  <img src="assets/readme/hero-banner.svg" alt="FloodGuard UI preview showing the frosted navbar, split hero with rolling risk-tier headline, coordinate-ruler MapLibre GL board, live status dock, and dual-color 3D cube loader emblem" width="100%" />
+</p>
 
 > [!NOTE]
 > **Project Status:** Smart India Hackathon (SIH) 2026 prototype, actively developed on `ui-redesign`. The backend runs `HydrologicalBaselineModel` (`baseline-v1` / `PREDICTION_MODE=baseline`) with PostgreSQL persistence and Open-Meteo ingestion; the frontend runs a MapLibre GL + React 19 interface with strict zero-fabrication boundaries. Licensed under the [MIT License](LICENSE).
@@ -97,14 +101,19 @@ npm run dev
 
 ## Latest UI & Platform Architecture
 
+<p align="center">
+  <img src="assets/readme/feature-grid.svg" alt="Overview of the latest FloodGuard UI/UX capabilities: wordmark splash and frosted navbar, split hero with risk-tier picker, coordinate-ruler MapLibre GL board, and dual-color 3D cube MapLoader" width="100%" />
+</p>
+
 ### Frontend (`frontend/`)
 
-Built with **React 19**, **Vite 6**, **Tailwind CSS v4**, **MapLibre GL 6.23**, **Motion** (`LazyMotion`), and self-hosted `@fontsource-variable` fonts (`Inter`, `Space Grotesk`, `JetBrains Mono`):
+Built with **React 19**, **Vite 6**, **Tailwind CSS v4**, **MapLibre GL 6.23**, **Motion** (`LazyMotion` with `domMax`), and self-hosted `@fontsource-variable` fonts (`Inter`, `Space Grotesk`, `JetBrains Mono`) using OKLCH Oceanic Blue & Glacier Slate tokens:
 
-- **Public-first operational layout:** Combines a capability-gated hero and instant circle search (`Ctrl K` / geolocation) with a compact and full-screen Risk Map (`/map`), Circle Briefing (`/predictions`), System Architecture (`/methodology`), and Safety Guide modal.
-- **MapLibre centroid visualization (`AssamMap.tsx`):** Plots 180 revenue-circle centroids with distinct geometric marker icons and rings per state (`LOW`, `MODERATE`, `HIGH`, `CRITICAL`, `EXPIRED`, `NO_DATA`), pitched camera entrance, nearest-marker tap selection (`pickNearestFeature`), hover tooltips, search/tier filters, and a searchable list fallback.
-- **Freshness & polling resilience:** Derives forecast `current` vs `expired` state and the validity progress ring from server `Date` headers (`deriveFreshness`, `estimateServerNow`), refreshes visible tabs every 5 minutes with exponential backoff (up to 30 min) on failures, and surfaces database health status (`GET /api/v1/health/db`).
-- **Capability-adaptive motion & themes:** Respects `prefers-reduced-motion`, hardware capability tiers (`useDeviceCapability`), and system light/dark preferences with a zero-flash theme bootstrap and View Transitions.
+- **Wordmark splash & frosted navigation (`FloodGuardSplash.tsx`, `Navbar.tsx`):** Skippable entry splash displaying `FloodGuard.` and *"Your shield against rising waters."* that lands inside the navbar logo (reduced-motion safe, plays on all screen sizes), paired with a transparent-to-frosted sticky bar, underline-sweep links, sheen CTAs, and mobile bottom navigation.
+- **Split hero, tier picker & live status dock (`PublicRiskHero.tsx`):** Pairs a CSS-only diagonal window-light beam, eyebrow hairline rule, and rolling 3-line display headline with instant circle search (`Ctrl K` / geolocation), a keyboard-accessible risk-tier picker (`All circles`, `Critical`, `High`, `Moderate`, `Low`) using a spring `layoutId` pill, and a bottom status dock showing the rolling circle count and quick-open action.
+- **Coordinate-ruler MapLibre GL board (`AssamMap.tsx`):** Frames the 180-circle centroid map inside longitude/latitude rulers with a pointer-tracked lamp glow and tier-switch light sweep, distinct geometric marker shapes (`LOW`, `MODERATE`, `HIGH`, `CRITICAL`, `EXPIRED`, `NO_DATA`), pitched camera entrance, nearest-marker tap selection (`pickNearestFeature`), hover tooltips, and a searchable list fallback.
+- **Dual-color 3D isometric map loader (`MapLoader.tsx`):** Replaces plain loading text with an accessible 8-cube 3D isometric loader pairing **Oceanic Blue** (`--accent`) and **Warm Amber/Coral** (`--risk-high`), displayed during both `Suspense` chunk loading and backend prediction sync (`dataState === 'LOADING'`) with an 8-second cold-start caption (`Waking server, please wait…`).
+- **Freshness, polling & theme resilience:** Derives forecast `current` vs `expired` state and the validity progress ring from server `Date` headers (`deriveFreshness`, `estimateServerNow`), refreshes visible tabs every 5 minutes with exponential backoff (up to 30 min) on failures, surfaces database health status (`GET /api/v1/health/db`), and supports system light/dark themes with zero-flash bootstrap and View Transitions.
 
 ### Current Module Availability
 
@@ -222,7 +231,7 @@ v2-sih_2026_flood_guard/
 │   ├── scripts/                # Production mock-import & copy guards
 │   ├── src/
 │   │   ├── api/                # Canonical /api/v1 client, freshness & clock skew helpers
-│   │   ├── components/         # MapLibre AssamMap, PublicRiskHero, views, data-state boundaries
+│   │   ├── components/         # FloodGuardSplash, MapLoader, MapLibre AssamMap, PublicRiskHero, views
 │   │   ├── copy/               # Single source of truth for public copy & helplines
 │   │   ├── hooks/              # Device capability, reduced motion, scroll reveal hooks
 │   │   └── lib/                # Centralized risk-tier tokens & region adapters
