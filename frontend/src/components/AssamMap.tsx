@@ -93,7 +93,7 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
   const [failed, setFailed] = useState(false);
   const [listMode, setListMode] = useState(false);
   const [query, setQuery] = useState('');
-  const [activeTiers, setActiveTiers] = useState<Set<string>>(new Set(tiers));
+  const [activeTiers] = useState<Set<string>>(() => new Set(tiers));
   const [selected, setSelected] = useState<CanonicalMapPrediction | null>(null);
   const [validityNow, setValidityNow] = useState(Date.now());
   const visiblePredictions = useMemo<DisplayPrediction[]>(() => predictions.map((p) => ({ ...p, risk_level: effectiveTier(p) as DisplayTier })), [predictions]);
@@ -264,7 +264,6 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
   useEffect(() => { const map = mapRef.current; if (map?.getLayer('regions-selected-ring')) map.setFilter('regions-selected-ring', ['==', ['get', 'region_id'], selected?.region_id ?? selectedRegionId ?? '']); }, [selected, selectedRegionId]);
   const reset = () => mapRef.current?.fitBounds(BOUNDS, { padding: variant === 'compact' ? 24 : 44, duration: 500, pitch: 0, bearing: 0 });
   const locate = () => navigator.geolocation?.getCurrentPosition(({ coords }) => mapRef.current?.flyTo({ center: [coords.longitude, coords.latitude], zoom: 8, duration: 700 }));
-  const toggle = (tier: string) => setActiveTiers((current) => { const next = new Set(current); if (next.has(tier)) next.delete(tier); else next.add(tier); return next; });
 
   const validityProgress = selected ? forecastValidityProgress(selected.timestamp, selected.forecast_valid_until, validityNow) : null;
   const tierCounts = visiblePredictions.reduce<Record<string, number>>((counts, prediction) => {
@@ -278,7 +277,6 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
     <div className="assam-map__toolbar"><div className="assam-map__search"><Search size={16} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search circle, district or ID" aria-label="Search circles" /></div><button type="button" onClick={locate}><LocateFixed size={16} /> Use my location</button><button type="button" onClick={reset} aria-label="Reset map view"><RotateCcw size={16} /></button><button type="button" onClick={() => setListMode((v) => !v)}>{listMode ? <MapIcon size={16} /> : <List size={16} />} {listMode ? 'Map' : 'List'}</button></div>
     {clockSkewed && <p className="assam-map__clock-note">{copy.notices.deviceClock}</p>}
     {!failed && !listMode && <div className="assam-map__telemetry" aria-live="polite"><span><i /> Live telemetry</span><strong>{elevatedCount} elevated, {predictedCount} predicted, {tierCounts.NO_DATA ?? 0} no data</strong></div>}
-    <div className="assam-map__filters">{tiers.map((tier) => <button key={tier} type="button" className={activeTiers.has(tier) ? 'is-active' : ''} onClick={() => toggle(tier)}><i style={{ background: colors[tier] }} />{tier === 'NO_DATA' ? 'No data' : tier[0] + tier.slice(1).toLowerCase()} <b>{tierCounts[tier] ?? 0}</b></button>)}</div>
     {failed || listMode ? <div className="assam-map__list" role="region" aria-label="Circle risk list">{failed && <p><AlertTriangle size={16} /> Interactive map unavailable. Showing the circle list instead.</p>}{filtered.map((p) => <button key={p.region_id} type="button" onClick={() => { setSelected(p); onSelectRegion?.(p); }}><strong>{p.region_name}</strong><span>{p.district} · {p.region_id}</span><em style={{ color: colors[p.risk_level] }}>{p.risk_level === 'EXPIRED' ? 'Out of date' : p.risk_level}</em></button>)}</div> : <div className="relative"><div ref={mapNode} className="assam-map__canvas" style={{ height }} />{isLoading && <MapLoader overlay compact={variant === 'compact'} label="Loading Assam flood map…" />}</div>}
     {selected && <aside className="assam-map__inspector"><button type="button" className="assam-map__close" onClick={() => setSelected(null)}>×</button><strong>{selected.region_name}</strong><span>{selected.district} · {selected.region_id}</span><b style={{ color: colors[selected.risk_level] }}>{selected.risk_level === 'EXPIRED' ? 'Out of date' : selected.risk_level}</b>{selected.risk_level === 'EXPIRED' ? <p>{copy.notices.expired}</p> : <p>{selected.has_prediction ? `${(selected.flood_probability ?? 0).toFixed(3)} probability · ${selected.model_version ?? 'baseline-v1'}` : 'No prediction is available for this circle.'}</p>}</aside>}
     {!failed && !listMode && <div className="assam-map__legend" aria-label="Risk severity legend"><strong>Risk severity ({filtered.length} shown)</strong><div>{tiers.map((tier) => <span key={tier}><i style={{ background: colors[tier] }} />{tier === 'NO_DATA' ? 'NO DATA' : tier} <b>({tierCounts[tier] ?? 0})</b></span>)}</div></div>}
