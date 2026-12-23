@@ -28,60 +28,23 @@ import { RiskStatusAnimation } from './RiskStatusAnimation';
 import { RiskThresholdMeter } from './RiskThresholdMeter';
 import { copy } from '../copy/en';
 import { useDeviceCapability } from '../hooks/useDeviceCapability';
+import FlashlightTextReveal from './FlashlightTextReveal';
 import { MapLoader } from './MapLoader';
 
 const AssamMap = lazy(() => import('./AssamMap').then((mod) => ({ default: mod.AssamMap })));
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
+const HERO_TITLE: [string, string, string] = ['Six-hour', 'flood watch', 'for Assam.'];
+
 type RiskTabId = 'ALL' | 'CRITICAL' | 'HIGH' | 'MODERATE' | 'LOW';
-
-interface RiskTabConfig {
-  id: RiskTabId;
-  label: string;
-  icon: React.ElementType;
-  title: [string, string, string];
-  summary: string;
-}
-
-const RISK_TABS: RiskTabConfig[] = [
-  {
-    id: 'ALL',
-    label: 'All circles',
-    icon: Layers,
-    title: ['Six-hour', 'flood watch', 'for Assam.'],
-    summary: 'All monitored Assam revenue circles across Brahmaputra and Barak basins.',
-  },
-  {
-    id: 'CRITICAL',
-    label: 'Critical',
-    icon: AlertOctagon,
-    title: ['Immediate', 'danger zones', 'under watch.'],
-    summary: 'Highest-priority circles where urgent preparedness and evacuation readiness matter.',
-  },
-  {
-    id: 'HIGH',
-    label: 'High',
-    icon: AlertTriangle,
-    title: ['Elevated', 'flood risk', 'this window.'],
-    summary: 'Circles trending above baseline thresholds over the next six hours.',
-  },
-  {
-    id: 'MODERATE',
-    label: 'Moderate',
-    icon: Activity,
-    title: ['Changing', 'river levels', 'to monitor.'],
-    summary: 'Circles experiencing shifting conditions. Keep essentials ready and check back.',
-  },
-  {
-    id: 'LOW',
-    label: 'Low',
-    icon: CheckCircle2,
-    title: ['Calm basin', 'conditions', 'right now.'],
-    summary: 'Circles currently within normal bounds for the six-hour forecast window.',
-  },
+const RISK_TABS = [
+  { id: 'ALL' as RiskTabId, label: 'All circles', icon: Layers, title: HERO_TITLE, summary: 'All monitored Assam revenue circles across Brahmaputra and Barak basins.' },
+  { id: 'CRITICAL' as RiskTabId, label: 'Critical', icon: AlertOctagon, title: ['Immediate', 'danger zones', 'under watch.'] as [string,string,string], summary: 'Highest-priority circles where urgent preparedness and evacuation readiness matter.' },
+  { id: 'HIGH' as RiskTabId, label: 'High', icon: AlertTriangle, title: ['Elevated', 'flood risk', 'this window.'] as [string,string,string], summary: 'Circles trending above baseline thresholds over the next six hours.' },
+  { id: 'MODERATE' as RiskTabId, label: 'Moderate', icon: Activity, title: ['Changing', 'river levels', 'to monitor.'] as [string,string,string], summary: 'Circles experiencing shifting conditions. Keep essentials ready and check back.' },
+  { id: 'LOW' as RiskTabId, label: 'Low', icon: CheckCircle2, title: ['Calm basin', 'conditions', 'right now.'] as [string,string,string], summary: 'Circles currently within normal bounds for the six-hour forecast window.' },
 ];
-
 const RULER_X = [90, 91, 92, 93, 94, 95, 96];
 const RULER_Y = [28, 27, 26, 25, 24];
 
@@ -205,10 +168,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
 
   const displayedTabId = peekTab ?? activeRiskTab;
   const activeTabConfig = RISK_TABS.find((t) => t.id === activeRiskTab) ?? RISK_TABS[0];
-  const boardPredictions = useMemo(() => {
-    if (displayedTabId === 'ALL') return predictions;
-    return predictions.filter((item) => item.risk_level === displayedTabId);
-  }, [predictions, displayedTabId]);
+  const boardPredictions = useMemo(() => displayedTabId === 'ALL' ? predictions : predictions.filter((item) => item.risk_level === displayedTabId), [predictions, displayedTabId]);
 
   const matches = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -230,13 +190,8 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
       ? `${(selected.flood_probability * 100).toFixed(1)}%`
       : 'Unavailable';
 
-  const countForTab = (id: RiskTabId) => {
-    if (id === 'ALL') return predictions.length;
-    return summary.counts[id];
-  };
-
+  const countForTab = (id: RiskTabId) => id === 'ALL' ? predictions.length : summary.counts[id];
   useEffect(() => () => cancelAnimationFrame(lampFrameRef.current), []);
-
   const moveLamp = (x: number, y: number) => {
     lampPosRef.current = { x, y };
     if (lampFrameRef.current) return;
@@ -246,20 +201,12 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
       boardRef.current?.style.setProperty('--ly', String(lampPosRef.current.y));
     });
   };
-
   const handleBoardPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!motionEnabled || event.pointerType !== 'mouse') return;
     const rect = event.currentTarget.getBoundingClientRect();
-    moveLamp(
-      ((event.clientX - rect.left) / rect.width) * 100,
-      ((event.clientY - rect.top) / rect.height) * 100,
-    );
+    moveLamp(((event.clientX - rect.left) / rect.width) * 100, ((event.clientY - rect.top) / rect.height) * 100);
   };
-
-  const handleBoardPointerLeave = () => {
-    moveLamp(24, 16);
-  };
-
+  const handleBoardPointerLeave = () => moveLamp(24, 16);
   const handlePickerKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[event.key];
     if (!step) return;
@@ -269,6 +216,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
     setActiveRiskTab(RISK_TABS[nextIndex].id);
     tabRefs.current[nextIndex]?.focus();
   };
+
 
   useEffect(() => {
     const onShortcut = (event: KeyboardEvent) => {
@@ -355,7 +303,7 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
         }
       : { initial: false, animate: { opacity: 1, y: 0 } };
 
-  const dockCount = boardPredictions.length;
+  const dockCount = predictions.length;
 
   return (
     <>
@@ -640,168 +588,19 @@ export const PublicRiskHero: React.FC<PublicRiskHeroProps> = ({
               </m.ul>
             </div>
 
-            {/* Right Column: Risk-Tier Picker + Ruler-Framed AssamMap Board + Live Status Dock */}
+            {/* Hero visual: the geographic map remains available on /map; this stage is a focused reveal. */}
             <div className="flex w-full min-w-0 flex-col gap-3.5">
-              {/* Risk-Tier Picker with spring layoutId pill */}
               <m.div
                 {...reveal(0.24)}
-                className="flex flex-col gap-2 2xl:flex-row 2xl:items-center 2xl:justify-between"
+                className="fg-flashlight-frame overflow-hidden rounded-[22px] p-2"
               >
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--text-muted)] shrink-0">
-                  Filter risk tier
-                </p>
-                <div
-                  role="radiogroup"
-                  aria-label="Filter Assam circles by risk tier"
-                  onKeyDown={handlePickerKeyDown}
-                  onPointerLeave={() => setPeekTab(null)}
-                  className="fg-picker-rail flex items-center gap-1 overflow-x-auto scrollbar-none rounded-[14px] p-1"
-                >
-                  {RISK_TABS.map((tab, index) => {
-                    const isActive = tab.id === activeRiskTab;
-                    const Icon = tab.icon;
-                    const tabCount = countForTab(tab.id);
-                    return (
-                      <button
-                        key={tab.id}
-                        ref={(el) => {
-                          tabRefs.current[index] = el;
-                        }}
-                        type="button"
-                        role="radio"
-                        aria-checked={isActive}
-                        tabIndex={isActive ? 0 : -1}
-                        onClick={() => {
-                          setActiveRiskTab(tab.id);
-                          setPeekTab(null);
-                        }}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType === 'mouse') {
-                            setPeekTab(tab.id === activeRiskTab ? null : tab.id);
-                          }
-                        }}
-                        className={`relative flex h-10 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ${
-                          isActive
-                            ? 'text-[var(--accent-ink)]'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        }`}
-                      >
-                        {isActive && (
-                          <m.span
-                            layoutId="fg-risk-picker-pill"
-                            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                            className="absolute inset-0 rounded-[10px] bg-[var(--accent)]"
-                          />
-                        )}
-                        <Icon className="relative h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span className="relative">{tab.label}</span>
-                        {telemetryStatus === 'online' && (
-                          <span
-                            className={`relative font-mono text-[10px] tabular-nums ${
-                              isActive ? 'opacity-85' : 'text-[var(--text-faint)]'
-                            }`}
-                          >
-                            {tabCount}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </m.div>
-
-              {/* Cutting-Mat Ruler-Framed Map Board */}
-              <m.div
-                {...reveal(0.36)}
-                className="fg-mat-frame rounded-[22px] p-2.5 pt-7 pl-7 sm:p-3 sm:pt-8 sm:pl-8"
-              >
-                {/* Longitude Ruler (Top) */}
-                <div
-                  aria-hidden="true"
-                  className="fg-ruler-x absolute top-2.5 right-3 left-8 h-5 sm:left-[36px] flex justify-between"
-                >
-                  {RULER_X.map((deg) => (
-                    <span key={deg} className="leading-none">
-                      {deg}°E
-                    </span>
-                  ))}
-                </div>
-
-                {/* Latitude Ruler (Left) */}
-                <div
-                  aria-hidden="true"
-                  className="fg-ruler-y absolute top-8 bottom-3 left-2 w-5 sm:top-[36px] flex flex-col justify-between items-start"
-                >
-                  {RULER_Y.map((deg) => (
-                    <span key={deg} className="leading-none">
-                      {deg}°
-                    </span>
-                  ))}
-                </div>
-
-                <div
-                  ref={boardRef}
-                  onPointerMove={handleBoardPointerMove}
-                  onPointerLeave={handleBoardPointerLeave}
-                  className="relative isolate overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface-recessed)]"
-                >
-                  <Suspense
-                    fallback={
-                      <MapLoader
-                        compact
-                        height="clamp(310px, 34vw, 420px)"
-                        label={copy.notices.mapLoading}
-                      />
-                    }
-                  >
-                    <AssamMap
-                      predictions={boardPredictions}
-                      dataState={dataState}
-                      selectedRegionId={selectedRegionId}
-                      onSelectRegion={(prediction) => {
-                        if (prediction.region_id) onSelectRegion(prediction.region_id);
-                      }}
-                      onOpenPredictionRecord={onViewPredictions}
-                      compact
-                      height="clamp(310px, 34vw, 420px)"
-                    />
-                  </Suspense>
-
-                  {/* Pointer-tracked subtle lamp glow */}
-                  <div
-                    aria-hidden="true"
-                    className="fg-board-lamp pointer-events-none absolute inset-0 z-10"
-                  />
-
-                  {/* Light sweep across the board whenever the risk tier changes */}
-                  {motionEnabled && (
-                    <AnimatePresence initial={false}>
-                      <m.div
-                        key={activeRiskTab}
-                        aria-hidden="true"
-                        initial={{ x: '-65%', opacity: 0.85 }}
-                        animate={{ x: '165%', opacity: 0 }}
-                        transition={{ duration: 0.95, ease: EASE_OUT }}
-                        className="fg-board-sweep pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2"
-                      />
-                    </AnimatePresence>
-                  )}
-
-                  {/* Preview chip when hovering another risk tier */}
-                  <AnimatePresence>
-                    {peekTab && (
-                      <m.p
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.18, ease: EASE_OUT }}
-                        className="pointer-events-none absolute top-3 right-3 z-30 rounded-full bg-[var(--text-primary)] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-inverse)]"
-                      >
-                        Preview · {RISK_TABS.find((t) => t.id === peekTab)?.label} · {boardPredictions.length} circles
-                      </m.p>
-                    )}
-                  </AnimatePresence>
-                </div>
+                <FlashlightTextReveal
+                  text="FloodGuard"
+                  subtitle="Assam Flood Intelligence"
+                  hint="Move cursor to illuminate"
+                  height="clamp(320px, 35vw, 430px)"
+                  className="rounded-[15px]"
+                />
               </m.div>
 
               {/* Live Status Dock echoing HERO.txt's KitDock */}

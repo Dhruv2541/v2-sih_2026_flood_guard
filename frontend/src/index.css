@@ -1037,6 +1037,16 @@ p {
   box-shadow: var(--shadow-sm);
 }
 
+/* Framed Flashlight Text Reveal stage matching FloodGuard card surfaces */
+.fg-flashlight-frame {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--accent-bright) 14%, transparent),
+    var(--shadow-lg);
+}
+
 /* Splash screen oceanic glow & droplets */
 html[data-fg-splash="on"] .fg-nav-logo-target {
   opacity: 0;
