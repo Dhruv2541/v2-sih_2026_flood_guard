@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-labelledby="features-title features-desc">
   <title id="features-title">FloodGuard — Latest UI/UX &amp; Core Capabilities</title>
-  <desc id="features-desc">Four core frontend highlights: Wordmark Splash &amp; Frosted Navbar, Split Hero with Risk-Tier Picker, Coordinate-Ruler MapLibre GL Board, and Dual-Color 3D Cube Map Loader.</desc>
+  <desc id="features-desc">Four core frontend highlights: Wordmark Splash &amp; Frosted Navbar, WebGL1 FlashlightTextReveal Hero, MapLibre GL Risk Map with OpenStreetMap tiles, and Dual-Color 3D Cube Map Loader with progressive spring scroll reveals.</desc>
 
   <defs>
     <linearGradient id="feat-bg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -14,7 +14,6 @@
     </linearGradient>
   </defs>
 
-  <!-- Container -->
   <rect width="1200" height="220" rx="18" fill="url(#feat-bg)" stroke="#1e3a5f" stroke-width="1.2" />
 
   <!-- 01: Splash & Frosted Nav -->
@@ -23,65 +22,53 @@
     <circle cx="28" cy="28" r="14" fill="#0d2a47" stroke="#38bdf8" stroke-width="1.4" />
     <text x="28" y="32" text-anchor="middle" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">01</text>
     <text x="52" y="33" fill="#f1f5f9" font-family="'Space Grotesk', Inter, sans-serif" font-size="15" font-weight="700">Splash &amp; Navbar</text>
-
     <line x1="16" y1="52" x2="256" y2="52" stroke="#1b3556" stroke-width="1" />
-
     <text x="16" y="78" fill="#38bdf8" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">FloodGuard. Handoff</text>
     <text x="16" y="99" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">Wordmark splash with tagline</text>
     <text x="16" y="117" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">flies into a frosted sticky bar</text>
     <text x="16" y="135" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">with underline-sweep navigation.</text>
-
     <text x="16" y="157" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="10.5">Skippable • Reduced-Motion Safe</text>
   </g>
 
-  <!-- 02: Split Hero & Picker -->
+  <!-- 02: FlashlightTextReveal Hero -->
   <g transform="translate(318, 24)">
     <rect width="272" height="172" rx="14" fill="url(#card-inner-grad)" stroke="#214066" stroke-width="1" />
     <circle cx="28" cy="28" r="14" fill="#0d2a47" stroke="#38bdf8" stroke-width="1.4" />
     <text x="28" y="32" text-anchor="middle" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">02</text>
-    <text x="52" y="33" fill="#f1f5f9" font-family="'Space Grotesk', Inter, sans-serif" font-size="15" font-weight="700">Hero &amp; Tier Picker</text>
-
+    <text x="52" y="33" fill="#f1f5f9" font-family="'Space Grotesk', Inter, sans-serif" font-size="15" font-weight="700">Flashlight Hero</text>
     <line x1="16" y1="52" x2="256" y2="52" stroke="#1b3556" stroke-width="1" />
-
-    <text x="16" y="78" fill="#38bdf8" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Rolling 3-Line Headline</text>
-    <text x="16" y="99" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">CSS window-light beam, Ctrl+K</text>
-    <text x="16" y="117" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">circle search, and spring pill tabs</text>
-    <text x="16" y="135" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">for All / Critical / High / Mod / Low.</text>
-
-    <text x="16" y="157" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="10.5">Motion domMax • CSS Beam</text>
+    <text x="16" y="78" fill="#38bdf8" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">WebGL1 Spotlight Reveal</text>
+    <text x="16" y="99" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">OKLab oceanic shader revealing</text>
+    <text x="16" y="117" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">FloodGuard. + Ctrl+K circle</text>
+    <text x="16" y="135" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">search and live status dock.</text>
+    <text x="16" y="157" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="10.5">CSS Beam • Light/Dark Aware</text>
   </g>
 
-  <!-- 03: Ruler MapLibre Board -->
+  <!-- 03: MapLibre GL + OSM Map -->
   <g transform="translate(608, 24)">
     <rect width="272" height="172" rx="14" fill="url(#card-inner-grad)" stroke="#214066" stroke-width="1" />
     <circle cx="28" cy="28" r="14" fill="#0d2a47" stroke="#38bdf8" stroke-width="1.4" />
     <text x="28" y="32" text-anchor="middle" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">03</text>
-    <text x="52" y="33" fill="#f1f5f9" font-family="'Space Grotesk', Inter, sans-serif" font-size="15" font-weight="700">MapLibre GL Board</text>
-
+    <text x="52" y="33" fill="#f1f5f9" font-family="'Space Grotesk', Inter, sans-serif" font-size="15" font-weight="700">MapLibre GL Map</text>
     <line x1="16" y1="52" x2="256" y2="52" stroke="#1b3556" stroke-width="1" />
-
-    <text x="16" y="78" fill="#38bdf8" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">180 Revenue Circles</text>
-    <text x="16" y="99" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">Coordinate-ruler frame, lamp glow,</text>
-    <text x="16" y="117" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">tier-distinct shapes, light sweep,</text>
-    <text x="16" y="135" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">and live bottom status dock.</text>
-
-    <text x="16" y="157" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="10.5">Zero Fabrication • List Fallback</text>
+    <text x="16" y="78" fill="#38bdf8" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">OpenStreetMap Tiles</text>
+    <text x="16" y="99" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">180 revenue circles with tier</text>
+    <text x="16" y="117" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">shapes, Live telemetry bar,</text>
+    <text x="16" y="135" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">severity legend &amp; list fallback.</text>
+    <text x="16" y="157" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="10.5">No API Keys • Worker Bundled</text>
   </g>
 
-  <!-- 04: Dual-Color 3D Cube Loader -->
+  <!-- 04: 3D Cube Loader & Scroll Motion -->
   <g transform="translate(898, 24)">
     <rect width="274" height="172" rx="14" fill="url(#card-inner-grad)" stroke="#214066" stroke-width="1" />
     <circle cx="28" cy="28" r="14" fill="#2d1d12" stroke="#f97316" stroke-width="1.4" />
     <text x="28" y="32" text-anchor="middle" fill="#f97316" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">04</text>
-    <text x="52" y="33" fill="#f1f5f9" font-family="'Space Grotesk', Inter, sans-serif" font-size="15" font-weight="700">3D Cube MapLoader</text>
-
+    <text x="52" y="33" fill="#f1f5f9" font-family="'Space Grotesk', Inter, sans-serif" font-size="15" font-weight="700">Loader &amp; Motion</text>
     <line x1="16" y1="52" x2="258" y2="52" stroke="#1b3556" stroke-width="1" />
-
-    <text x="16" y="78" fill="#f97316" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Oceanic Blue + Coral</text>
-    <text x="16" y="99" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">Isometric 8-cube loader shown</text>
-    <text x="16" y="117" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">during Suspense map load and</text>
-    <text x="16" y="135" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">backend sync (8s cold-start note).</text>
-
-    <text x="16" y="157" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="10.5">Light/Dark Aware • Accessible</text>
+    <text x="16" y="78" fill="#f97316" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">3D Cubes + Scroll Reveals</text>
+    <text x="16" y="99" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">Blue + coral isometric MapLoader</text>
+    <text x="16" y="117" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">and subtle 0.96→1.0 progressive</text>
+    <text x="16" y="135" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">spring reveals on overview cards.</text>
+    <text x="16" y="157" fill="#64748b" font-family="'JetBrains Mono', monospace" font-size="10.5">Failsafe 2s • Reduced-Motion Safe</text>
   </g>
 </svg>
