@@ -1,8 +1,10 @@
 import React from 'react';
 import { ArrowRight, Droplets, Phone, ShieldAlert } from 'lucide-react';
+import * as m from 'motion/react-m';
 import { EMERGENCY_CONTACTS } from '../data/emergencyGuides';
 import { EMERGENCY_NUMBER } from '../copy/en';
 import { useProgressiveReveal } from '../hooks/useProgressiveReveal';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface ActionCardsProps {
   onOpenGuideModal: () => void;
@@ -12,6 +14,14 @@ interface ActionCardsProps {
 export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCallNumber }) => {
   const emergency = EMERGENCY_CONTACTS[0];
   const actionsReveal = useProgressiveReveal<HTMLElement>();
+  const reduced = usePrefersReducedMotion();
+  const hoverMotion = reduced
+    ? undefined
+    : {
+        y: -3,
+        scale: 1.015,
+        transition: { type: 'spring' as const, stiffness: 360, damping: 26 },
+      };
 
   return (
     <section
@@ -49,7 +59,7 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] pt-6">
-            <article className="pb-5 sm:pb-0 sm:pr-6 space-y-2">
+            <m.article whileHover={hoverMotion} className="pb-5 sm:pb-0 sm:pr-6 space-y-2 rounded-xl">
               <div className="flex items-center gap-2.5 text-[var(--accent)] font-semibold text-sm">
                 <Droplets className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                 <span>Prepare to move early</span>
@@ -57,9 +67,9 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 Keep identity documents in a waterproof sleeve along with 72 hours of drinking water, essential medicines, and charged power banks.
               </p>
-            </article>
+            </m.article>
 
-            <article className="pt-5 sm:pt-0 sm:pl-6 space-y-2">
+            <m.article whileHover={hoverMotion} className="pt-5 sm:pt-0 sm:pl-6 space-y-2 rounded-xl">
               <div className="flex items-center gap-2.5 text-red-600 dark:text-red-400 font-semibold text-sm">
                 <ShieldAlert className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                 <span>Avoid moving floodwater</span>
@@ -67,12 +77,15 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 Never walk, swim, or drive across flowing currents. Stay clear of submerged culverts and downed power lines, and follow District Magistrate notices.
               </p>
-            </article>
+            </m.article>
           </div>
         </div>
 
         {/* Right High-Contrast Emergency Dispatch Panel */}
-        <aside className="lg:col-span-4 rounded-[22px] border border-[var(--risk-critical-border)] bg-[var(--surface)] p-6 flex flex-col justify-between shadow-[var(--shadow-sm)]">
+        <m.aside
+          whileHover={hoverMotion}
+          className="lg:col-span-4 rounded-[22px] border border-[var(--risk-critical-border)] bg-[var(--surface)] p-6 flex flex-col justify-between shadow-[var(--shadow-sm)]"
+        >
           <div>
             <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] font-semibold text-[var(--risk-critical)]">
               24/7 Assam emergency helpline
@@ -92,7 +105,7 @@ export const ActionCards: React.FC<ActionCardsProps> = ({ onOpenGuideModal, onCa
             <Phone className="w-4 h-4" aria-hidden="true" />
             <span>Call SEOC {EMERGENCY_NUMBER}</span>
           </button>
-        </aside>
+        </m.aside>
       </div>
     </section>
   );
