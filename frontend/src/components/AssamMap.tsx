@@ -131,12 +131,20 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
         sources: {
           osm: {
             type: 'raster',
-            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tiles: [
+              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
+              'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
+              'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            ],
+            minzoom: 0,
+            maxzoom: 19,
+            scheme: 'xyz',
             tileSize: 256,
             attribution: '© OpenStreetMap contributors',
           },
         },
-        layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-opacity': theme === 'dark' ? 0.72 : 0.9, 'raster-brightness-min': theme === 'dark' ? 0 : 0.15, 'raster-brightness-max': theme === 'dark' ? 0.68 : 1, 'raster-saturation': theme === 'dark' ? -0.25 : -0.05 } }],
+        layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-opacity': theme === 'dark' ? 0.92 : 1, 'raster-brightness-min': theme === 'dark' ? 0.02 : 0.15, 'raster-brightness-max': theme === 'dark' ? 0.9 : 1, 'raster-saturation': theme === 'dark' ? -0.12 : -0.05, 'raster-contrast': theme === 'dark' ? 0.08 : 0 } }],
       },
       attributionControl: { compact: true },
       });
@@ -223,10 +231,11 @@ export function AssamMap({ predictions, variant: variantProp = 'full', compact, 
     const map = mapRef.current;
     if (!map || !map.isStyleLoaded()) return;
     if (map.getLayer('osm')) {
-      map.setPaintProperty('osm', 'raster-opacity', theme === 'dark' ? 0.72 : 0.9);
-      map.setPaintProperty('osm', 'raster-brightness-min', theme === 'dark' ? 0 : 0.15);
-      map.setPaintProperty('osm', 'raster-brightness-max', theme === 'dark' ? 0.68 : 1);
-      map.setPaintProperty('osm', 'raster-saturation', theme === 'dark' ? -0.25 : -0.05);
+      map.setPaintProperty('osm', 'raster-opacity', theme === 'dark' ? 0.92 : 1);
+      map.setPaintProperty('osm', 'raster-brightness-min', theme === 'dark' ? 0.02 : 0.15);
+      map.setPaintProperty('osm', 'raster-brightness-max', theme === 'dark' ? 0.9 : 1);
+      map.setPaintProperty('osm', 'raster-saturation', theme === 'dark' ? -0.12 : -0.05);
+      map.setPaintProperty('osm', 'raster-contrast', theme === 'dark' ? 0.08 : 0);
     }
     if (map.getLayer('regions-selected-ring')) map.setPaintProperty('regions-selected-ring', 'circle-stroke-color', theme === 'dark' ? '#7dd3fc' : '#0369a1');
     if (map.getLayer('regions-pulse')) map.setPaintProperty('regions-pulse', 'circle-stroke-color', colors.CRITICAL);
