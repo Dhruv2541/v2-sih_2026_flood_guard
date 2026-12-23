@@ -251,4 +251,10 @@ v2-sih_2026_flood_guard/
 - **Completed:** FastAPI canonical `/api/v1` surface, 180-circle Assam geography, Open-Meteo ingestion + APScheduler cycle, MapLibre GL dashboard with server-time freshness and explicit `NO_DATA`/`EXPIRED` states.
 - **In Progress:** Integrating trained ML model artifacts (`models/`) behind `PREDICTION_MODE=ml`, plus verified longitudinal observation, impact/shelter GIS, and official alert broadcast contracts.
 
-Built for **Smart India Hackathon 2026** by Archana Leua, Dhruti Solanki, Dhruv Padiya, Digpalsinh Solanki, Divy Kachhiya, and Himay Dave.
+👩‍💻 Built for **Smart India Hackathon 2026** by 
+- Archana Leua
+- Dhruti Solanki
+- Dhruv Padiya 
+- Digpalsinh Solanki 
+- Divy Kachhiya 
+- Himay Dave
